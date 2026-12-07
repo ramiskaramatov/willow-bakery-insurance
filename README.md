@@ -131,7 +131,7 @@ After payment the slip becomes the policy, reference `DEMO-WB-001`, running 7 De
 
 I built this with AI as part of the team, not as autocomplete. I set the direction, made the product and design calls, and reviewed every change. Claude Code did most of the typing.
 
-- **Build:** Claude Code in the Claude desktop app, working from the brief, with me steering screen by screen.
+- **Build:** Claude Code, which I directed from the Claude app inside a Claude project. It built the prototype in a cloud session from the brief, with me steering screen by screen. The later polish, reviews and tests ran on my Mac, still driven from the app.
 - **Polish:** [ECC](https://github.com/affaan-m/ECC) skills for a design-engineering pass (*make-interfaces-feel-better*, *motion*) and a *click-path audit* that traced every button through its state changes. That audit found a payment race: a quote edited mid-payment could be charged at the old price.
 - **Review:** ECC's *react-reviewer* and *typescript-reviewer* agents ran in parallel. Their findings were fixed and then locked in with tests.
 - **Tests:** a Playwright suite generated for the key paths and checked against the real app (`npm run test:e2e`).
