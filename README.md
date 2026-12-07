@@ -107,9 +107,11 @@ After payment, the slip becomes the policy, reference `DEMO-WB-001`, running fro
 
 ## Design decision and trade-off
 
-**Decision: a living policy slip.** Insurance forms usually hide what you've told them until the end. Here every answer prints onto a receipt-style slip as it's given, and the same slip becomes the quote, the accepted quote, and finally the policy. The customer always has one place to see what they've said and what it costs, and can fix a mistake where they see it. Tapping *Employees* reprices 2 → 4 on the spot, with £65 struck through next to £82, instead of sending them back through the form.
+**Decision: a living policy slip.** Most insurance forms keep your answers hidden until the end. I took a different approach: every answer appears on a receipt-style slip alongside the questions, which gradually becomes the quote, the accepted quote and finally the policy. This gives customers one place to review what they've entered and see how much their cover costs. They can also correct mistakes without having to go back through the entire form.
 
-**Trade-off: transparency over simplicity.** The slip takes a lot of screen space and makes the page denser than a plain wizard. I accepted that on desktop, where there's room and the reassurance is worth it. On phones, the slip collapses to a bottom bar with the live price, and you tap it to open the full slip. The form stays usable, but mobile users see less of the slip.
+For example, tapping the Employees line allows the customer to change the number from 2 to 4 and see the price update immediately, with £65 struck through next to the new £82 price. The change is reflected throughout the quote, rather than requiring the customer to restart the process.
+
+**Trade-off: transparency over simplicity.** The policy slip takes up considerable screen space and makes the interface denser than a conventional step-by-step form. I accepted this on desktop because the additional information provides reassurance and keeps the quote visible throughout the process. On mobile, the full slip collapses into a bottom bar showing the live price, which customers can tap to open. This keeps the form usable on smaller screens, although mobile users see less of the living policy slip by default.
 
 **Left out on purpose:**
 - Real rating. Prices come only from the two supplied responses.
