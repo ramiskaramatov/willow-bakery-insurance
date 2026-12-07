@@ -2,7 +2,7 @@
 
 An interactive prototype of Corgi's business insurance journey for Willow Bakery, from the first quoting question to a purchase confirmation. Built for the Corgi Design Engineer assignment.
 
-**Live prototype: https://ramiskaramatov.github.io/willow-bakery-insurance/**
+**Live prototype:** https://willow-bakery-insurance.vercel.app/ (also on GitHub Pages: https://ramiskaramatov.github.io/willow-bakery-insurance/)
 
 **Scope: the full journey.** Quote questions → answer check → quote → correcting the employee count (2 → 4) → review and accept → demo checkout → confirmation.
 
@@ -20,7 +20,7 @@ On phones the slip sits behind a bar at the bottom that shows how many lines hav
 
 ## Replay instructions
 
-Open the [live prototype](https://ramiskaramatov.github.io/willow-bakery-insurance/). It starts on the first quoting question, as a new visitor.
+Open the [live prototype](https://willow-bakery-insurance.vercel.app/) (or the [GitHub Pages copy](https://ramiskaramatov.github.io/willow-bakery-insurance/)). It starts on the first quoting question, as a new visitor.
 
 | To… | Do this |
 |---|---|
