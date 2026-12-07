@@ -38,15 +38,18 @@ export function Slip({ s, onLine, id }: { s: State; onLine?: (l: Line) => void; 
   // Show a VOID stamp briefly when an acceptance is cleared by an edit.
   const [voided, setVoided] = useState(false);
   const prevAccepted = useRef(s.accepted);
+  const voidTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => {
+    // The timer lives in a ref, so a reprice landing mid-stamp can't cancel it and leave VOID stuck.
     if (prevAccepted.current && !s.accepted && s.quote) {
       setVoided(true);
-      const t = setTimeout(() => setVoided(false), 2600);
-      prevAccepted.current = s.accepted;
-      return () => clearTimeout(t);
+      clearTimeout(voidTimer.current);
+      voidTimer.current = setTimeout(() => setVoided(false), 2600);
     }
+    if (s.accepted || s.policy) { clearTimeout(voidTimer.current); setVoided(false); }
     prevAccepted.current = s.accepted;
-  }, [s.accepted, s.quote]);
+  }, [s.accepted, s.quote, s.policy]);
+  useEffect(() => () => clearTimeout(voidTimer.current), []);
 
   const lineInteractive = (l: Line) => {
     if (!onLine) return false;
@@ -151,6 +154,15 @@ export function Slip({ s, onLine, id }: { s: State; onLine?: (l: Line) => void; 
 
 function PriceBlock({ s }: { s: State }) {
   const q = s.quote;
+  if (s.view === 'generating' && s.generation.status === 'failed') {
+    return (
+      <div className="price is-empty">
+        <span className="price-label">Monthly price</span>
+        <span className="price-placeholder mono">£ ––</span>
+        <span className="price-note">Not priced yet. Your answers are kept for the retry.</span>
+      </div>
+    );
+  }
   if (s.view === 'generating') {
     return (
       <div className="price is-pending">

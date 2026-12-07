@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { setState, type State } from '../domain/store';
+import { getState, setState, type State } from '../domain/store';
 import { goView, pay } from '../domain/actions';
 import { gbp, TEST_CARD } from '../domain/fixtures';
 import { Field, Icon, Spinner } from './kit';
@@ -33,7 +33,11 @@ export function Checkout({ s }: { s: State }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const h1 = useRef<HTMLHeadingElement>(null);
   const alertRef = useRef<HTMLDivElement>(null);
-  useEffect(() => { h1.current?.focus({ preventScroll: true }); window.scrollTo({ top: 0 }); }, []);
+  useEffect(() => {
+    h1.current?.focus({ preventScroll: true }); window.scrollTo({ top: 0 });
+    // Enter once, reuse everywhere: the contact name starts as the name on the card.
+    if (!getState().card.name) setState(d => { d.card.name = d.answers.contactName; });
+  }, []);
   useEffect(() => { if (s.payment.status === 'failed') alertRef.current?.focus(); }, [s.payment.status, s.payment.attempts]);
 
   const set = (k: keyof State['card'], v: string) => {
