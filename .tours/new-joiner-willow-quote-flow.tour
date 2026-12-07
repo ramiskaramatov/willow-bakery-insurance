@@ -1,0 +1,100 @@
+{
+  "$schema": "https://aka.ms/codetour-schema",
+  "title": "Willow Bakery: how the quote journey works",
+  "description": "A walkthrough for explaining and changing this prototype live: the one store, the actions that change it, the screens that read it, and where to make the common changes.",
+  "steps": [
+    {
+      "directory": "src",
+      "title": "1. The shape of the app",
+      "description": "There are two folders, and that split is the whole architecture.\n\n- **src/domain/** holds plain TypeScript with no JSX. It has the state (`store.ts`), everything that changes it (`actions.ts`), questions and validation (`steps.ts`), and the brief's fixed data (`fixtures.ts`).\n- **src/ui/** holds the React screens. They read state and call actions. They never change state themselves.\n\nThere is no router library, no Redux and no backend. The 'server' (pricing and payment) is simulated with timers in `actions.ts`.\n\n**Gotcha:** if someone asks 'where's the API?', the answer is `actions.ts`. Each `await wait(...)` is the spot where a real `fetch` would go."
+    },
+    {
+      "file": "src/domain/fixtures.ts",
+      "pattern": "export const RATES",
+      "title": "2. The brief's fixed numbers",
+      "description": "Every number the brief fixes is in this file: today's date (7 Dec 2026), the cover limits, `RATES` (2 employees = £65, 4 = £82), the policy reference `DEMO-WB-001`, and the test cards.\n\n**Mechanism:** the rating is only a lookup in `RATES`. Validation (`employeeError` in steps.ts) refuses any count that isn't a key here.\n\n**Implication:** to support 3 employees, add `3: 74` here and the whole app accepts and prices it. Nothing else needs changing.\n\n**Gotcha:** don't change the existing values. The assignment's required scenario depends on them."
+    },
+    {
+      "file": "src/domain/store.ts",
+      "pattern": "export type State = \\{",
+      "title": "3. One State object describes everything",
+      "description": "Everything on screen comes from this type.\n\n- `view` is which screen is shown, and `step` is which question.\n- `answers` holds the form, always as strings, exactly as typed.\n- `quote` and `previous` are the current price and the one before a change (that's what draws £65 struck through next to £82).\n- `quoteStatus` is `current`, `recalculating` or `stale`.\n- `accepted`, `payment` and `policy` track the purchase.\n- `ledger` counts the quotes, charges and policies created, so retries are visibly idempotent.\n- `demo` holds the armed failures.\n\n**Gotcha:** `card` is the only part that's sensitive. See step 5."
+    },
+    {
+      "file": "src/domain/store.ts",
+      "pattern": "export function setState",
+      "title": "4. How state changes: setState and useStore",
+      "description": "This is a tiny external store, about 30 lines in place of Redux or Zustand.\n\n- `setState(d => { d.x = ... })` clones the state with `structuredClone`. You mutate the copy freely, and the result becomes the new state.\n- Every change is saved to `localStorage` straight away, then listeners are told.\n- `useStore()` (below) hooks React in through `useSyncExternalStore`, so any component calling it re-renders on change.\n\n**Implication:** to add a new piece of state, add it to `State` and `fresh()`, then set it with `setState` from an action.\n\n**Gotcha:** because the state is cloned, `getState()` captured before an `await` is stale afterwards. Actions always re-read it after waiting (step 9)."
+    },
+    {
+      "file": "src/domain/store.ts",
+      "pattern": "function load\\(\\): State",
+      "title": "5. Persistence and resume",
+      "description": "On page load the saved JSON (key `willow-quote:v1`) is read back.\n\n- **Validated:** a wrong `version` or `view` throws and starts fresh. Nested objects are merged with defaults, so an older save never leaves a field undefined.\n- **Settled:** anything that was in flight when the tab closed (pricing, a reprice, a payment) is put back to a safe state. A half-finished payment is never resumed.\n- **Scrubbed:** the card number, expiry and CVC are wiped. `persistable()` below also strips them on every save. They live only in memory, for the retry after a decline.\n\n`resumed` drives the 'Welcome back' banner. If you change the shape of `State` in a way that breaks old saves, bump the key to `v2`."
+    },
+    {
+      "file": "src/domain/steps.ts",
+      "pattern": "export const STEPS",
+      "title": "6. The questions and validation",
+      "description": "`STEPS` is the order of the five questions plus the final 'check your answers' step. `validate(stepId, answers)` below returns an error message per field. The same function powers the Continue button, the error summary and the edit sheet.\n\n`slipSections()` at the bottom decides what prints on the receipt-style slip, and which step each line jumps back to when tapped.\n\n**Where to change things:**\n- To reword an error message, edit `validate` or `employeeError`.\n- To add a question, add a field to `Answers` (store.ts), a check in `validate`, a line in `slipSections`, and the input in Questions.tsx.\n\n**Gotcha:** `firstIncomplete()` is what 'resume' uses to land you on the right question."
+    },
+    {
+      "file": "src/App.tsx",
+      "pattern": "s.view === 'home' &&",
+      "title": "7. The app shell is the router",
+      "description": "Screens are picked by a plain `s.view === '...' &&` switch. There are no routes.\n\nThe layout has the main column on the left, the `Slip` on the right (it becomes a bottom bar and dialog on phones), the toast, the edit sheet and the demo controls.\n\nAbove this are the effects that:\n- run resume\n- call `repairView()`, which moves any screen that can't be shown (a quote view with no quote, say) to the right one\n- dismiss info toasts after 5s (warnings stay until dismissed)\n\n**Implication:** to add a new screen, add it to the `View` type, render it here, and allow it in `popstate` (step 8)."
+    },
+    {
+      "file": "src/domain/actions.ts",
+      "pattern": "export function initHistory",
+      "title": "8. Browser Back and Forward",
+      "description": "Each screen pushes a hash entry (`#q0`…`#q5`, `#quote`, `#accept`, `#checkout`, `#done`), so the browser's Back button works.\n\nThe `popstate` handler is a guard, not a router.\n\n- **Never allowed:** going back into pricing, out of a paid policy, or anywhere mid-payment.\n- **Only if it still makes sense:** going to a screen the current state can show. You can't go back to Accept if the quote changed since.\n- **Otherwise:** `stay()` replaces the entry with where you already are.\n\n**Gotcha:** this was the source of the old 'blank page on Back' bug. If you add a view and forget it here, Back can land on a screen with nothing to render."
+    },
+    {
+      "file": "src/domain/actions.ts",
+      "pattern": "export async function generateQuote",
+      "title": "9. Getting a quote (simulated server call)",
+      "description": "This is the pattern every async action follows.\n\n1. **Guard:** do nothing if a quote is already being priced.\n2. **Mark busy:** the view switches to `generating`, and Generating.tsx shows the steps ticking off.\n3. **`await wait(...)`:** a real `fetch` would go here.\n4. **Re-read state and bail out if things changed.** `requestKey` makes sure the answers are still the ones being priced, so an edit or cancel mid-flight wins.\n5. **Commit the result, idempotently:** the quote id goes in the ledger only once.\n\nThe armed demo failure (`demo.failGenerate`) fails once, then clears itself.\n\n**Implication:** swapping in a real API means replacing step 3. The guards around it are what keep retries and double clicks safe."
+    },
+    {
+      "file": "src/domain/actions.ts",
+      "pattern": "export async function changeEmployees",
+      "title": "10. The 2 → 4 correction and reprice",
+      "description": "This is the heart of the brief.\n\n1. `changeEmployees(n)` saves the new answer and sets `pendingEmployees` and `quoteStatus = 'recalculating'`.\n2. It clears any acceptance, because the old price can't still be agreed to, and warns with a toast.\n3. It moves you back to the quote.\n4. `recalc()` (below) waits, then checks two things: it's still the latest run (`recalcRun`, so a double click can't run two) and still the same `n`. Only then does it write the new quote, keeping the old one in `previous`.\n\n**If the reprice fails,** status becomes `stale`. The quote shows 'Your price is out of date', and accept is blocked until a retry succeeds or `undoChange()` puts 2 / £65 back.\n\n**Gotcha:** `canCheckout()` (just below) is the single rule for 'can this be paid for'. Reuse it rather than re-checking fields."
+    },
+    {
+      "file": "src/domain/actions.ts",
+      "pattern": "export async function pay",
+      "title": "11. Payment: no double charges",
+      "description": "Payment uses the same guard → busy → wait → re-check → commit pattern, with one extra check after waiting.\n\n- **Quote changed mid-payment:** nothing is charged, and you're sent back to the quote.\n- **Declined card (4000…0002) or an armed failure:** status becomes `failed` with a message. The card details stay in memory, so retry is one click.\n- **Success:** the charge and policy are written once (`CH-<quoteId>` is the idempotency key), the card is wiped from memory, and the view moves to `done`.\n\n**Gotcha:** while `payment.status === 'processing'`, Back, the logo and 'Start a new quote' are all blocked (`homeLocked`). That's on purpose, so a payment can't be abandoned silently."
+    },
+    {
+      "file": "src/ui/Slip.tsx",
+      "pattern": "export function Slip",
+      "title": "12. The policy slip (the signature UI)",
+      "description": "The slip is a pure view of `State`.\n\n- Lines come from `slipSections(answers)`.\n- Each line is a button that jumps to the question that sets it (or opens the edit sheet once a quote exists).\n- After a change it shows `2 → 4` and the old price struck through.\n- It's stamped ACCEPTED, VOID or PAID depending on `accepted` and `policy`.\n- When there's a policy it turns into the policy schedule.\n\n`Ticker` (above) animates the price change. Screen readers get only the final value, through the `sr-only` span.\n\n**Implication:** most visual changes requested in a trial ('make the price bigger', 'show X on the slip') happen here and in styles.css."
+    },
+    {
+      "file": "src/ui/QuoteView.tsx",
+      "pattern": "export function QuoteView",
+      "title": "13. A typical screen",
+      "description": "Every screen follows the same recipe.\n\n- It receives `s` (the state) as a prop.\n- It focuses its `<h1>` on mount, so keyboard and screen-reader users land at the top.\n- It derives what to show from `s`: here, `quoteStatus` picks the normal, 'recalculating' or 'out of date' layout.\n- Buttons call actions (`recalc`, `undoChange`, `goView`).\n\nThere is no local copy of server data, so a screen can't drift from the slip.\n\n**Where to change things:** copy lives inline in these components. Search the text you want to change. Styles are in `src/styles.css`, with class names that match the component (`.quote-hero`, `.slip-total` and so on)."
+    },
+    {
+      "file": "src/ui/EditSheet.tsx",
+      "pattern": "export function EditSheet",
+      "title": "14. Editing in place",
+      "description": "The edit sheet is a native `<dialog>` opened with `showModal()`, so the browser gives focus trapping, Esc to close, and an inert background for free.\n\n- **Update:** validates with the same `employeeError`, then calls `changeEmployees`.\n- **Cancel or Esc:** closes without touching state. That's why 'type 4, then Cancel' keeps 2 / £65.\n\n**Gotcha:** the sheet only edits employees, because that's the change the brief asks for. Other answers are edited by tapping a slip line, which goes back to that question with 'Save and go back to check'."
+    },
+    {
+      "file": "e2e/journey.spec.ts",
+      "pattern": "test\\('happy path",
+      "title": "15. The safety net",
+      "description": "`npm run test:e2e` runs 10 Playwright tests against the dev server in your installed Chrome, in about 25 seconds.\n\nThey cover:\n- the full journey (2 → 4, accept, pay, policy)\n- validation and the edit sheet's Cancel\n- quote and reprice failures\n- a declined card, then a retry\n- resume after a reload, and browser Back\n- a corrupt saved state\n\nThe `ledger` checks prove no extra quotes, charges or policies are created. `helpers.ts` holds reusable steps like `getFirstQuote` and `armFailure`.\n\n**Implication:** in a live change, run this before and after. If you change copy that a test matches on (headings, button names), update the test in the same commit."
+    },
+    {
+      "title": "Where to change common things",
+      "description": "Quick map for live requests:\n\n- **A price or rate:** `fixtures.ts` → `RATES`.\n- **Dates or the policy reference:** `fixtures.ts` → `TODAY`, `POLICY`.\n- **An error message or validation rule:** `steps.ts` → `validate` or `employeeError`.\n- **A new question or field:**\n  1. Add it to `Answers`, `emptyAnswers` and `exampleAnswers` in `store.ts`.\n  2. Add a check in `validate` and a line in `slipSections` in `steps.ts`.\n  3. Add the input in `Questions.tsx`.\n- **A new screen:** add it to the `View` type, render it in `App.tsx`, and allow it in the `popstate` guard and `repairView` in `actions.ts`.\n- **A new failure to demo:** add a flag to `demo` in `State`, a toggle in `DemoPanel.tsx`, and a check after the `await` in the action.\n- **Copy:** in the component. Search the text.\n- **Look and feel:** `styles.css`. Motion is framer-motion, and it respects reduced motion through `MotionConfig` in `App.tsx`.\n- **A real backend:** replace the `await wait(...)` calls in `actions.ts` with `fetch` and keep the guards around them.\n\nThen run `npm run lint`, `npx tsc -b` and `npm run test:e2e`."
+    }
+  ]
+}
