@@ -1,0 +1,202 @@
+import { getState, setState, notify, type View } from './store';
+import { RATES, TODAY, POLICY, TEST_CARD, gbp } from './fixtures';
+import { STEPS, validate } from './steps';
+
+const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
+const now = () => TODAY.toISOString();
+
+/* ---------- navigation + browser history ---------- */
+type Loc = { view: View; step: number };
+const keyOf = (l: Loc) => (l.view === 'questions' ? `q${l.step}` : l.view);
+
+function push(loc: Loc, replace = false) {
+  const url = `#${keyOf(loc)}`;
+  if (replace) history.replaceState(loc, '', url);
+  else if (location.hash !== url) history.pushState(loc, '', url);
+}
+
+let historyReady = false;
+export function initHistory() {
+  if (historyReady) return;
+  historyReady = true;
+  const s = getState();
+  push({ view: s.view, step: s.step }, true);
+  window.addEventListener('popstate', e => {
+    const loc = e.state as Loc | null;
+    const s = getState();
+    if (!loc) return;
+    // Never travel back into a transient or finished state.
+    if (s.view === 'done' || s.view === 'generating' || loc.view === 'generating') { push({ view: s.view, step: s.step }); return; }
+    if (loc.view === 'questions') {
+      if (s.quote) { push({ view: s.view, step: s.step }); return; } // answers are edited from the quote once it exists
+      setState(d => { d.view = 'questions'; d.step = Math.min(loc.step, d.maxStep); d.returnToCheck = false; });
+      return;
+    }
+    if (loc.view === 'checkout' && !canCheckout()) { setState(d => { d.view = 'quote'; }); push({ view: 'quote', step: s.step }, true); return; }
+    if (loc.view === 'accept' && !s.quote) return;
+    setState(d => { d.view = loc.view; });
+  });
+}
+
+export function goView(view: View) {
+  setState(d => { d.view = view; if (view !== 'quote') d.notice = null; });
+  const s = getState();
+  push({ view, step: s.step });
+}
+
+export function goStep(step: number, opts: { fromCheck?: boolean } = {}) {
+  setState(d => {
+    d.view = 'questions';
+    d.step = step;
+    d.maxStep = Math.max(d.maxStep, step);
+    if (opts.fromCheck) d.returnToCheck = true;
+  });
+  push({ view: 'questions', step });
+}
+
+/** Validates the current step; returns errors (empty object = moved on). */
+export function next() {
+  const s = getState();
+  const id = STEPS[s.step].id;
+  const errors = validate(id, s.answers);
+  if (Object.keys(errors).length) return errors;
+  const target = s.returnToCheck ? STEPS.length - 1 : s.step + 1;
+  setState(d => { d.returnToCheck = false; });
+  goStep(target);
+  return {};
+}
+
+export function back() {
+  const s = getState();
+  if (s.step > 0) goStep(s.step - 1);
+}
+
+/* ---------- quote generation ---------- */
+const answersKey = () => JSON.stringify(getState().answers);
+
+export async function generateQuote() {
+  const s = getState();
+  if (s.generation.status === 'running') return; // double click / double submit guard
+  for (const st of STEPS.slice(0, -1)) {
+    if (Object.keys(validate(st.id, s.answers)).length) { goStep(STEPS.indexOf(st)); return; }
+  }
+  const requestKey = answersKey();
+  setState(d => { d.generation = { status: 'running', requestKey }; d.view = 'generating'; });
+  push({ view: 'generating', step: s.step }, true);
+  await wait(3200);
+  const cur = getState();
+  if (cur.generation.requestKey !== requestKey || cur.view !== 'generating') return; // reset mid-flight
+  if (cur.demo.failGenerate) {
+    setState(d => { d.demo.failGenerate = false; d.generation = { status: 'failed', requestKey }; });
+    return;
+  }
+  const employees = Number(cur.answers.employees);
+  const id = `Q-${employees}-${requestKey.length.toString(36)}`;
+  setState(d => {
+    // Idempotent: the same completed application never creates a second quote.
+    if (!d.ledger.quotes.includes(id)) d.ledger.quotes.push(id);
+    d.quote = { id, employees, monthly: RATES[employees], createdAt: now() };
+    d.previous = null;
+    d.quoteStatus = 'current';
+    d.generation = { status: 'idle' };
+    d.view = 'quote';
+  });
+  push({ view: 'quote', step: getState().step }, true);
+}
+
+export function cancelGeneration() {
+  setState(d => { d.generation = { status: 'idle' }; d.view = 'questions'; d.step = STEPS.length - 1; });
+  push({ view: 'questions', step: STEPS.length - 1 }, true);
+}
+
+/* ---------- correcting answers after the quote ---------- */
+export async function changeEmployees(n: number) {
+  const s = getState();
+  if (!s.quote || s.quoteStatus === 'recalculating') return;
+  if (n === s.quote.employees && s.quoteStatus === 'current') return;
+  const hadAcceptance = !!s.accepted;
+  setState(d => {
+    d.answers.employees = String(n);
+    d.pendingEmployees = n;
+    d.quoteStatus = 'recalculating';
+    d.accepted = null;
+    if (d.view === 'accept' || d.view === 'checkout') d.view = 'quote';
+  });
+  if (hadAcceptance) notify('warn', 'You changed your answers, so your earlier acceptance was cleared. Review the new price before you accept again.');
+  await recalc();
+}
+
+export async function recalc() {
+  const s = getState();
+  const n = s.pendingEmployees;
+  if (n == null) return;
+  setState(d => { d.quoteStatus = 'recalculating'; });
+  await wait(2400);
+  const cur = getState();
+  if (cur.pendingEmployees !== n) return;
+  if (cur.demo.failRecalc) {
+    setState(d => { d.demo.failRecalc = false; d.quoteStatus = 'stale'; });
+    return;
+  }
+  setState(d => {
+    const id = `Q-${n}-r`;
+    if (!d.ledger.quotes.includes(id)) d.ledger.quotes.push(id);
+    if (d.quote && d.quote.employees !== n) d.previous = d.quote;
+    d.quote = { id, employees: n, monthly: RATES[n], createdAt: now() };
+    d.pendingEmployees = null;
+    d.quoteStatus = 'current';
+  });
+  const q = getState();
+  if (q.previous) notify('success', `Quote updated to ${gbp(q.quote!.monthly)} a month.`);
+}
+
+/** Abandon a correction that couldn't be priced: back to the last good quote. */
+export function undoChange() {
+  setState(d => {
+    if (!d.quote) return;
+    d.answers.employees = String(d.quote.employees);
+    d.pendingEmployees = null;
+    d.quoteStatus = 'current';
+  });
+}
+
+/* ---------- acceptance + payment ---------- */
+export function setAccepted(on: boolean) {
+  setState(d => { d.accepted = on && d.quote && d.quoteStatus === 'current' ? { quoteId: d.quote.id, at: now() } : null; });
+}
+
+export function canCheckout() {
+  const s = getState();
+  return !!(s.quote && s.quoteStatus === 'current' && s.accepted?.quoteId === s.quote.id);
+}
+
+export async function pay() {
+  const s = getState();
+  if (s.payment.status === 'processing' || s.payment.status === 'paid') return; // no double charge
+  if (!canCheckout()) { goView('quote'); return; }
+  const quote = s.quote!;
+  setState(d => { d.payment = { status: 'processing', attempts: d.payment.attempts + 1 }; });
+  await wait(2600);
+  const cur = getState();
+  if (cur.payment.status !== 'processing') return;
+  const declined = cur.card.number.replace(/\s/g, '') === TEST_CARD.decline.replace(/\s/g, '');
+  if (cur.demo.failPayment || declined) {
+    setState(d => {
+      d.demo.failPayment = false;
+      d.payment = { status: 'failed', attempts: d.payment.attempts, error: declined
+        ? 'Your bank declined this card. No money was taken. Try a different card, or use the test card that succeeds.'
+        : 'We couldn’t reach the payment provider. No money was taken. Your details are kept, so you can try again.' };
+    });
+    return;
+  }
+  setState(d => {
+    const charge = `CH-${quote.id}`;
+    if (!d.ledger.charges.includes(charge)) d.ledger.charges.push(charge);
+    if (!d.ledger.policies.includes(POLICY.reference)) d.ledger.policies.push(POLICY.reference);
+    d.policy = d.policy ?? { reference: POLICY.reference, quoteId: quote.id, paidAt: now(), receipt: 'RCPT-WB-0001' };
+    d.payment = { status: 'paid', attempts: d.payment.attempts };
+    d.view = 'done';
+    d.notice = null;
+  });
+  push({ view: 'done', step: getState().step }, true);
+}

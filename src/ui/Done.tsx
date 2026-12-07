@@ -1,0 +1,57 @@
+import { useEffect, useRef } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import type { State } from '../domain/store';
+import { gbp, longDate, POLICY } from '../domain/fixtures';
+import { Icon } from './kit';
+
+export function Done({ s, onRestart }: { s: State; onRestart: () => void }) {
+  const q = s.quote!;
+  const p = s.policy!;
+  const h1 = useRef<HTMLHeadingElement>(null);
+  const reduce = useReducedMotion();
+  useEffect(() => { h1.current?.focus({ preventScroll: true }); window.scrollTo({ top: 0 }); }, []);
+  const first = s.answers.contactName.split(' ')[0];
+
+  return (
+    <div className="stage">
+      <div className="question">
+        <motion.div className="done-badge" initial={reduce ? false : { scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 380, damping: 18 }}>
+          <Icon.check size={28} />
+        </motion.div>
+        <p className="eyebrow">Policy active · Demo</p>
+        <h1 ref={h1} tabIndex={-1}>You’re covered, {first}.</h1>
+        <p className="lede">{s.answers.businessName} is insured from today. We’ve sent your policy documents to <strong>{s.answers.email}</strong>.</p>
+
+        <section className="block" aria-labelledby="pol-h">
+          <h2 id="pol-h">Your policy</h2>
+          <dl className="terms">
+            <div><dt>Policy reference</dt><dd className="mono strong">{p.reference}</dd></div>
+            <div><dt>Status</dt><dd><span className="tag tag-ok"><Icon.check size={12} /> Active</span></dd></div>
+            <div><dt>Cover dates</dt><dd>{longDate(POLICY.start)} to {longDate(POLICY.end)}</dd></div>
+            <div><dt>Employees</dt><dd>{q.employees}</dd></div>
+            <div><dt>Public liability</dt><dd>Up to £1,000,000</dd></div>
+            <div><dt>Business equipment</dt><dd>£15,000, £250 excess per claim</dd></div>
+            <div><dt>Not covered</dt><dd>Stock spoilage</dd></div>
+            <div><dt>Price</dt><dd>{gbp(q.monthly)} a month, {gbp(q.monthly * 12)} a year</dd></div>
+          </dl>
+        </section>
+
+        <section className="block receipt" aria-labelledby="rc-h">
+          <h2 id="rc-h">Payment receipt</h2>
+          <dl className="terms mono">
+            <div><dt>Receipt</dt><dd>{p.receipt}</dd></div>
+            <div><dt>Paid</dt><dd>{gbp(q.monthly)} on {longDate('2026-12-07')}</dd></div>
+            <div><dt>Card</dt><dd>Test card ending {s.card.number.replace(/\s/g, '').slice(-4)}</dd></div>
+            <div><dt>Next payment</dt><dd>{gbp(q.monthly)} on {longDate('2027-01-07')}</dd></div>
+            <div><dt>Remaining</dt><dd>11 × {gbp(q.monthly)}</dd></div>
+          </dl>
+        </section>
+
+        <div className="actions">
+          <button className="btn btn-primary" onClick={() => window.print()}>Save or print policy</button>
+          <button className="btn btn-ghost" onClick={onRestart}>Start a new demo</button>
+        </div>
+      </div>
+    </div>
+  );
+}

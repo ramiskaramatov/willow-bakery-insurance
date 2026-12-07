@@ -1,0 +1,83 @@
+import { useEffect, useRef, useState } from 'react';
+import type { State } from '../domain/store';
+import { employeeError, money } from '../domain/steps';
+import { changeEmployees } from '../domain/actions';
+import { longDate } from '../domain/fixtures';
+import { Field, Icon } from './kit';
+
+export function EditSheet({ s, open, onClose }: { s: State; open: boolean; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const saved = s.quote ? String(s.quote.employees) : s.answers.employees;
+  const [value, setValue] = useState(saved);
+  const [error, setError] = useState<string>();
+
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (open && !d.open) {
+      setValue(s.answers.employees);
+      setError(undefined);
+      d.showModal();
+      requestAnimationFrame(() => document.getElementById('edit-employees')?.focus());
+    }
+    if (!open && d.open) d.close();
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const err = employeeError(value);
+    if (err) { setError(err); document.getElementById('edit-employees')?.focus(); return; }
+    onClose();
+    void changeEmployees(Number(value));
+  };
+
+  const a = s.answers;
+  const dirty = value.trim() !== s.answers.employees;
+
+  return (
+    <dialog ref={ref} className="sheet" aria-labelledby="edit-title" onClose={onClose} onCancel={onClose}>
+      <form onSubmit={submit} noValidate className="sheet-inner">
+        <div className="sheet-head">
+          <div>
+            <p className="eyebrow">Saved answers</p>
+            <h2 id="edit-title">About your business</h2>
+          </div>
+          <button type="button" className="icon-btn" onClick={onClose} aria-label="Close without changing anything"><Icon.cross /></button>
+        </div>
+        <p className="sheet-lede">Change what’s wrong and we’ll reprice it. Everything else stays exactly as you entered it.</p>
+
+        <dl className="sheet-list">
+          <div><dt>Business</dt><dd>{a.businessName}</dd></div>
+          <div><dt>Trading since</dt><dd>{a.tradingSince}</dd></div>
+          <div><dt>Turnover</dt><dd>{money(a.turnover)} a year</dd></div>
+        </dl>
+
+        <Field
+          id="edit-employees"
+          label="Employees"
+          hint={`Saved as ${saved}. Count everyone on your payroll.`}
+          inputMode="numeric"
+          value={value}
+          onChange={e => { setValue(e.target.value); if (error) setError(employeeError(e.target.value)); }}
+          error={error}
+          width="xs"
+          autoComplete="off"
+        />
+
+        <dl className="sheet-list">
+          <div><dt>Past claims</dt><dd>{a.claims === 'none' ? 'None' : 'Yes'}</dd></div>
+          <div><dt>Cover starts</dt><dd>{longDate(a.startDate)}</dd></div>
+        </dl>
+
+        {s.accepted && (
+          <p className="callout callout-info small"><Icon.info /> <span>Saving a change clears your acceptance. You’ll review the new price before accepting again.</span></p>
+        )}
+
+        <div className="sheet-actions">
+          <button type="submit" className="btn btn-primary" disabled={!dirty && !error}>Update my quote</button>
+          <button type="button" className="btn btn-ghost" onClick={onClose}>Cancel</button>
+        </div>
+      </form>
+    </dialog>
+  );
+}

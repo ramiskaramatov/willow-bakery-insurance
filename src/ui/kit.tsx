@@ -1,0 +1,106 @@
+import { useId, type ReactNode, type InputHTMLAttributes, forwardRef } from 'react';
+
+export const Icon = {
+  alert: (p: { size?: number }) => (
+    <svg width={p.size ?? 18} height={p.size ?? 18} viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M10 1.8 19 17.5H1L10 1.8Zm0 4.4a.9.9 0 0 0-.9.9v4.6a.9.9 0 0 0 1.8 0V7.1a.9.9 0 0 0-.9-.9Zm0 9.6a1.1 1.1 0 1 0 0-2.2 1.1 1.1 0 0 0 0 2.2Z"/></svg>
+  ),
+  check: (p: { size?: number }) => (
+    <svg width={p.size ?? 18} height={p.size ?? 18} viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" d="m4.5 10.5 3.6 3.6 7.4-8"/></svg>
+  ),
+  cross: (p: { size?: number }) => (
+    <svg width={p.size ?? 18} height={p.size ?? 18} viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" d="m5.5 5.5 9 9m0-9-9 9"/></svg>
+  ),
+  arrowLeft: () => (
+    <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M16 10H4m5-5-5 5 5 5"/></svg>
+  ),
+  arrowRight: () => (
+    <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M4 10h12m-5-5 5 5-5 5"/></svg>
+  ),
+  pencil: () => (
+    <svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" d="m13.5 3.5 3 3L7 16H4v-3l9.5-9.5Z"/></svg>
+  ),
+  info: (p: { size?: number }) => (
+    <svg width={p.size ?? 18} height={p.size ?? 18} viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.2" fill="none" stroke="currentColor" strokeWidth="1.8"/><path fill="currentColor" d="M9.1 9h1.8v5.5H9.1zM10 5.2a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2Z"/></svg>
+  ),
+  lock: () => (
+    <svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="9" width="12" height="9" rx="2" fill="none" stroke="currentColor" strokeWidth="1.8"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9" fill="none" stroke="currentColor" strokeWidth="1.8"/></svg>
+  ),
+};
+
+export function Spinner({ label }: { label?: string }) {
+  return <span className="spinner" role={label ? 'status' : undefined} aria-label={label} />;
+}
+
+type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
+  label: string;
+  hint?: ReactNode;
+  error?: string;
+  prefix?: string;
+  width?: 'full' | 'md' | 'sm' | 'xs';
+};
+
+export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field({ label, hint, error, prefix, width = 'full', id, className, ...rest }, ref) {
+  const auto = useId();
+  const fid = id ?? auto;
+  const hintId = hint ? `${fid}-hint` : undefined;
+  const errId = error ? `${fid}-err` : undefined;
+  return (
+    <div className={`field ${error ? 'has-error' : ''} ${className ?? ''}`}>
+      <label htmlFor={fid} className="field-label">{label}</label>
+      {hint && <p id={hintId} className="field-hint">{hint}</p>}
+      {error && <p id={errId} className="field-error"><Icon.alert size={16} /> {error}</p>}
+      <div className={`input-wrap w-${width}`}>
+        {prefix && <span className="input-prefix" aria-hidden="true">{prefix}</span>}
+        <input
+          ref={ref}
+          id={fid}
+          className={`input ${prefix ? 'with-prefix' : ''}`}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={[hintId, errId].filter(Boolean).join(' ') || undefined}
+          {...rest}
+        />
+      </div>
+    </div>
+  );
+});
+
+export function Choices<T extends string>({ legend, hint, name, value, onChange, options, error, columns = 1 }: {
+  legend: string; hint?: string; name: string; value: T | ''; onChange: (v: T) => void;
+  options: { value: T; label: string; hint?: string }[]; error?: string; columns?: 1 | 2;
+}) {
+  const id = useId();
+  return (
+    <fieldset className={`field choices ${error ? 'has-error' : ''}`} aria-describedby={[hint && `${id}-h`, error && `${id}-e`].filter(Boolean).join(' ') || undefined} id={`fs-${name}`}>
+      <legend className="field-label">{legend}</legend>
+      {hint && <p id={`${id}-h`} className="field-hint">{hint}</p>}
+      {error && <p id={`${id}-e`} className="field-error"><Icon.alert size={16} /> {error}</p>}
+      <div className={`choice-grid cols-${columns}`}>
+        {options.map(o => (
+          <label key={o.value} className={`choice ${value === o.value ? 'is-on' : ''}`}>
+            <input type="radio" name={name} value={o.value} checked={value === o.value} onChange={() => onChange(o.value)} aria-invalid={error ? true : undefined} />
+            <span className="choice-dot" aria-hidden="true" />
+            <span className="choice-text">
+              <span className="choice-label">{o.label}</span>
+              {o.hint && <span className="choice-hint">{o.hint}</span>}
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+export function ErrorSummary({ errors, labels }: { errors: Record<string, string | undefined>; labels: Record<string, string> }) {
+  const entries = Object.entries(errors).filter(([, v]) => v);
+  if (!entries.length) return null;
+  return (
+    <div className="error-summary" role="alert" tabIndex={-1} id="error-summary">
+      <p className="error-summary-title"><Icon.alert /> {entries.length === 1 ? 'One answer needs a look' : `${entries.length} answers need a look`}</p>
+      <ul>
+        {entries.map(([k, v]) => (
+          <li key={k}><a href={`#f-${k}`} onClick={e => { e.preventDefault(); const el = document.getElementById(`f-${k}`) ?? document.querySelector<HTMLElement>(`#fs-${k} input`); el?.focus(); }}>{labels[k] ?? k}: {v}</a></li>
+        ))}
+      </ul>
+    </div>
+  );
+}

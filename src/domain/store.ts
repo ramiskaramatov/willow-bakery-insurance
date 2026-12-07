@@ -1,0 +1,150 @@
+import { useSyncExternalStore } from 'react';
+import { PREFILL } from './fixtures';
+
+export type Answers = {
+  trade: string;
+  sells: string;
+  businessName: string;
+  premises: string;
+  equipmentOnSite: '' | 'yes' | 'no';
+  line1: string;
+  town: string;
+  postcode: string;
+  contactName: string;
+  email: string;
+  coverPL: boolean;
+  coverEquip: boolean;
+  equipmentAmount: string;
+  tradingSince: string;
+  turnover: string;
+  employees: string;
+  claims: '' | 'none' | 'some';
+  startDate: string;
+};
+
+export type Quote = { id: string; employees: number; monthly: number; createdAt: string };
+export type View = 'questions' | 'generating' | 'quote' | 'accept' | 'checkout' | 'done';
+
+export type Card = { name: string; number: string; expiry: string; cvc: string };
+
+export type State = {
+  version: 1;
+  view: View;
+  step: number;
+  maxStep: number;
+  returnToCheck: boolean;
+  answers: Answers;
+  generation: { status: 'idle' | 'running' | 'failed'; requestKey?: string };
+  quote: Quote | null;
+  previous: Quote | null;
+  quoteStatus: 'current' | 'recalculating' | 'stale';
+  pendingEmployees: number | null;
+  accepted: { quoteId: string; at: string } | null;
+  card: Card;
+  payment: { status: 'idle' | 'processing' | 'failed' | 'paid'; error?: string; attempts: number };
+  policy: { reference: string; quoteId: string; paidAt: string; receipt: string } | null;
+  ledger: { quotes: string[]; charges: string[]; policies: string[] };
+  demo: { failGenerate: boolean; failRecalc: boolean; failPayment: boolean };
+  notice: { id: number; tone: 'info' | 'warn' | 'success'; text: string } | null;
+  resumed: boolean;
+};
+
+export const emptyAnswers: Answers = {
+  trade: '', sells: '', businessName: '', premises: '', equipmentOnSite: '',
+  line1: '', town: '', postcode: '', contactName: '', email: '',
+  coverPL: false, coverEquip: false, equipmentAmount: '',
+  tradingSince: '', turnover: '', employees: '', claims: '', startDate: '',
+};
+
+export const exampleAnswers: Answers = {
+  trade: 'retail-bakery',
+  sells: 'Bread, cakes and pastries',
+  businessName: PREFILL.businessName,
+  premises: 'leased-shop',
+  equipmentOnSite: 'yes',
+  line1: PREFILL.address.line1,
+  town: PREFILL.address.town,
+  postcode: PREFILL.address.postcode,
+  contactName: PREFILL.contactName,
+  email: PREFILL.email,
+  coverPL: true,
+  coverEquip: true,
+  equipmentAmount: '15000',
+  tradingSince: PREFILL.tradingSince,
+  turnover: String(PREFILL.turnover),
+  employees: '2',
+  claims: 'none',
+  startDate: PREFILL.startDate,
+};
+
+const fresh = (): State => ({
+  version: 1,
+  view: 'questions',
+  step: 0,
+  maxStep: 0,
+  returnToCheck: false,
+  answers: { ...emptyAnswers },
+  generation: { status: 'idle' },
+  quote: null,
+  previous: null,
+  quoteStatus: 'current',
+  pendingEmployees: null,
+  accepted: null,
+  card: { name: '', number: '', expiry: '', cvc: '' },
+  payment: { status: 'idle', attempts: 0 },
+  policy: null,
+  ledger: { quotes: [], charges: [], policies: [] },
+  demo: { failGenerate: false, failRecalc: false, failPayment: false },
+  notice: null,
+  resumed: false,
+});
+
+const KEY = 'willow-quote:v1';
+
+function load(): State {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return fresh();
+    const s = { ...fresh(), ...JSON.parse(raw) } as State;
+    // Anything that was in flight when the tab closed is settled safely.
+    if (s.view === 'generating') { s.view = 'questions'; s.generation = { status: 'idle' }; }
+    if (s.quoteStatus === 'recalculating') s.quoteStatus = 'stale';
+    if (s.payment.status === 'processing') s.payment = { ...s.payment, status: 'idle' };
+    s.notice = null;
+    const started = s.view !== 'questions' || s.step > 0 || Object.values(s.answers).some(v => v !== '' && v !== false);
+    s.resumed = started && s.view !== 'done';
+    return s;
+  } catch {
+    return fresh();
+  }
+}
+
+let state: State = typeof window === 'undefined' ? fresh() : load();
+const listeners = new Set<() => void>();
+let savedAt = Date.now();
+
+export function getState() { return state; }
+export function getSavedAt() { return savedAt; }
+
+export function setState(fn: (s: State) => State | void) {
+  const draft = structuredClone(state);
+  const next = fn(draft) ?? draft;
+  state = next;
+  try { localStorage.setItem(KEY, JSON.stringify(state)); savedAt = Date.now(); } catch { /* storage full or blocked */ }
+  listeners.forEach(l => l());
+}
+
+export function resetAll() {
+  localStorage.removeItem(KEY);
+  state = fresh();
+  listeners.forEach(l => l());
+}
+
+export function notify(tone: 'info' | 'warn' | 'success', text: string) {
+  setState(s => { s.notice = { id: Date.now(), tone, text }; });
+}
+
+const subscribe = (cb: () => void) => { listeners.add(cb); return () => { listeners.delete(cb); }; };
+export function useStore(): State {
+  return useSyncExternalStore(subscribe, () => state);
+}
