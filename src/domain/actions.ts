@@ -201,7 +201,7 @@ export async function pay() {
     const charge = `CH-${quote.id}`;
     if (!d.ledger.charges.includes(charge)) d.ledger.charges.push(charge);
     if (!d.ledger.policies.includes(POLICY.reference)) d.ledger.policies.push(POLICY.reference);
-    d.policy = d.policy ?? { reference: POLICY.reference, quoteId: quote.id, paidAt: now(), receipt: 'RCPT-WB-0001' };
+    d.policy = d.policy ?? { reference: POLICY.reference, quoteId: quote.id, paidAt: now(), receipt: 'RCPT-WB-0001', cardLast4: d.card.number.replace(/\s/g, '').slice(-4) };
     d.payment = { status: 'paid', attempts: d.payment.attempts };
     d.view = 'done';
     d.notice = null;

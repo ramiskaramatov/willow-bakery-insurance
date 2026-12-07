@@ -42,7 +42,7 @@ export type State = {
   accepted: { quoteId: string; at: string } | null;
   card: Card;
   payment: { status: 'idle' | 'processing' | 'failed' | 'paid'; error?: string; attempts: number };
-  policy: { reference: string; quoteId: string; paidAt: string; receipt: string } | null;
+  policy: { reference: string; quoteId: string; paidAt: string; receipt: string; cardLast4?: string } | null;
   ledger: { quotes: string[]; charges: string[]; policies: string[] };
   demo: { failGenerate: boolean; failRecalc: boolean; failPayment: boolean };
   notice: { id: number; tone: 'info' | 'warn' | 'success'; text: string } | null;
@@ -111,6 +111,7 @@ function load(): State {
     if (s.quoteStatus === 'recalculating') s.quoteStatus = 'stale';
     if (s.payment.status === 'processing') s.payment = { ...s.payment, status: 'idle' };
     s.notice = null;
+    s.card = { ...s.card, number: '', expiry: '', cvc: '' }; // scrub anything saved by an older version
     const started = s.view !== 'questions' || s.step > 0 || Object.values(s.answers).some(v => v !== '' && v !== false);
     s.resumed = started && s.view !== 'done';
     return s;
@@ -123,6 +124,11 @@ let state: State = typeof window === 'undefined' ? fresh() : load();
 const listeners = new Set<() => void>();
 let savedAt = Date.now();
 
+/** Card number, expiry and CVC stay in memory for the retry flow and are never written to storage. */
+function persistable(s: State): State {
+  return { ...s, card: { name: s.card.name, number: '', expiry: '', cvc: '' } };
+}
+
 export function getState() { return state; }
 export function getSavedAt() { return savedAt; }
 
@@ -130,7 +136,7 @@ export function setState(fn: (s: State) => State | void) {
   const draft = structuredClone(state);
   const next = fn(draft) ?? draft;
   state = next;
-  try { localStorage.setItem(KEY, JSON.stringify(state)); savedAt = Date.now(); } catch { /* storage full or blocked */ }
+  try { localStorage.setItem(KEY, JSON.stringify(persistable(state))); savedAt = Date.now(); } catch { /* storage full or blocked */ }
   listeners.forEach(l => l());
 }
 

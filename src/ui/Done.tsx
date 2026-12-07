@@ -20,7 +20,7 @@ export function Done({ s, onRestart }: { s: State; onRestart: () => void }) {
         </motion.div>
         <p className="eyebrow">Policy active · Demo</p>
         <h1 ref={h1} tabIndex={-1}>You’re covered, {first}.</h1>
-        <p className="lede">{s.answers.businessName} is insured from today. We’ve sent your policy documents to <strong>{s.answers.email}</strong>.</p>
+        <p className="lede">{s.answers.businessName} is insured from today. Your policy documents are ready. A copy would be sent to <strong>{s.answers.email}</strong> once your policy is issued.</p>
 
         <section className="block" aria-labelledby="pol-h">
           <h2 id="pol-h">Your policy</h2>
@@ -41,7 +41,7 @@ export function Done({ s, onRestart }: { s: State; onRestart: () => void }) {
           <dl className="terms mono">
             <div><dt>Receipt</dt><dd>{p.receipt}</dd></div>
             <div><dt>Paid</dt><dd>{gbp(q.monthly)} on {longDate('2026-12-07')}</dd></div>
-            <div><dt>Card</dt><dd>Test card ending {s.card.number.replace(/\s/g, '').slice(-4)}</dd></div>
+            <div><dt>Card</dt><dd>Test card ending {p.cardLast4 ?? s.card.number.replace(/\s/g, '').slice(-4)}</dd></div>
             <div><dt>Next payment</dt><dd>{gbp(q.monthly)} on {longDate('2027-01-07')}</dd></div>
             <div><dt>Remaining</dt><dd>11 × {gbp(q.monthly)}</dd></div>
           </dl>
