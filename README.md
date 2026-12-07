@@ -2,6 +2,8 @@
 
 An interactive prototype of Corgi's business insurance journey for Willow Bakery, from the first quoting question to a purchase confirmation. Built for the Corgi Design Engineer assignment.
 
+**Live prototype: https://ramiskaramatov.github.io/willow-bakery-insurance/**
+
 **Scope: the full journey.** Quote questions → answer check → quote → correcting the employee count (2 → 4) → review and accept → demo checkout → confirmation.
 
 ## The idea: a living policy slip
@@ -15,6 +17,29 @@ Next to every question sits a receipt-style **policy slip**. Each answer prints 
 - **The receipt becomes the policy.** After payment the slip turns into the policy schedule, with reference `DEMO-WB-001` and a PAID stamp.
 
 On phones the slip sits behind a bar at the bottom that shows how many lines have printed and the live price. Tapping it opens the full slip.
+
+## Replay instructions
+
+Open the [live prototype](https://ramiskaramatov.github.io/willow-bakery-insurance/). It starts on the first quoting question, as a new visitor.
+
+| To… | Do this |
+|---|---|
+| Move quickly | Every question has a **Demo · Fill with Willow Bakery's answers** button. |
+| See validation | Press **Continue** on an empty step. For employees, try blank, `-1` or `2.5`. |
+| Leave and resume | Reload or close the tab mid-way. You return to the next unfinished step with your answers kept. |
+| Get the first quote | Enter **2** employees and finish. The quote comes back at **£65/month**. |
+| Correct the quote | On the quote, tap **Change answers** (or the *Employees* line on the slip), set **4**, then **Update my quote**. The price goes to **£82/month**. |
+| Cancel an edit | Open **Change answers**, type 4, then press **Cancel** or Esc. The quote stays at 2 / £65. |
+| Void an acceptance | Accept the quote, then change your answers. The acceptance is cleared and the slip shows VOID. |
+| Pay | Card **4242 4242 4242 4242**, any name, expiry **12/28**, CVC **123**. Tap the number on the page to fill it in. |
+| Payment failure | Card **4000 0000 0000 0002** is always declined. Switch to 4242 and pay again. |
+| Other failures | Open **Demo · Controls** (bottom left on desktop, top right on mobile) and turn on *Fail the next quote*, *Fail the next reprice* or *Fail the next payment*. The next attempt fails once, and retrying works. |
+| Check for duplicates | **Controls** counts quotes created, payments taken and policies issued. Retries and double clicks never add extra ones. |
+| Leave mid-quote | Tap the **Corgi logo**. The start screen shows what's saved, with **Continue your quote** or **Start a new quote**. It's locked while a quote or payment is in progress. |
+| Save the policy | On the confirmation, **Save or print policy** prints a one-page policy schedule (or saves it as a PDF). |
+| Reset | **Controls → Reset demo**, or **Start a new demo** on the confirmation. |
+
+Everything is simulated in the browser. Rating uses only the two supplied responses (2 employees = £65, 4 = £82). Answers are saved in `localStorage` under `willow-quote:v1`. Card number, expiry and CVC are never saved: they stay in memory so a failed payment can be retried.
 
 ## Screenshots
 
@@ -80,28 +105,56 @@ After payment the slip becomes the policy, reference `DEMO-WB-001`, running 7 De
 
 <img src="docs/screenshots/13-printed-policy.png" alt="Printed policy schedule" width="520">
 
-## Replay instructions
+## Design decision and trade-off
 
-Open the link. It starts on the first quoting question, as a new visitor.
+> Draft: to be rewritten in my own words.
 
-| To… | Do this |
-|---|---|
-| Move quickly | Every question has a **Demo · Fill with Willow Bakery's answers** button. |
-| See validation | Press **Continue** on an empty step. For employees, try blank, `-1` or `2.5`. |
-| Leave and resume | Reload or close the tab mid-way. You return to the next unfinished step with your answers kept. |
-| Get the first quote | Enter **2** employees and finish. The quote comes back at **£65/month**. |
-| Correct the quote | On the quote, tap **Change answers** (or the *Employees* line on the slip), set **4**, then **Update my quote**. The price goes to **£82/month**. |
-| Cancel an edit | Open **Change answers**, type 4, then press **Cancel** or Esc. The quote stays at 2 / £65. |
-| Void an acceptance | Accept the quote, then change your answers. The acceptance is cleared and the slip shows VOID. |
-| Pay | Card **4242 4242 4242 4242**, any name, expiry **12/28**, CVC **123**. Tap the number on the page to fill it in. |
-| Payment failure | Card **4000 0000 0000 0002** is always declined. Switch to 4242 and pay again. |
-| Other failures | Open **Demo · Controls** (bottom left on desktop, top right on mobile) and turn on *Fail the next quote*, *Fail the next reprice* or *Fail the next payment*. The next attempt fails once, and retrying works. |
-| Check for duplicates | **Controls** counts quotes created, payments taken and policies issued. Retries and double clicks never add extra ones. |
-| Leave mid-quote | Tap the **Corgi logo**. The start screen shows what's saved, with **Continue your quote** or **Start a new quote**. It's locked while a quote or payment is in progress. |
-| Save the policy | On the confirmation, **Save or print policy** prints a one-page policy schedule (or saves it as a PDF). |
-| Reset | **Controls → Reset demo**, or **Start a new demo** on the confirmation. |
+**Decision: a living policy slip.** Insurance forms usually hide what you've told them until the end. Here every answer prints onto a receipt-style slip as it's given, and the same slip becomes the quote, the accepted quote and finally the policy. The customer always has one place to see what they've said and what it costs, and can fix a mistake where they see it. Tapping *Employees* reprices 2 → 4 on the spot, with £65 struck through next to £82, instead of sending them back through the form.
 
-Everything is simulated in the browser. Rating uses only the two supplied responses (2 employees = £65, 4 = £82). Answers are saved in `localStorage` under `willow-quote:v1`. Card number, expiry and CVC are never saved: they stay in memory so a failed payment can be retried.
+**Trade-off: transparency over simplicity.** The slip takes a lot of screen space and makes the page denser than a plain wizard. I accepted that on desktop, where there's room and the reassurance is worth it. On phones the slip collapses to a bottom bar with the live price, and you tap it to open the full slip. The form stays usable, but mobile users see less of the slip.
+
+**Left out on purpose:**
+- Real rating. Prices come only from the two supplied responses.
+- A backend. Pricing and payment are simulated in the browser, with the same guards a real API would need.
+- Accounts and email.
+- Editing more than the employee count from the quote.
+
+**With more time I would:**
+- Put the simulated calls behind a real API.
+- Add server-side idempotency keys.
+- Test the slip with real customers on mobile.
+- Run an accessibility pass with a screen reader user.
+
+## How it's built
+
+The app has two layers:
+
+- **`src/domain/` is plain TypeScript.**
+  - `store.ts` holds one `State` object for the whole journey. It's a tiny external store read through `useSyncExternalStore`, and it's saved to `localStorage` on every change.
+  - `actions.ts` is the only place state changes: navigation, pricing, repricing and payment.
+  - `steps.ts` holds the questions and validation.
+  - `fixtures.ts` holds the brief's fixed numbers.
+- **`src/ui/` holds the React screens.** They read state and call actions. They never change state themselves.
+
+Every simulated server call follows the same pattern:
+1. Guard against double clicks.
+2. Mark the call as busy.
+3. Wait.
+4. Re-read state, and do nothing if the user changed something meanwhile.
+5. Commit the result, writing it only once.
+
+That pattern is what makes retries, edits mid-reprice and payments safe. Browser Back and Forward use hash history, with a guard that never lands on a screen the current state can't show.
+
+For a guided walkthrough, open the repo in VS Code with the [CodeTour](https://marketplace.visualstudio.com/items?itemName=vsls-contrib.codetour) extension and start **Willow Bakery: how the quote journey works** (`.tours/`).
+
+## Accessibility
+
+- Every screen moves focus to its heading, so keyboard and screen-reader users start at the top.
+- Validation shows an error summary that links to each field, with messages tied to the inputs (`aria-describedby`, `aria-invalid`).
+- Radio groups use fieldsets and legends. Slip lines are real buttons with descriptive labels.
+- The edit sheet and the mobile slip are native `<dialog>` elements, so focus trapping and Esc work without custom code.
+- The animated price change is hidden from screen readers. They hear only the final price.
+- All motion respects `prefers-reduced-motion`.
 
 ## Run locally
 
