@@ -125,6 +125,25 @@ After payment the slip becomes the policy, reference `DEMO-WB-001`, running 7 De
 - Test the slip with real customers on mobile.
 - Run an accessibility pass with a screen reader user.
 
+## How I used AI
+
+> Draft: to be rewritten in my own words.
+
+I built this with AI as part of the team, not as autocomplete. I set the direction, made the product and design calls, and reviewed every change. Claude Code did most of the typing.
+
+- **Build:** Claude Code in the terminal, working from the brief, with me steering screen by screen.
+- **Polish:** [ECC](https://github.com/affaan-m/ECC) skills for a design-engineering pass (*make-interfaces-feel-better*, *motion*) and a *click-path audit* that traced every button through its state changes. That audit found a payment race: a quote edited mid-payment could be charged at the old price.
+- **Review:** ECC's *react-reviewer* and *typescript-reviewer* agents ran in parallel. Their findings were fixed and then locked in with tests.
+- **Tests:** a Playwright suite generated for the key paths and checked against the real app (`npm run test:e2e`).
+- **Docs:** the screenshots section and a [CodeTour](#how-its-built) walkthrough of the code.
+
+What I brought:
+- **Testing as a customer.** I caught bugs the tools didn't: browser Back on the first question gave a blank page, the confirmation heading overlapped, and the printed policy kept on-screen wording.
+- **Priorities.** Card details should never be stored, so I asked for them to be kept in memory only. The policy dates needed to be more prominent.
+- **Holding the brief.** The supplied prices, dates and required states stayed fixed throughout.
+
+Each change went on a branch, and I approved every merge to the live site.
+
 ## How it's built
 
 The app has two layers:
