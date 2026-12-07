@@ -91,13 +91,13 @@ If the reprice fails, the £65 price is marked out of date and **Review and acce
 
 ### 6. Accept and pay
 
-Accepting stamps the slip, and checkout takes the first month. A declined card says what went wrong and keeps everything else, so you can switch card and pay again.
+Accepting stamps the slip, and checkout takes the first month. A declined card says what went wrong and keeps everything else, so you can switch card and try again.
 
 <img src="docs/screenshots/11-payment-declined.png" alt="Checkout with a declined card" width="720">
 
 ### 7. Confirmation and printed policy
 
-After payment the slip becomes the policy, reference `DEMO-WB-001`, running 7 December 2026 to 6 December 2027.
+After payment, the slip becomes the policy, reference `DEMO-WB-001`, running from 7 December 2026 to 6 December 2027.
 
 <img src="docs/screenshots/12-confirmation.png" alt="Confirmation screen" width="620">
 
@@ -107,11 +107,9 @@ After payment the slip becomes the policy, reference `DEMO-WB-001`, running 7 De
 
 ## Design decision and trade-off
 
-> Draft: to be rewritten in my own words.
+**Decision: a living policy slip.** Insurance forms usually hide what you've told them until the end. Here every answer prints onto a receipt-style slip as it's given, and the same slip becomes the quote, the accepted quote, and finally the policy. The customer always has one place to see what they've said and what it costs, and can fix a mistake where they see it. Tapping *Employees* reprices 2 → 4 on the spot, with £65 struck through next to £82, instead of sending them back through the form.
 
-**Decision: a living policy slip.** Insurance forms usually hide what you've told them until the end. Here every answer prints onto a receipt-style slip as it's given, and the same slip becomes the quote, the accepted quote and finally the policy. The customer always has one place to see what they've said and what it costs, and can fix a mistake where they see it. Tapping *Employees* reprices 2 → 4 on the spot, with £65 struck through next to £82, instead of sending them back through the form.
-
-**Trade-off: transparency over simplicity.** The slip takes a lot of screen space and makes the page denser than a plain wizard. I accepted that on desktop, where there's room and the reassurance is worth it. On phones the slip collapses to a bottom bar with the live price, and you tap it to open the full slip. The form stays usable, but mobile users see less of the slip.
+**Trade-off: transparency over simplicity.** The slip takes a lot of screen space and makes the page denser than a plain wizard. I accepted that on desktop, where there's room and the reassurance is worth it. On phones, the slip collapses to a bottom bar with the live price, and you tap it to open the full slip. The form stays usable, but mobile users see less of the slip.
 
 **Left out on purpose:**
 - Real rating. Prices come only from the two supplied responses.
@@ -127,18 +125,16 @@ After payment the slip becomes the policy, reference `DEMO-WB-001`, running 7 De
 
 ## How I used AI
 
-> Draft: to be rewritten in my own words.
-
 I built this with AI as part of the team, not as autocomplete. I set the direction, made the product and design calls, and reviewed every change. Claude Code did most of the typing.
 
-- **Build:** Claude Code in the terminal, working from the brief, with me steering screen by screen.
+- **Build:** Claude Code, which I directed from the Claude app inside a Claude project. It built the prototype in a cloud session from the brief, with me steering screen by screen. The later polish, reviews and tests ran on my Mac, still driven from the app.
 - **Polish:** [ECC](https://github.com/affaan-m/ECC) skills for a design-engineering pass (*make-interfaces-feel-better*, *motion*) and a *click-path audit* that traced every button through its state changes. That audit found a payment race: a quote edited mid-payment could be charged at the old price.
 - **Review:** ECC's *react-reviewer* and *typescript-reviewer* agents ran in parallel. Their findings were fixed and then locked in with tests.
-- **Tests:** a Playwright suite generated for the key paths and checked against the real app (`npm run test:e2e`).
+- **Tests:** A Playwright suite was generated for the key paths and checked against the real app (`npm run test:e2e`).
 - **Docs:** the screenshots section and a [CodeTour](#how-its-built) walkthrough of the code.
 
 What I brought:
-- **Testing as a customer.** I caught bugs the tools didn't: browser Back on the first question gave a blank page, the confirmation heading overlapped, and the printed policy kept on-screen wording.
+- **Testing as a customer.** I caught bugs the tools didn't: the browser back button on the first question gave a blank page, the confirmation heading overlapped, and the printed policy kept on-screen wording.
 - **Priorities.** Card details should never be stored, so I asked for them to be kept in memory only. The policy dates needed to be more prominent.
 - **Holding the brief.** The supplied prices, dates and required states stayed fixed throughout.
 
