@@ -85,6 +85,7 @@ h1, h2, .sheet-head h2 { text-wrap: balance; }
 .field { display: flex; flex-direction: column; gap: 6px; border: 0; padding: 0; margin: 0; min-width: 0; }
 .field-label { font-weight: 600; font-size: 16px; padding: 0; }
 .field-hint { font-size: 14px; color: var(--ink-2); margin-top: -2px; }
+.field-note { font-size: 14px; color: var(--ink-2); }
 .field-error { color: var(--err); font-size: 14px; font-weight: 550; display: flex; gap: 6px; align-items: flex-start; }
 .field-error svg { flex: none; margin-top: 2px; }
 .input-wrap { position: relative; display: flex; }
@@ -271,6 +272,7 @@ h1, h2, .sheet-head h2 { text-wrap: balance; }
 .slip-meta > div { display: flex; justify-content: space-between; gap: 12px; }
 .slip-meta dt { color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; }
 .slip-meta dd { margin: 0; text-align: right; }
+.slip-meta .slip-dates dd { color: var(--ink); font-weight: 600; }
 .slip-section { padding: 10px 0 6px; }
 .slip-section + .slip-section { border-top: 1px dashed var(--line); }
 .slip-section-title { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); font-weight: 500; margin-bottom: 2px; }
@@ -404,7 +406,12 @@ dialog::backdrop { background: rgba(27,29,33,.45); backdrop-filter: blur(2px); }
 }
 
 /* print: the policy schedule */
+.print-head { display: none; }
 @media print {
+  .print-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 2px solid var(--ink); font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+  .print-logo { height: 24px; }
+  .done-badge { display: none; }
+  .block { break-inside: avoid; }
   .topbar, .resume, .demo, .slip-bar, .toasts, .actions, .layout-slip, .skip { display: none !important; }
   body { background: #fff; }
   .layout { display: block; padding: 0; }

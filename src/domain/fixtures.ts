@@ -41,5 +41,13 @@ export const TEST_CARD = {
 export const gbp = (n: number, dp = 0) =>
   new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', minimumFractionDigits: dp, maximumFractionDigits: dp }).format(n);
 
+/** A 12-month policy ends the day before the anniversary: 7 Dec 2026 runs to 6 Dec 2027. */
+export const policyEnd = (startIso: string) => {
+  const d = new Date(startIso + 'T12:00:00Z');
+  d.setUTCFullYear(d.getUTCFullYear() + 1);
+  d.setUTCDate(d.getUTCDate() - 1);
+  return d.toISOString().slice(0, 10);
+};
+
 export const longDate = (iso: string) => !iso ? '' :
   new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso + 'T12:00:00Z'));

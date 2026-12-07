@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import type { State } from '../domain/store';
 import { slipSections, STEPS, type Line } from '../domain/steps';
-import { POLICY, gbp, longDate } from '../domain/fixtures';
+import { POLICY, gbp, longDate, policyEnd } from '../domain/fixtures';
 import { Icon } from './kit';
 import { Logo } from './Logo';
 
@@ -68,6 +68,8 @@ export function Slip({ s, onLine, id }: { s: State; onLine?: (l: Line) => void; 
         <dl className="slip-meta mono">
           <div><dt>Ref</dt><dd>{isPolicy ? POLICY.reference : 'Issued when you buy'}</dd></div>
           <div><dt>Status</dt><dd>{isPolicy ? 'Active' : q ? (s.quoteStatus === 'stale' ? 'Price out of date' : s.quoteStatus === 'recalculating' ? 'Repricing' : s.accepted ? 'Accepted' : 'Quoted') : `${filled} of ${all.length} filled`}</dd></div>
+          <div className="slip-dates"><dt>Start</dt><dd>{s.answers.startDate ? longDate(s.answers.startDate) : 'Not chosen yet'}</dd></div>
+          <div className="slip-dates"><dt>Expiry</dt><dd>{s.answers.startDate ? longDate(policyEnd(s.answers.startDate)) : '12 months after start'}</dd></div>
         </dl>
 
         {sections.map(sec => (

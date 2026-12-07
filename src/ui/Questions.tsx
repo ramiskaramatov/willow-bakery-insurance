@@ -142,7 +142,7 @@ export function Questions({ s }: { s: State }) {
               </div>
               <Field id="f-employees" label="How many employees do you have?" hint="Count everyone on your payroll, full or part time." inputMode="numeric" value={a.employees} onChange={e => set('employees', e.target.value)} error={err('employees')} width="xs" />
               <Choices legend="Any insurance claims in the last 5 years?" name="claims" value={a.claims} onChange={v => set('claims', v)} options={[{ value: 'none', label: 'No claims' }, { value: 'some', label: 'Yes, I’ve claimed' }]} error={err('claims')} columns={2} />
-              <Field id="f-startDate" label="When should cover start?" hint={<>Today is 7 December 2026. <button type="button" className="link-btn inline" onClick={() => set('startDate', '2026-12-07')}>Start today</button></>} type="date" min="2026-12-07" value={a.startDate} onChange={e => set('startDate', e.target.value)} error={err('startDate')} width="sm" />
+              <Field id="f-startDate" label="When should cover start?" hint={<>Today is 7 December 2026. <button type="button" className="link-btn inline" onClick={() => set('startDate', '2026-12-07')}>Start today</button></>} type="date" min="2026-12-07" value={a.startDate} onChange={e => set('startDate', e.target.value)} error={err('startDate')} width="sm" note={a.startDate === '2026-12-07' ? <>Your 12-month policy will run until <strong>6 December 2027</strong>.</> : 'Your policy runs for 12 months from the start date.'} />
             </>
           )}
 

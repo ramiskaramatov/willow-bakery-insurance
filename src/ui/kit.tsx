@@ -35,11 +35,13 @@ type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
   label: string;
   hint?: ReactNode;
   error?: string;
+  /** A line shown beneath the input. */
+  note?: ReactNode;
   prefix?: string;
   width?: 'full' | 'md' | 'sm' | 'xs';
 };
 
-export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field({ label, hint, error, prefix, width = 'full', id, className, ...rest }, ref) {
+export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field({ label, hint, error, note, prefix, width = 'full', id, className, ...rest }, ref) {
   const auto = useId();
   const fid = id ?? auto;
   const hintId = hint ? `${fid}-hint` : undefined;
@@ -56,10 +58,11 @@ export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field({ l
           id={fid}
           className={`input ${prefix ? 'with-prefix' : ''}`}
           aria-invalid={error ? true : undefined}
-          aria-describedby={[hintId, errId].filter(Boolean).join(' ') || undefined}
+          aria-describedby={[hintId, note ? `${fid}-note` : undefined, errId].filter(Boolean).join(' ') || undefined}
           {...rest}
         />
       </div>
+      {note && <p id={`${fid}-note`} className="field-note">{note}</p>}
     </div>
   );
 });

@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import type { State } from '../domain/store';
 import { gbp, longDate, POLICY } from '../domain/fixtures';
 import { Icon } from './kit';
+import { Logo } from './Logo';
 
 export function Done({ s, onRestart }: { s: State; onRestart: () => void }) {
   const q = s.quote!;
@@ -15,19 +16,21 @@ export function Done({ s, onRestart }: { s: State; onRestart: () => void }) {
   return (
     <div className="stage">
       <div className="question">
+        <div className="print-head" aria-hidden="true"><Logo className="print-logo" /><span>Policy schedule · {p.reference}</span></div>
         <motion.div className="done-badge" initial={reduce ? false : { scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 380, damping: 18 }}>
           <Icon.check size={28} />
         </motion.div>
         <p className="eyebrow">Policy active · Demo</p>
         <h1 ref={h1} tabIndex={-1}>You’re covered, {first}.</h1>
-        <p className="lede">{s.answers.businessName} is insured from today. Your policy documents are ready. A copy would be sent to <strong>{s.answers.email}</strong> once your policy is issued.</p>
+        <p className="lede">{s.answers.businessName} is insured from today. Your policy documents are ready. You can save or print your policy below.</p>
 
         <section className="block" aria-labelledby="pol-h">
           <h2 id="pol-h">Your policy</h2>
           <dl className="terms">
             <div><dt>Policy reference</dt><dd className="mono strong">{p.reference}</dd></div>
             <div><dt>Status</dt><dd><span className="tag tag-ok"><Icon.check size={12} /> Active</span></dd></div>
-            <div><dt>Cover dates</dt><dd>{longDate(POLICY.start)} to {longDate(POLICY.end)}</dd></div>
+            <div><dt>Start</dt><dd>{longDate(POLICY.start)}</dd></div>
+            <div><dt>Expiry</dt><dd>{longDate(POLICY.end)}</dd></div>
             <div><dt>Employees</dt><dd>{q.employees}</dd></div>
             <div><dt>Public liability</dt><dd>Up to £1,000,000</dd></div>
             <div><dt>Business equipment</dt><dd>£15,000, £250 excess per claim</dd></div>
