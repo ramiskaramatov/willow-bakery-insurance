@@ -413,8 +413,21 @@ dialog::backdrop { background: rgba(27,29,33,.45); backdrop-filter: blur(2px); }
 }
 
 /* print: the policy schedule */
-.print-head { display: none; }
+.print-head, .print-only { display: none; }
+@page { size: A4; margin: 0; } /* zero page margin drops the browser's date/URL header and footer */
 @media print {
+  html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { padding: 16mm 18mm; }
+  .screen-only { display: none !important; }
+  .print-only { display: block; }
+  .print-title h1 { font-size: 30px; letter-spacing: -0.02em; font-weight: 650; }
+  .print-title p { color: var(--ink-2); margin-top: 6px; }
+  body { padding: 14mm 18mm; font-size: 14px; }
+  .question { gap: 14px; }
+  .block { padding-top: 14px; gap: 8px; }
+  .block h2 { font-size: 16px; }
+  .terms > div { padding: 6px 0; }
+  .terms dt, .terms dd { font-size: 13px; }
   .print-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 2px solid var(--ink); font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
   .print-logo { height: 24px; }
   .done-badge { display: none; }

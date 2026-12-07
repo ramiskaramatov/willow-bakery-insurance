@@ -5,6 +5,15 @@ import { gbp, longDate, POLICY } from '../domain/fixtures';
 import { Icon } from './kit';
 import { Logo } from './Logo';
 
+/** Print with a sensible file name for "Save as PDF", then restore the tab title. */
+function printPolicy(title: string) {
+  const before = document.title;
+  document.title = title;
+  const restore = () => { document.title = before; window.removeEventListener('afterprint', restore); };
+  window.addEventListener('afterprint', restore);
+  window.print();
+}
+
 export function Done({ s, onRestart }: { s: State; onRestart: () => void }) {
   const q = s.quote!;
   const p = s.policy!;
@@ -20,14 +29,22 @@ export function Done({ s, onRestart }: { s: State; onRestart: () => void }) {
         <motion.div className="done-badge" initial={reduce ? false : { scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 380, damping: 18 }}>
           <Icon.check size={28} />
         </motion.div>
-        <p className="eyebrow">Policy active · Demo</p>
-        <h1 ref={h1} tabIndex={-1}>You’re covered, {first}.</h1>
-        <p className="lede">{s.answers.businessName} is insured from today. Your policy documents are ready. You can save or print your policy below.</p>
+        <div className="screen-only">
+          <p className="eyebrow">Policy active · Demo</p>
+          <h1 ref={h1} tabIndex={-1}>You’re covered, {first}.</h1>
+          <p className="lede">{s.answers.businessName} is insured from today. Your policy documents are ready. You can save or print your policy below.</p>
+        </div>
+        <div className="print-only print-title">
+          <h1>Policy schedule</h1>
+          <p>Business insurance for {s.answers.businessName}. Issued {longDate(POLICY.start)}. Demo document, not a real policy.</p>
+        </div>
 
         <section className="block" aria-labelledby="pol-h">
           <h2 id="pol-h">Your policy</h2>
           <dl className="terms">
             <div><dt>Policy reference</dt><dd className="mono strong">{p.reference}</dd></div>
+            <div><dt>Policyholder</dt><dd>{s.answers.businessName}, {s.answers.line1}, {s.answers.town} {s.answers.postcode.toUpperCase()}</dd></div>
+            <div><dt>Contact</dt><dd>{s.answers.contactName}, {s.answers.email}</dd></div>
             <div><dt>Status</dt><dd><span className="tag tag-ok"><Icon.check size={12} /> Active</span></dd></div>
             <div><dt>Start</dt><dd>{longDate(POLICY.start)}</dd></div>
             <div><dt>Expiry</dt><dd>{longDate(POLICY.end)}</dd></div>
@@ -51,7 +68,7 @@ export function Done({ s, onRestart }: { s: State; onRestart: () => void }) {
         </section>
 
         <div className="actions">
-          <button className="btn btn-primary" onClick={() => window.print()}>Save or print policy</button>
+          <button className="btn btn-primary" onClick={() => printPolicy(`${s.answers.businessName} policy ${p.reference}`)}>Save or print policy</button>
           <button className="btn btn-ghost" onClick={onRestart}>Start a new demo</button>
         </div>
       </div>
