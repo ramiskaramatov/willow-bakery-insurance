@@ -23,7 +23,7 @@ export type Answers = {
 };
 
 export type Quote = { id: string; employees: number; monthly: number; createdAt: string };
-export type View = 'questions' | 'generating' | 'quote' | 'accept' | 'checkout' | 'done';
+export type View = 'home' | 'questions' | 'generating' | 'quote' | 'accept' | 'checkout' | 'done';
 
 export type Card = { name: string; number: string; expiry: string; cvc: string };
 
@@ -47,6 +47,8 @@ export type State = {
   demo: { failGenerate: boolean; failRecalc: boolean; failPayment: boolean };
   notice: { id: number; tone: 'info' | 'warn' | 'success'; text: string } | null;
   resumed: boolean;
+  /** Where "Continue your quote" on the start screen returns to. */
+  returnTo: { view: View; step: number } | null;
 };
 
 export const emptyAnswers: Answers = {
@@ -97,6 +99,7 @@ const fresh = (): State => ({
   demo: { failGenerate: false, failRecalc: false, failPayment: false },
   notice: null,
   resumed: false,
+  returnTo: null,
 });
 
 const KEY = 'willow-quote:v1';
@@ -113,7 +116,7 @@ function load(): State {
     s.notice = null;
     s.card = { ...s.card, number: '', expiry: '', cvc: '' }; // scrub anything saved by an older version
     const started = s.view !== 'questions' || s.step > 0 || Object.values(s.answers).some(v => v !== '' && v !== false);
-    s.resumed = started && s.view !== 'done';
+    s.resumed = started && s.view !== 'done' && s.view !== 'home';
     return s;
   } catch {
     return fresh();

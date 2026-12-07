@@ -38,6 +38,34 @@ export function initHistory() {
   });
 }
 
+/* ---------- the start screen (Corgi logo) ---------- */
+export const hasProgress = (s = getState()) =>
+  s.view !== 'questions' || s.step > 0 || !!s.quote || Object.values(s.answers).some(v => v !== '' && v !== false);
+
+/** The logo is locked while something is in flight, like the Back button. */
+export const homeLocked = (s = getState()) => s.view === 'generating' || s.payment.status === 'processing';
+
+export function goHome() {
+  const s = getState();
+  if (homeLocked(s) || s.view === 'home') return;
+  if (!hasProgress(s)) { goStep(0); return; } // nothing saved yet: question 1 is the start
+  setState(d => { d.returnTo = { view: d.view, step: d.step }; d.view = 'home'; d.resumed = false; d.notice = null; });
+  push({ view: 'home', step: s.step });
+}
+
+export function continueQuote() {
+  const s = getState();
+  const to = s.returnTo ?? { view: s.policy ? 'done' : s.quote ? 'quote' : 'questions', step: s.step };
+  // Re-check the gates: never resume straight into a step that's no longer allowed.
+  let view = to.view;
+  if (view === 'checkout' && !canCheckout()) view = 'quote';
+  if (view === 'accept' && s.quoteStatus !== 'current') view = 'quote';
+  if (view === 'home' || view === 'generating') view = s.policy ? 'done' : s.quote ? 'quote' : 'questions';
+  if (view === 'questions') { setState(d => { d.returnTo = null; }); goStep(Math.min(to.step, s.maxStep)); return; }
+  setState(d => { d.returnTo = null; d.view = view; });
+  push({ view, step: s.step });
+}
+
 export function goView(view: View) {
   setState(d => { d.view = view; if (view !== 'quote') d.notice = null; });
   const s = getState();

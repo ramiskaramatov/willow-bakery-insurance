@@ -32,7 +32,7 @@ export function Slip({ s, onLine, id }: { s: State; onLine?: (l: Line) => void; 
   const all = sections.flatMap(x => x.lines);
   const filled = all.filter(l => l.value).length;
   const currentStep = s.view === 'questions' ? STEPS[s.step].id : null;
-  const isPolicy = s.view === 'done' && s.policy;
+  const isPolicy = !!s.policy;
   const q = s.quote;
 
   // Show a VOID stamp briefly when an acceptance is cleared by an edit.
@@ -187,10 +187,10 @@ function PriceBlock({ s }: { s: State }) {
       </div>
     );
   }
-  const prev = s.view === 'done' ? null : s.previous;
+  const prev = s.policy ? null : s.previous;
   return (
     <div className="price">
-      <span className="price-label">{s.view === 'done' ? 'You pay' : 'Monthly price'}</span>
+      <span className="price-label">{s.policy ? 'You pay' : 'Monthly price'}</span>
       <span className="price-row">
         {prev && <s className="price-prev mono" aria-label={`was ${gbp(prev.monthly)}`}>{gbp(prev.monthly)}</s>}
         <span className="price-amount mono"><Ticker value={q.monthly} /></span>

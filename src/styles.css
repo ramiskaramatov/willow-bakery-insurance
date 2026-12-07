@@ -48,6 +48,13 @@ h1:focus, h1:focus-visible { box-shadow: none; outline: none; }
 .logo { display: inline-flex; color: var(--orange); }
 .logo svg { height: 100%; width: auto; display: block; }
 .topbar-logo { height: 26px; }
+.topbar-home { display: inline-flex; align-items: center; background: none; border: 0; padding: 6px; margin: -6px; border-radius: 8px; cursor: pointer; transition: opacity .15s, transform .12s var(--ease); }
+.topbar-home:hover { opacity: .8; }
+.topbar-home:active:not([aria-disabled]) { transform: scale(.96); }
+.topbar-home[aria-disabled] { cursor: not-allowed; opacity: .45; }
+.home-saved { display: flex; gap: 12px; padding: 14px 16px; border: 1.5px solid var(--line); border-radius: 12px; background: #faf8f4; }
+.home-saved-icon { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--ok-bg); color: var(--ok); margin-top: 1px; }
+.home-saved em { font-style: normal; text-decoration: underline; text-decoration-color: var(--orange); text-underline-offset: 3px; }
 .topbar-sep { width: 1px; height: 20px; background: var(--line-2); }
 .topbar-title { font-weight: 500; color: var(--ink-2); }
 .topbar-save { margin-left: auto; font-size: 13px; color: var(--ink-3); display: inline-flex; align-items: center; gap: 6px; }

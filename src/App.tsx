@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import { useStore, setState, resetAll } from './domain/store';
-import { initHistory, goStep } from './domain/actions';
+import { initHistory, goStep, goHome, homeLocked } from './domain/actions';
 import { STEPS, firstIncomplete, slipSections, type Line } from './domain/steps';
 import { gbp } from './domain/fixtures';
 import { Logo } from './ui/Logo';
@@ -12,6 +12,7 @@ import { QuoteView } from './ui/QuoteView';
 import { AcceptView } from './ui/AcceptView';
 import { Checkout } from './ui/Checkout';
 import { Done } from './ui/Done';
+import { Home } from './ui/Home';
 import { EditSheet } from './ui/EditSheet';
 import { DemoPanel } from './ui/DemoPanel';
 import { Icon } from './ui/kit';
@@ -62,6 +63,7 @@ export default function App() {
 
   const restart = () => { resetAll(); history.replaceState({ view: 'questions', step: 0 }, '', '#q0'); setSheet(false); };
 
+  const locked = homeLocked(s);
   const step = STEPS[s.step];
   const filled = slipSections(s.answers).flatMap(x => x.lines).filter(l => l.value).length;
   const priceLabel = s.quote ? (s.quoteStatus === 'current' ? `${gbp(s.quote.monthly)}/mo` : s.quoteStatus === 'stale' ? 'Out of date' : 'Repricing…') : '£ ––';
@@ -71,14 +73,16 @@ export default function App() {
       <a href="#main" className="skip">Skip to main content</a>
       <header className="topbar">
         <div className="topbar-inner">
-          <Logo className="topbar-logo" />
+          <button type="button" className="topbar-home" onClick={goHome} aria-disabled={locked || undefined} aria-label={locked ? 'Corgi home (available when this finishes)' : 'Corgi home'} title={locked ? 'Available when this finishes' : undefined}>
+            <Logo className="topbar-logo" />
+          </button>
           <span className="topbar-sep" aria-hidden="true" />
           <span className="topbar-title">Business insurance</span>
           <span className="topbar-save" aria-live="polite"><Icon.check size={14} /> Saved in this browser</span>
         </div>
       </header>
 
-      {s.resumed && s.view !== 'done' && (
+      {s.resumed && s.view !== 'done' && s.view !== 'home' && (
         <div className="resume" role="status">
           <div className="resume-inner">
             <p><strong>Welcome back.</strong> We kept everything you entered{s.view === 'questions' ? <>, so you’re picking up at <em>{step.label.toLowerCase()}</em></> : ''}.</p>
@@ -92,6 +96,7 @@ export default function App() {
 
       <main id="main" className={`layout view-${s.view}`}>
         <div className="layout-stage">
+          {s.view === 'home' && <Home s={s} onRestart={restart} />}
           {s.view === 'questions' && <Questions s={s} />}
           {s.view === 'generating' && <Generating s={s} />}
           {s.view === 'quote' && s.quote && <QuoteView s={s} onEdit={openEdit} />}
@@ -109,7 +114,7 @@ export default function App() {
 
       <button className="slip-bar" onClick={() => setSlipOpen(true)} aria-haspopup="dialog">
         <span key={filled} className="slip-bar-paper is-printing" aria-hidden="true" />
-        <span className="slip-bar-text"><strong>{s.view === 'done' ? 'Policy schedule' : 'Your slip'}</strong><span>{s.quote ? 'Tap to see your cover and answers' : `${filled} of 15 lines printed`}</span></span>
+        <span className="slip-bar-text"><strong>{s.policy ? 'Policy schedule' : 'Your slip'}</strong><span>{s.quote ? 'Tap to see your cover and answers' : `${filled} of 15 lines printed`}</span></span>
         <span className="slip-bar-price mono">{priceLabel}</span>
       </button>
       <dialog ref={slipDialog} className="slip-dialog" aria-label="Your policy slip" onClose={() => setSlipOpen(false)}>
