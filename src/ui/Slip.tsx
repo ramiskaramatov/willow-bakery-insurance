@@ -6,10 +6,10 @@ import { POLICY, gbp, longDate } from '../domain/fixtures';
 import { Icon } from './kit';
 import { Logo } from './Logo';
 
-function Ticker({ value }: { value: number }) {
+export function Ticker({ value, from: start0 }: { value: number; from?: number }) {
   const reduce = useReducedMotion();
-  const [shown, setShown] = useState(value);
-  const from = useRef(value);
+  const [shown, setShown] = useState(reduce ? value : start0 ?? value);
+  const from = useRef(start0 ?? value);
   useEffect(() => {
     if (reduce || from.current === value) { setShown(value); from.current = value; return; }
     const start = performance.now(), a = from.current, b = value, dur = 900;
@@ -122,7 +122,7 @@ export function Slip({ s, onLine, id }: { s: State; onLine?: (l: Line) => void; 
         {isPolicy && (
           <dl className="slip-meta mono slip-policy-meta">
             <div><dt>Cover</dt><dd>{longDate(POLICY.start)} to {longDate(POLICY.end)}</dd></div>
-            <div><dt>Paid today</dt><dd>{gbp(82)} · receipt {s.policy!.receipt}</dd></div>
+            <div><dt>Paid today</dt><dd>{gbp(s.quote!.monthly)} · receipt {s.policy!.receipt}</dd></div>
           </dl>
         )}
 
@@ -197,7 +197,7 @@ function PriceBlock({ s }: { s: State }) {
       {prev && (
         <span className="price-delta mono">{q.monthly >= prev.monthly ? '+' : '−'}{gbp(Math.abs(q.monthly - prev.monthly))} for {q.employees} employees (was {prev.employees})</span>
       )}
-      {q.monthly === 82 && <span className="price-note">12 payments · {gbp(984)} a year · no fees</span>}
+      <span className="price-note">12 payments · {gbp(q.monthly * POLICY.instalments)} a year · no fees</span>
     </div>
   );
 }

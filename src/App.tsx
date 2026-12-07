@@ -52,7 +52,11 @@ export default function App() {
     if (s.view === 'questions') {
       const i = STEPS.findIndex(x => x.id === l.step);
       goStep(i, { fromCheck: s.maxStep >= STEPS.length - 1 });
-      requestAnimationFrame(() => setTimeout(() => document.getElementById(`f-${l.key}`)?.focus(), 260));
+      requestAnimationFrame(() => setTimeout(() => {
+        // Text fields are #f-key; radio groups and the cover cards are fieldsets.
+        const fs = l.key.startsWith('cover') || l.key === 'excess' || l.key === 'exclusion' ? 'cover' : l.key;
+        (document.getElementById(`f-${l.key}`) ?? document.querySelector<HTMLElement>(`#fs-${fs} input:checked, #fs-${fs} input`))?.focus();
+      }, 260));
     } else openEdit();
   };
 
@@ -118,7 +122,7 @@ export default function App() {
       <div className="toasts" aria-live="polite">
         <AnimatePresence>
           {s.notice && (
-            <motion.div key={s.notice.id} className={`toast toast-${s.notice.tone}`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }}>
+            <motion.div key={s.notice.id} className={`toast toast-${s.notice.tone}`} initial={{ opacity: 0, y: 12, filter: 'blur(4px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.28, ease: [0.2, 0.7, 0.2, 1] } }} exit={{ opacity: 0, y: -4, transition: { duration: 0.15 } }}>
               {s.notice.tone === 'warn' ? <Icon.alert /> : <Icon.check />}
               <span>{s.notice.text}</span>
               <button className="icon-btn" aria-label="Dismiss" onClick={() => setState(d => { d.notice = null; })}><Icon.cross size={14} /></button>

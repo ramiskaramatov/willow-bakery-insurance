@@ -26,7 +26,7 @@ export function initHistory() {
     const s = getState();
     if (!loc) return;
     // Never travel back into a transient or finished state.
-    if (s.view === 'done' || s.view === 'generating' || loc.view === 'generating') { push({ view: s.view, step: s.step }); return; }
+    if (s.view === 'done' || s.view === 'generating' || loc.view === 'generating' || s.payment.status === 'processing') { push({ view: s.view, step: s.step }); return; }
     if (loc.view === 'questions') {
       if (s.quote) { push({ view: s.view, step: s.step }); return; } // answers are edited from the quote once it exists
       setState(d => { d.view = 'questions'; d.step = Math.min(loc.step, d.maxStep); d.returnToCheck = false; });
@@ -120,8 +120,10 @@ export async function changeEmployees(n: number) {
     d.pendingEmployees = n;
     d.quoteStatus = 'recalculating';
     d.accepted = null;
+    if (d.payment.status === 'failed') d.payment = { status: 'idle', attempts: d.payment.attempts };
     if (d.view === 'accept' || d.view === 'checkout') d.view = 'quote';
   });
+  if (location.hash !== '#quote') push({ view: 'quote', step: getState().step }, true);
   if (hadAcceptance) notify('warn', 'You changed your answers, so your earlier acceptance was cleared. Review the new price before you accept again.');
   await recalc();
 }
@@ -179,6 +181,12 @@ export async function pay() {
   await wait(2600);
   const cur = getState();
   if (cur.payment.status !== 'processing') return;
+  if (cur.quote?.id !== quote.id || !canCheckout()) {
+    // The quote changed while the payment was in flight: never charge for a quote the customer no longer has.
+    setState(d => { d.payment = { status: 'failed', attempts: d.payment.attempts, error: 'Your quote changed before the payment finished, so nothing was taken. Review and accept the new price first.' }; });
+    if (getState().view === 'checkout') goView('quote');
+    return;
+  }
   const declined = cur.card.number.replace(/\s/g, '') === TEST_CARD.decline.replace(/\s/g, '');
   if (cur.demo.failPayment || declined) {
     setState(d => {

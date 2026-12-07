@@ -3,6 +3,7 @@ import type { State } from '../domain/store';
 import { goView, recalc, undoChange } from '../domain/actions';
 import { gbp, longDate, POLICY } from '../domain/fixtures';
 import { Icon, Spinner } from './kit';
+import { Ticker } from './Slip';
 
 export function QuoteView({ s, onEdit }: { s: State; onEdit: () => void }) {
   const q = s.quote!;
@@ -22,7 +23,7 @@ export function QuoteView({ s, onEdit }: { s: State; onEdit: () => void }) {
             <>
               <p className="quote-price">
                 {prev && <s className="mono">{gbp(prev.monthly)}</s>}
-                <span className="mono">{gbp(q.monthly)}</span>
+                <span className="mono"><Ticker value={q.monthly} from={prev?.monthly} /></span>
                 <span className="quote-per">a month</span>
               </p>
               {prev ? (
