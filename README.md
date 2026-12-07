@@ -16,6 +16,70 @@ Next to every question sits a receipt-style **policy slip**. Each answer prints 
 
 On phones the slip sits behind a bar at the bottom that shows how many lines have printed and the live price. Tapping it opens the full slip.
 
+## Screenshots
+
+The journey in order, from the first visit to the printed policy.
+
+### 1. Start and resume
+
+Tapping the Corgi logo opens the start screen. It shows what's saved and offers **Continue your quote** or **Start a new quote**.
+
+<img src="docs/screenshots/01-start-screen.png" alt="Start screen with continue and start new options" width="720">
+
+### 2. Questions and validation
+
+Each answer prints onto the slip as you go. The slip marks the lines the current question will fill.
+
+<img src="docs/screenshots/02-question-business.png" alt="Question 2 of 5 with the slip filling in" width="720">
+
+Pressing **Continue** with missing answers shows a summary that links to each field, plus a message on the field itself.
+
+<img src="docs/screenshots/03-validation-summary.png" alt="Error summary on question 1" width="720">
+<img src="docs/screenshots/04-validation-inline.png" alt="Inline errors on the details step" width="420">
+
+### 3. Getting the quote
+
+While the quote is priced, the steps tick off and the slip waits for the price. If pricing fails, your answers are kept and you can try again.
+
+<img src="docs/screenshots/05-pricing.png" alt="Pricing in progress" width="720">
+<img src="docs/screenshots/06-pricing-failed.png" alt="Pricing failed with a retry option" width="520">
+
+The first quote, for 2 employees, comes back at **£65 a month**.
+
+<img src="docs/screenshots/07-quote-2-employees.png" alt="Quote at £65 a month for 2 employees" width="720">
+
+### 4. Correcting the employee count (2 → 4)
+
+**Change answers** opens an edit sheet over the quote. The count is checked before it reprices.
+
+<img src="docs/screenshots/08-edit-employees.png" alt="Edit sheet with an invalid employee count" width="420">
+
+The quote reprices to **£82 a month**, and the slip shows `2 → 4` with the old price struck through.
+
+<img src="docs/screenshots/09-quote-repriced-4-employees.png" alt="Quote repriced to £82 for 4 employees" width="720">
+
+### 5. When repricing fails
+
+If the reprice fails, the £65 price is marked out of date and **Review and accept** is locked, so the old price can't be bought by mistake. You can try again or undo the change.
+
+<img src="docs/screenshots/10-reprice-failed.png" alt="Reprice failed, quote marked out of date" width="720">
+
+### 6. Accept and pay
+
+Accepting stamps the slip, and checkout takes the first month. A declined card says what went wrong and keeps everything else, so you can switch card and pay again.
+
+<img src="docs/screenshots/11-payment-declined.png" alt="Checkout with a declined card" width="720">
+
+### 7. Confirmation and printed policy
+
+After payment the slip becomes the policy, reference `DEMO-WB-001`, running 7 December 2026 to 6 December 2027.
+
+<img src="docs/screenshots/12-confirmation.png" alt="Confirmation screen" width="620">
+
+**Save or print policy** prints a clean one-page policy schedule.
+
+<img src="docs/screenshots/13-printed-policy.png" alt="Printed policy schedule" width="520">
+
 ## Replay instructions
 
 Open the link. It starts on the first quoting question, as a new visitor.
