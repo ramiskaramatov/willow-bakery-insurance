@@ -4,6 +4,8 @@ An interactive prototype of Corgi's business insurance journey for Willow Bakery
 
 **Live prototype: https://ramiskaramatov.github.io/willow-bakery-insurance/**
 
+**Also on Vercel: https://willow-bakery-insurance.vercel.app/**
+
 **Scope: the full journey.** Quote questions → answer check → quote → correcting the employee count (2 → 4) → review and accept → demo checkout → confirmation.
 
 ## The idea: a living policy slip
