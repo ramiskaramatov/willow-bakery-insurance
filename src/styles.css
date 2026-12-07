@@ -1,12 +1,12 @@
 :root {
   --orange: #ff5c00;
-  --orange-btn: #e04e00;
-  --orange-btn-hover: #c74400;
+  --orange-btn: #c84500;
+  --orange-btn-hover: #a83a00;
   --orange-ink: #b93f00;
   --orange-wash: #fff1e8;
   --ink: #1b1d21;
   --ink-2: #4b5059;
-  --ink-3: #6b7079;
+  --ink-3: #62666e;
   --line: #e7e2d9;
   --line-2: #d6d0c5;
   --bg: #f6f2eb;
@@ -64,7 +64,7 @@ h1:focus, h1:focus-visible { box-shadow: none; outline: none; }
 .layout-stage { min-width: 0; }
 .stage { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 36px 44px 40px; box-shadow: 0 1px 0 rgba(0,0,0,.02), 0 12px 40px -24px rgba(60,40,10,.18); }
 .slip-sticky { position: sticky; top: 92px; }
-.slip-caption { font-size: 13px; color: var(--ink-3); text-align: center; margin-top: 14px; min-height: 20px; }
+.slip-caption { font-size: 13px; color: var(--ink-2); text-align: center; margin-top: 14px; min-height: 20px; }
 
 .stage-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; min-height: 28px; }
 .question { display: flex; flex-direction: column; gap: 22px; }
