@@ -23,7 +23,8 @@ export function Ticker({ value, from: start0 }: { value: number; from?: number }
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [value, reduce]);
-  return <>{gbp(shown)}</>;
+  // Screen readers get only the final price, not every animation frame.
+  return <><span aria-hidden="true">{gbp(shown)}</span><span className="sr-only">{gbp(value)}</span></>;
 }
 
 export function Slip({ s, onLine, id }: { s: State; onLine?: (l: Line) => void; id?: string }) {

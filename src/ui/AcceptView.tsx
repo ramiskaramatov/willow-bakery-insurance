@@ -18,7 +18,9 @@ export function AcceptView({ s, onEdit }: { s: State; onEdit: () => void }) {
   const accepted = s.accepted?.quoteId === q.id;
   const dates = schedule();
   const total = q.monthly * POLICY.instalments;
-  if (s.quoteStatus !== 'current') { queueMicrotask(() => goView('quote')); return null; }
+  const stale = s.quoteStatus !== 'current';
+  useEffect(() => { if (stale) goView('quote'); }, [stale]);
+  if (stale) return null;
 
   return (
     <div className="stage">

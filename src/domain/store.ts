@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { PREFILL } from './fixtures';
+import { STEPS } from './steps';
 
 export type Answers = {
   trade: string;
@@ -108,7 +109,23 @@ function load(): State {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return fresh();
-    const s = { ...fresh(), ...JSON.parse(raw) } as State;
+    const p = JSON.parse(raw) as Partial<State>;
+    const base = fresh();
+    const views: View[] = ['home', 'questions', 'generating', 'quote', 'accept', 'checkout', 'done'];
+    if (!p || typeof p !== 'object' || p.version !== base.version || !views.includes(p.view as View)) throw new Error('unrecognised saved state');
+    // Merge nested objects too, so a blob from an older build never leaves a field undefined.
+    const s: State = {
+      ...base, ...p,
+      answers: { ...base.answers, ...p.answers },
+      card: { ...base.card, ...p.card },
+      payment: { ...base.payment, ...p.payment },
+      ledger: { ...base.ledger, ...p.ledger },
+      demo: { ...base.demo, ...p.demo },
+    };
+    const last = STEPS.length - 1;
+    const clamp = (n: unknown) => (Number.isInteger(n) ? Math.min(Math.max(n as number, 0), last) : 0);
+    s.maxStep = clamp(s.maxStep);
+    s.step = Math.min(clamp(s.step), s.maxStep);
     // Anything that was in flight when the tab closed is settled safely.
     if (s.view === 'generating') { s.view = 'questions'; s.generation = { status: 'idle' }; }
     if (s.quoteStatus === 'recalculating') s.quoteStatus = 'stale';
@@ -119,6 +136,7 @@ function load(): State {
     s.resumed = started && s.view !== 'done' && s.view !== 'home';
     return s;
   } catch {
+    try { localStorage.removeItem(KEY); } catch { /* storage blocked */ }
     return fresh();
   }
 }
@@ -144,7 +162,7 @@ export function setState(fn: (s: State) => State | void) {
 }
 
 export function resetAll() {
-  localStorage.removeItem(KEY);
+  try { localStorage.removeItem(KEY); } catch { /* storage blocked: the in-memory reset below still works */ }
   state = fresh();
   listeners.forEach(l => l());
 }

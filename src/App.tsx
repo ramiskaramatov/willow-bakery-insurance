@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
-import { useStore, setState, resetAll } from './domain/store';
+import { useStore, setState, resetAll, getState } from './domain/store';
 import { initHistory, goStep, goHome, homeLocked, repairView } from './domain/actions';
 import { STEPS, firstIncomplete, slipSections, type Line } from './domain/steps';
 import { gbp } from './domain/fixtures';
@@ -25,7 +25,7 @@ export default function App() {
 
   useEffect(() => {
     // Leave and resume: return to the next unfinished question.
-    const st = useStoreSnapshot();
+    const st = getState();
     if (st.resumed && st.view === 'questions' && !st.returnToCheck) {
       const target = Math.min(firstIncomplete(st.answers), Math.max(st.maxStep, 0));
       setState(d => { d.step = target; });
@@ -36,7 +36,8 @@ export default function App() {
   useEffect(() => { repairView(); }, [s.view, s.quote, s.policy]);
 
   useEffect(() => {
-    if (!s.notice) return;
+    // Warnings ask the user to act, so they stay until dismissed.
+    if (!s.notice || s.notice.tone === 'warn') return;
     const t = setTimeout(() => setState(d => { d.notice = null; }), 5000);
     return () => clearTimeout(t);
   }, [s.notice]);
@@ -63,7 +64,7 @@ export default function App() {
     } else openEdit();
   };
 
-  const restart = () => { resetAll(); history.replaceState({ view: 'questions', step: 0 }, '', '#q0'); setSheet(false); };
+  const restart = () => { if (homeLocked(getState())) return; resetAll(); history.replaceState({ view: 'questions', step: 0 }, '', '#q0'); setSheet(false); };
 
   const locked = homeLocked(s);
   const step = STEPS[s.step];
@@ -143,5 +144,3 @@ export default function App() {
   );
 }
 
-import { getState } from './domain/store';
-function useStoreSnapshot() { return getState(); }

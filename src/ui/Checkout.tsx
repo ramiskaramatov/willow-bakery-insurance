@@ -55,7 +55,7 @@ export function Checkout({ s }: { s: State }) {
     void pay();
   };
 
-  const useTest = (num: string) => {
+  const applyTestCard = (num: string) => {
     setState(d => { d.card = { name: d.card.name || s.answers.contactName, number: num, expiry: TEST_CARD.expiry, cvc: TEST_CARD.cvc }; if (d.payment.status === 'failed') d.payment.status = 'idle'; });
     setErrors({});
   };
@@ -73,8 +73,8 @@ export function Checkout({ s }: { s: State }) {
           <div>
             <p><strong>No real money moves.</strong> Use a test card:</p>
             <ul>
-              <li><button type="button" className="link-btn inline mono" onClick={() => useTest(TEST_CARD.success)} disabled={busy}>{TEST_CARD.success}</button> pays successfully</li>
-              <li><button type="button" className="link-btn inline mono" onClick={() => useTest(TEST_CARD.decline)} disabled={busy}>{TEST_CARD.decline}</button> is declined</li>
+              <li><button type="button" className="link-btn inline mono" onClick={() => applyTestCard(TEST_CARD.success)} disabled={busy}>{TEST_CARD.success}</button> pays successfully</li>
+              <li><button type="button" className="link-btn inline mono" onClick={() => applyTestCard(TEST_CARD.decline)} disabled={busy}>{TEST_CARD.decline}</button> is declined</li>
             </ul>
             <p className="small">Any name, expiry {TEST_CARD.expiry}, CVC {TEST_CARD.cvc}.</p>
           </div>

@@ -38,8 +38,8 @@ const digits = (v: string) => v.replace(/[,£\s]/g, '');
 export function employeeError(raw: string): string | undefined {
   const v = raw.trim();
   if (v === '') return 'Enter how many people you employ.';
+  if (!/^[+-]?\d*\.?\d+$/.test(v)) return 'Enter a number, like 4.'; // Number() would also accept 0x2 or 2e0
   const n = Number(v);
-  if (Number.isNaN(n)) return 'Enter a number, like 4.';
   if (n < 0) return 'The number of employees can’t be negative.';
   if (!Number.isInteger(n)) return 'Enter a whole number of people, like 4.';
   if (n === 0) return 'Enter at least 1. Include yourself if you’re on the payroll.';

@@ -28,6 +28,7 @@ export function Questions({ s }: { s: State }) {
   const h1 = useRef<HTMLHeadingElement>(null);
   const reduce = useReducedMotion();
   const dir = useRef(1);
+  const [summaryTick, setSummaryTick] = useState(0);
   const prevStep = useRef(s.step);
 
   useEffect(() => {
@@ -41,7 +42,7 @@ export function Questions({ s }: { s: State }) {
 
   useEffect(() => {
     if (showSummary) document.getElementById('error-summary')?.focus();
-  }, [showSummary, errors]);
+  }, [showSummary, summaryTick]); // not on every keystroke while fixing a field
 
   const set = <K extends keyof Answers>(k: K, v: Answers[K]) => {
     setState(d => { d.answers[k] = v; });
@@ -56,7 +57,7 @@ export function Questions({ s }: { s: State }) {
     e.preventDefault();
     if (step.id === 'check') { void generateQuote(); return; }
     const errs = next();
-    if (Object.keys(errs).length) { setErrors(errs); setShowSummary(true); }
+    if (Object.keys(errs).length) { setErrors(errs); setShowSummary(true); setSummaryTick(t => t + 1); }
   };
 
   const fillExample = () => {
@@ -95,6 +96,7 @@ export function Questions({ s }: { s: State }) {
           exit={reduce ? { opacity: 0 } : { opacity: 0, x: -24 * dir.current }}
           transition={{ duration: 0.22, ease: [0.2, 0.7, 0.2, 1] }}
           className="question"
+          onAnimationStart={() => h1.current?.focus({ preventScroll: true })}
         >
           <p className="eyebrow">{step.id === 'check' ? 'Last step' : `Question ${s.step + 1} of ${total}`}</p>
           <h1 ref={h1} tabIndex={-1}>{t.h}</h1>

@@ -112,6 +112,14 @@ npm run build        # static site in dist/
 SINGLE=1 npx vite build   # one self-contained HTML file in dist-single/
 ```
 
+### Tests
+
+```bash
+npm run test:e2e     # Playwright, uses your installed Chrome
+```
+
+Ten end-to-end tests in `e2e/` cover the key paths: the full journey (2 → 4 correction, accept, pay, policy), validation, the edit sheet and Cancel, quote and reprice failures, a declined card then retry, resume after reload, browser Back, and a corrupt saved state. They also check that card details never reach `localStorage` and that retries don't create extra quotes, charges or policies.
+
 Built with React, TypeScript and Vite, using Geist and Geist Mono and Framer Motion. The motion respects `prefers-reduced-motion`.
 
 All business details, prices, dates and references are fictional exercise data from the brief.

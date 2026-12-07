@@ -15,6 +15,12 @@ function push(loc: Loc, replace = false) {
   else if (location.hash !== url) history.pushState(loc, '', url);
 }
 
+const VIEWS: readonly View[] = ['home', 'questions', 'generating', 'quote', 'accept', 'checkout', 'done'];
+function isLoc(v: unknown): v is Loc {
+  const l = v as Loc | null;
+  return !!l && typeof l === 'object' && VIEWS.includes(l.view) && Number.isInteger(l.step) && l.step >= 0;
+}
+
 let historyReady = false;
 export function initHistory() {
   if (historyReady) return;
@@ -22,7 +28,7 @@ export function initHistory() {
   const s = getState();
   push({ view: s.view, step: s.step }, true);
   window.addEventListener('popstate', e => {
-    const loc = e.state as Loc | null;
+    const loc = isLoc(e.state) ? e.state : null;
     const s = getState();
     if (!loc) return;
     // Never travel back into a transient or finished state.
@@ -175,14 +181,16 @@ export async function changeEmployees(n: number) {
   await recalc();
 }
 
+let recalcRun = 0;
 export async function recalc() {
   const s = getState();
   const n = s.pendingEmployees;
   if (n == null) return;
+  const run = ++recalcRun; // a later call (a double click on retry) supersedes this one
   setState(d => { d.quoteStatus = 'recalculating'; });
   await wait(2400);
   const cur = getState();
-  if (cur.pendingEmployees !== n) return;
+  if (run !== recalcRun || cur.pendingEmployees !== n) return;
   if (cur.demo.failRecalc) {
     setState(d => { d.demo.failRecalc = false; d.quoteStatus = 'stale'; });
     return;
@@ -250,6 +258,7 @@ export async function pay() {
     if (!d.ledger.policies.includes(POLICY.reference)) d.ledger.policies.push(POLICY.reference);
     d.policy = d.policy ?? { reference: POLICY.reference, quoteId: quote.id, paidAt: now(), receipt: 'RCPT-WB-0001', cardLast4: d.card.number.replace(/\s/g, '').slice(-4) };
     d.payment = { status: 'paid', attempts: d.payment.attempts };
+    d.card = { name: d.card.name, number: '', expiry: '', cvc: '' }; // no longer needed once paid
     d.view = 'done';
     d.notice = null;
   });

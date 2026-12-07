@@ -1,0 +1,148 @@
+import { test, expect } from '@playwright/test';
+import { STORAGE_KEY, acceptAndGoToCheckout, armFailure, changeEmployees, fillCard, getFirstQuote, ledger } from './helpers';
+
+const main = (page: import('@playwright/test').Page) => page.locator('.layout-main, main').first();
+
+test('happy path: quote at 2, correct to 4, accept, pay, get the policy', async ({ page }) => {
+  await getFirstQuote(page);
+
+  await changeEmployees(page, '4');
+  await expect(page.getByRole('heading', { level: 1, name: 'Your quote is updated' })).toBeVisible({ timeout: 10_000 });
+  await expect(main(page)).toContainText('£82');
+
+  await acceptAndGoToCheckout(page);
+  await fillCard(page, '4242 4242 4242 4242');
+  await page.getByRole('button', { name: /Pay £82/ }).click();
+
+  await expect(page.getByRole('heading', { level: 1, name: /You’re covered, Alex/ })).toBeVisible({ timeout: 10_000 });
+  for (const text of ['DEMO-WB-001', '7 December 2026', '6 December 2027']) {
+    await expect(page.getByText(text).filter({ visible: true }).first()).toBeVisible();
+  }
+
+  const l = await ledger(page);
+  expect(l.charges).toHaveLength(1);
+  expect(l.policies).toHaveLength(1);
+
+  // Card details stay in memory only.
+  const saved = await page.evaluate(k => localStorage.getItem(k) ?? '', STORAGE_KEY);
+  expect(saved).not.toContain('4242 4242');
+  expect(saved).not.toContain('12/28');
+  expect(JSON.parse(saved).card).toMatchObject({ number: '', expiry: '', cvc: '' });
+});
+
+test('validation: an empty step lists what needs fixing', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /^Continue/ }).click();
+  await expect(page.getByText('2 answers need a look')).toBeVisible();
+  await expect(page.getByText('Question 1 of 5')).toBeVisible();
+});
+
+test('edit sheet rejects invalid employee counts and Cancel keeps the quote', async ({ page }) => {
+  await getFirstQuote(page);
+  await page.getByRole('button', { name: 'Change answers' }).click();
+  const sheet = page.getByRole('dialog');
+  for (const bad of ['', '-1', '2.5']) {
+    await sheet.getByLabel('Employees').fill(bad);
+    await sheet.getByRole('button', { name: 'Update my quote' }).click();
+    await expect(sheet.locator('.field-error')).toBeVisible();
+  }
+  await sheet.getByLabel('Employees').fill('4');
+  await page.keyboard.press('Escape');
+  await expect(sheet).toBeHidden();
+  await expect(main(page)).toContainText('£65');
+  expect((await ledger(page)).quotes).toHaveLength(1);
+});
+
+test('quote failure: answers are kept and retry creates one quote', async ({ page }) => {
+  await page.goto('/');
+  await armFailure(page, 'Fail the next quote');
+  for (let i = 1; i <= 5; i++) {
+    await page.getByRole('button', { name: /Fill with Willow Bakery/ }).click();
+    await page.getByRole('button', { name: /^Continue/ }).click();
+  }
+  await page.getByRole('button', { name: /Get my quote/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'We couldn’t finish your quote' })).toBeVisible({ timeout: 15_000 });
+  await page.getByRole('button', { name: /Try again/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Here’s your quote' })).toBeVisible({ timeout: 15_000 });
+  expect((await ledger(page)).quotes).toHaveLength(1);
+});
+
+test('reprice failure: old price is locked until repriced', async ({ page }) => {
+  await getFirstQuote(page);
+  await armFailure(page, 'Fail the next reprice');
+  await changeEmployees(page, '4');
+  await expect(page.getByText('Your price is out of date.')).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByRole('button', { name: /Review and accept/ })).toBeDisabled();
+
+  await page.getByRole('button', { name: 'Try repricing again' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Your quote is updated' })).toBeVisible({ timeout: 10_000 });
+  await expect(main(page)).toContainText('£82');
+  await expect(page.getByRole('button', { name: /Review and accept/ })).toBeEnabled();
+});
+
+test('declined card, then retry with a good card charges once', async ({ page }) => {
+  await getFirstQuote(page);
+  await changeEmployees(page, '4');
+  await expect(page.getByRole('heading', { level: 1, name: 'Your quote is updated' })).toBeVisible({ timeout: 10_000 });
+  await acceptAndGoToCheckout(page);
+
+  await fillCard(page, '4000 0000 0000 0002');
+  await page.getByRole('button', { name: /Pay £82/ }).click();
+  await expect(page.getByRole('button', { name: /Try again · pay £82/ })).toBeVisible({ timeout: 10_000 });
+  expect((await ledger(page)).charges ?? []).toHaveLength(0);
+
+  await page.getByLabel('Card number').fill('4242 4242 4242 4242');
+  await page.getByRole('button', { name: /Try again · pay £82/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: /You’re covered/ })).toBeVisible({ timeout: 10_000 });
+  const l = await ledger(page);
+  expect(l.charges).toHaveLength(1);
+  expect(l.policies).toHaveLength(1);
+});
+
+test('resume: a reload returns to the next unfinished question', async ({ page }) => {
+  await page.goto('/');
+  for (let i = 1; i <= 2; i++) {
+    await page.getByRole('button', { name: /Fill with Willow Bakery/ }).click();
+    await page.getByRole('button', { name: /^Continue/ }).click();
+  }
+  await expect(page.getByText('Question 3 of 5')).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('Question 3 of 5')).toBeVisible();
+  await page.getByRole('button', { name: /Back/ }).first().click();
+  await expect(page.getByLabel('Business name')).toHaveValue('Willow Bakery');
+});
+
+test('browser Back on the first question never shows a blank page', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Fill with Willow Bakery/ }).click();
+  await page.getByRole('button', { name: /^Continue/ }).click();
+  await expect(page.getByText('Question 2 of 5')).toBeVisible();
+  await page.goBack();
+  await expect(page.getByText('Question 1 of 5')).toBeVisible();
+  // One more Back either leaves the app (the entry before it) or shows a real screen, never a blank app page.
+  await page.goBack();
+  if (page.url().startsWith('http://localhost')) {
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  }
+});
+
+test('a corrupt or outdated saved state starts fresh instead of a blank page', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(k => localStorage.setItem(k, JSON.stringify({ version: 1, view: 'questions', step: 'x', answers: {}, card: {} })), STORAGE_KEY);
+  await page.reload();
+  await expect(page.getByText(/Question 1 of 5/)).toBeVisible();
+  await page.evaluate(k => localStorage.setItem(k, '{not json'), STORAGE_KEY);
+  await page.reload();
+  await expect(page.getByText(/Question 1 of 5/)).toBeVisible();
+});
+
+test('employees must be a plain number (0x2 and 2e0 are rejected)', async ({ page }) => {
+  await getFirstQuote(page);
+  await page.getByRole('button', { name: 'Change answers' }).click();
+  const sheet = page.getByRole('dialog');
+  for (const bad of ['0x2', '2e0']) {
+    await sheet.getByLabel('Employees').fill(bad);
+    await sheet.getByRole('button', { name: 'Update my quote' }).click();
+    await expect(sheet.locator('.field-error')).toBeVisible();
+  }
+});
