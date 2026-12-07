@@ -414,6 +414,8 @@ dialog::backdrop { background: rgba(27,29,33,.45); backdrop-filter: blur(2px); }
 
 /* print: the policy schedule */
 .print-head, .print-only { display: none; }
+/* Screen-only wrappers take no box of their own, so their children keep the parent's flex gap. */
+.screen-only { display: contents; }
 @page { size: A4; margin: 0; } /* zero page margin drops the browser's date/URL header and footer */
 @media print {
   html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
