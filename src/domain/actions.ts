@@ -1,6 +1,6 @@
 import { getState, setState, notify, type View } from './store';
 import { RATES, TODAY, POLICY, TEST_CARD, gbp } from './fixtures';
-import { STEPS, validate } from './steps';
+import { STEPS, validate, firstIncomplete } from './steps';
 
 const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
 const now = () => TODAY.toISOString();
@@ -27,13 +27,22 @@ export function initHistory() {
     if (!loc) return;
     // Never travel back into a transient or finished state.
     if (s.view === 'done' || s.view === 'generating' || loc.view === 'generating' || s.payment.status === 'processing') { push({ view: s.view, step: s.step }); return; }
+    // Only travel to a screen the saved state can still show. Older entries (from before
+    // "Start a new quote", say) would otherwise open a quote or policy that no longer exists.
+    const stay = () => push({ view: s.view, step: s.step }, true);
     if (loc.view === 'questions') {
-      if (s.quote) { push({ view: s.view, step: s.step }); return; } // answers are edited from the quote once it exists
+      if (s.quote) { stay(); return; } // answers are edited from the quote once it exists
       setState(d => { d.view = 'questions'; d.step = Math.min(loc.step, d.maxStep); d.returnToCheck = false; });
       return;
     }
-    if (loc.view === 'checkout' && !canCheckout()) { setState(d => { d.view = 'quote'; }); push({ view: 'quote', step: s.step }, true); return; }
-    if (loc.view === 'accept' && !s.quote) return;
+    if (loc.view === 'checkout' && s.quote && !s.policy && !canCheckout()) { setState(d => { d.view = 'quote'; }); push({ view: 'quote', step: s.step }, true); return; }
+    const ok = loc.view === 'home' ? hasProgress(s)
+      : loc.view === 'quote' ? !!s.quote && !s.policy
+      : loc.view === 'accept' ? !!s.quote && s.quoteStatus === 'current' && !s.policy
+      : loc.view === 'checkout' ? canCheckout() && !s.policy
+      : loc.view === 'done' ? !!s.policy
+      : false;
+    if (!ok) { stay(); return; }
     setState(d => { d.view = loc.view; });
   });
 }
@@ -64,6 +73,16 @@ export function continueQuote() {
   if (view === 'questions') { setState(d => { d.returnTo = null; }); goStep(Math.min(to.step, s.maxStep)); return; }
   setState(d => { d.returnTo = null; d.view = view; });
   push({ view, step: s.step });
+}
+
+/** Safety net: if the saved view needs a quote or policy that isn't there, go to the next unfinished question. */
+export function repairView() {
+  const s = getState();
+  const missing = (['quote', 'accept', 'checkout'].includes(s.view) && !s.quote) || (s.view === 'done' && !s.policy) || (s.view === 'home' && !hasProgress({ ...s, view: 'questions' }));
+  if (!missing) return;
+  const step = Math.min(firstIncomplete(s.answers), Math.max(s.maxStep, 0));
+  setState(d => { d.view = 'questions'; d.step = step; d.returnTo = null; });
+  push({ view: 'questions', step }, true);
 }
 
 export function goView(view: View) {

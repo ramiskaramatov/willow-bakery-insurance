@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import { useStore, setState, resetAll } from './domain/store';
-import { initHistory, goStep, goHome, homeLocked } from './domain/actions';
+import { initHistory, goStep, goHome, homeLocked, repairView } from './domain/actions';
 import { STEPS, firstIncomplete, slipSections, type Line } from './domain/steps';
 import { gbp } from './domain/fixtures';
 import { Logo } from './ui/Logo';
@@ -32,6 +32,8 @@ export default function App() {
     }
     initHistory();
   }, []);
+
+  useEffect(() => { repairView(); }, [s.view, s.quote, s.policy]);
 
   useEffect(() => {
     if (!s.notice) return;
