@@ -13,12 +13,12 @@ const LABELS: Record<string, string> = {
 };
 
 const TITLES: Record<string, { h: string; lede: string }> = {
-  activity: { h: 'What does your business do?', lede: 'We’ll use this to suggest the right cover. You can change it later.' },
+  activity: { h: 'What does your business do?', lede: 'This helps us suggest the right cover. You can change it later.' },
   business: { h: 'Tell us about the business', lede: 'Where you trade from affects what we need to cover.' },
   contact: { h: 'Who should we send the policy to?', lede: 'We’ll only use this for your quote and policy documents.' },
-  cover: { h: 'Choose your cover', lede: 'Two covers most food shops start with. Here’s what each does, in plain English.' },
-  details: { h: 'A few more details', lede: 'These help us price your cover accurately.' },
-  check: { h: 'Check your answers', lede: 'Everything on your slip, in one place. Change anything before we price it.' },
+  cover: { h: 'Choose your cover', lede: 'Most food shops start with these two.' },
+  details: { h: 'A few more details', lede: 'We use these to work out your price.' },
+  check: { h: 'Check your answers', lede: 'Change anything that’s wrong before we price your cover.' },
 };
 
 export function Questions({ s }: { s: State }) {
@@ -98,7 +98,7 @@ export function Questions({ s }: { s: State }) {
           className="question"
           onAnimationStart={() => h1.current?.focus({ preventScroll: true })}
         >
-          <p className="eyebrow">{step.id === 'check' ? 'Last step' : `Question ${s.step + 1} of ${total}`}</p>
+          <p className="eyebrow">{step.id === 'check' ? 'Review' : `Question ${s.step + 1} of ${total}`}</p>
           <h1 ref={h1} tabIndex={-1}>{t.h}</h1>
           <p className="lede">{t.lede}</p>
 
@@ -139,7 +139,7 @@ export function Questions({ s }: { s: State }) {
           {step.id === 'details' && (
             <>
               <div className="row">
-                <Field id="f-tradingSince" label="Year you started trading" inputMode="numeric" value={a.tradingSince} onChange={e => set('tradingSince', e.target.value)} error={err('tradingSince')} width="xs" placeholder="YYYY" />
+                <Field id="f-tradingSince" label="Year you started trading" hint="For example, 2023." inputMode="numeric" value={a.tradingSince} onChange={e => set('tradingSince', e.target.value)} error={err('tradingSince')} width="xs" placeholder="YYYY" />
                 <Field id="f-turnover" label="Yearly turnover" hint="Roughly, before costs." prefix="£" inputMode="numeric" value={a.turnover} onChange={e => set('turnover', e.target.value)} error={err('turnover')} width="sm" />
               </div>
               <Field id="f-employees" label="How many employees do you have?" hint="Count everyone on your payroll, full or part time." inputMode="numeric" value={a.employees} onChange={e => set('employees', e.target.value)} error={err('employees')} width="xs" />

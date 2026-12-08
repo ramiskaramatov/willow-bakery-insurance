@@ -3,7 +3,7 @@ import type { State } from '../domain/store';
 import { generateQuote, cancelGeneration } from '../domain/actions';
 import { Icon, Spinner } from './kit';
 
-const STAGES = ['Reading your answers', 'Checking your premises and trade', 'Pricing public liability', 'Pricing business equipment', 'Printing your quote'];
+const STAGES = ['Checking your answers', 'Pricing public liability', 'Pricing business equipment', 'Preparing your quote'];
 
 export function Generating({ s }: { s: State }) {
   const failed = s.generation.status === 'failed';
@@ -21,13 +21,11 @@ export function Generating({ s }: { s: State }) {
     return (
       <div className="stage">
         <div className="question">
-          <p className="eyebrow">Quote</p>
           <h1 ref={h1} tabIndex={-1}>We couldn’t finish your quote</h1>
           <div className="callout callout-warn" role="alert">
             <Icon.alert />
             <div>
-              <p><strong>Something went wrong on our side while pricing.</strong></p>
-              <p>All your answers are saved and nothing was sent twice. Trying again won’t create a second quote.</p>
+              <p><strong>Something went wrong on our side.</strong> Your answers are saved. Trying again won’t create a second quote.</p>
             </div>
           </div>
           <div className="actions">
@@ -42,21 +40,9 @@ export function Generating({ s }: { s: State }) {
   return (
     <div className="stage">
       <div className="question">
-        <p className="eyebrow">Quote</p>
         <h1 ref={h1} tabIndex={-1}>Pricing cover for {s.answers.businessName || 'your business'}</h1>
-        <p className="lede">This usually takes a few seconds. Please keep this page open.</p>
-        <ol className="gen-list" aria-live="polite">
-          {STAGES.map((label, i) => {
-            const state = i < stage ? 'done' : i === stage ? 'now' : 'todo';
-            return (
-              <li key={label} className={`gen-item is-${state}`}>
-                <span className="gen-icon">{state === 'done' ? <Icon.check size={14} /> : state === 'now' ? <Spinner /> : null}</span>
-                <span>{label}</span>
-                <span className="sr-only">{state === 'done' ? ' done' : state === 'now' ? ' in progress' : ''}</span>
-              </li>
-            );
-          })}
-        </ol>
+        <p className="quote-busy" aria-live="polite"><Spinner /> <span>{STAGES[Math.min(stage, STAGES.length - 1)]}…</span></p>
+        <p className="muted small">This takes a few seconds. Please keep this page open.</p>
       </div>
     </div>
   );

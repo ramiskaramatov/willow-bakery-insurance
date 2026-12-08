@@ -39,12 +39,11 @@ export function EditSheet({ s, open, onClose }: { s: State; open: boolean; onClo
       <form onSubmit={submit} noValidate className="sheet-inner">
         <div className="sheet-head">
           <div>
-            <p className="eyebrow">Saved answers</p>
             <h2 id="edit-title">About your business</h2>
           </div>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="Close without changing anything"><Icon.cross /></button>
         </div>
-        <p className="sheet-lede">Change what’s wrong and we’ll reprice it. Everything else stays exactly as you entered it.</p>
+        <p className="sheet-lede">Change what’s wrong and we’ll reprice. Everything else stays as you entered it.</p>
 
         <dl className="sheet-list">
           <div><dt>Business</dt><dd>{a.businessName}</dd></div>

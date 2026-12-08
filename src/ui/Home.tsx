@@ -22,7 +22,6 @@ export function Home({ s, onRestart }: { s: State; onRestart: () => void }) {
   return (
     <div className="stage">
       <div className="question">
-        <p className="eyebrow">Business insurance</p>
         <h1 ref={h1} tabIndex={-1}>{name ? `Cover for ${name}` : 'Insurance for your food business'}</h1>
         <p className="lede">Public liability and business equipment cover for bakeries, cafés and food shops, priced in a few minutes.</p>
 
@@ -30,7 +29,6 @@ export function Home({ s, onRestart }: { s: State; onRestart: () => void }) {
           <span className="home-saved-icon" aria-hidden="true"><Icon.check size={14} /></span>
           <div>
             <p>{status}</p>
-            <p className="muted small">Saved in this browser. Nothing has been lost.</p>
           </div>
         </div>
 
