@@ -100,7 +100,7 @@ h1, h2, .sheet-head h2 { text-wrap: balance; }
 .field-label { font-weight: 500; font-size: 16px; padding: 0; }
 .field-hint { font-size: 14px; color: var(--ink-2); margin-top: -2px; }
 .field-note { font-size: 14px; color: var(--ink-2); }
-.field-error { color: var(--err); font-size: 14px; font-weight: 500; display: flex; gap: 6px; align-items: flex-start; }
+.field-error { color: var(--err); font-size: 14px; font-weight: 400; display: flex; gap: 6px; align-items: flex-start; }
 .field-error svg { flex: none; margin-top: 2px; }
 .input-wrap { position: relative; display: flex; }
 .input-wrap.w-full { width: 100%; } .input-wrap.w-md { width: min(100%, 320px); } .input-wrap.w-sm { width: min(100%, 200px); } .input-wrap.w-xs { width: min(100%, 130px); }
@@ -179,11 +179,13 @@ h1, h2, .sheet-head h2 { text-wrap: balance; }
 .demo-chip, .test-chip { font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; padding: 2px 7px; border-radius: var(--r-sm); background: #f1eee9; color: var(--ink-2); border: 1px solid var(--line-2); }
 
 /* callouts + errors */
-.error-summary { border: 1px solid var(--err-line); background: var(--err-bg); border-radius: var(--r); padding: 14px 16px; }
+.error-summary { background: #fdf6f6; border-radius: var(--r); padding: 12px 16px; font-size: 15px; }
 .error-summary:focus { outline: none; }
-.error-summary-title { font-weight: 500; color: var(--err); display: flex; gap: 8px; align-items: center; }
-.error-summary ul { margin: 8px 0 0; padding-left: 26px; }
-.error-summary a { color: var(--err); font-weight: 500; }
+.error-summary-title { font-weight: 500; color: var(--ink); display: flex; gap: 8px; align-items: center; }
+.error-summary-title svg { color: var(--err); flex: none; }
+.error-summary ul { margin: 4px 0 0; padding-left: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 2px 16px; padding-left: 26px; }
+.error-summary a { color: var(--ink-2); text-decoration-color: var(--line-3); text-underline-offset: 3px; }
+.error-summary a:hover { color: var(--err); text-decoration-color: currentColor; }
 .callout { display: flex; gap: 12px; padding: 14px 16px; border-radius: var(--r); border: 1px solid; }
 .callout > svg { flex: none; margin-top: 2px; }
 .callout p + p { margin-top: 4px; }

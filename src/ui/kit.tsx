@@ -101,7 +101,7 @@ export function ErrorSummary({ errors, labels }: { errors: Record<string, string
       <p className="error-summary-title"><Icon.alert /> {entries.length === 1 ? 'Fix 1 answer to continue' : `Fix ${entries.length} answers to continue`}</p>
       <ul>
         {entries.map(([k, v]) => (
-          <li key={k}><a href={`#f-${k}`} onClick={e => { e.preventDefault(); const el = document.getElementById(`f-${k}`) ?? document.querySelector<HTMLElement>(`#fs-${k} input`); el?.focus(); }}>{labels[k] ?? k}: {v}</a></li>
+          <li key={k}><a href={`#f-${k}`} onClick={e => { e.preventDefault(); const el = document.getElementById(`f-${k}`) ?? document.querySelector<HTMLElement>(`#fs-${k} input`); el?.focus(); }}>{labels[k] ?? k}<span className="sr-only">: {v}</span></a></li>
         ))}
       </ul>
     </div>
