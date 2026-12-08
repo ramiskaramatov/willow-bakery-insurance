@@ -15,7 +15,7 @@ export function QuoteView({ s, onEdit }: { s: State; onEdit: () => void }) {
   return (
     <div className="stage">
       <div className="question">
-        <p className="eyebrow">Your quote · {s.answers.businessName}</p>
+        <p className="eyebrow">{s.answers.businessName}</p>
         <h1 ref={h1} tabIndex={-1}>{prev && status === 'current' ? 'Your quote is updated' : 'Here’s your quote'}</h1>
 
         <div className={`quote-hero ${status !== 'current' ? 'is-muted' : ''}`} aria-live="polite">
@@ -76,7 +76,7 @@ export function QuoteView({ s, onEdit }: { s: State; onEdit: () => void }) {
             <h2 id="ans-h">Your answers</h2>
             <button className="btn btn-ghost btn-sm" onClick={onEdit} disabled={status === 'recalculating'}><Icon.pencil /> Change answers</button>
           </div>
-          <p className="muted">Spotted a mistake? Fix it here and we’ll reprice straight away. You won’t lose anything else you’ve entered.</p>
+          <p className="muted">Change an answer and we’ll reprice straight away. Everything else stays as it is.</p>
           <dl className="peek">
             <div><dt>Employees</dt><dd className="mono">{s.answers.employees}{status === 'stale' && <span className="tag tag-warn">not yet priced</span>}</dd></div>
             <div><dt>Turnover</dt><dd className="mono">£{Number(s.answers.turnover.replace(/[,£\s]/g, '')).toLocaleString('en-GB')}</dd></div>

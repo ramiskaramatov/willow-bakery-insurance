@@ -33,7 +33,7 @@ test('happy path: quote at 2, correct to 4, accept, pay, get the policy', async 
 test('validation: an empty step lists what needs fixing', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: /^Continue/ }).click();
-  await expect(page.getByText('2 answers need a look')).toBeVisible();
+  await expect(page.getByText('Fix 2 answers to continue')).toBeVisible();
   await expect(page.getByText('Question 1 of 5')).toBeVisible();
 });
 

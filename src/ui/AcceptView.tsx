@@ -26,9 +26,8 @@ export function AcceptView({ s, onEdit }: { s: State; onEdit: () => void }) {
     <div className="stage">
       <div className="question">
         <button type="button" className="link-btn back" onClick={() => goView('quote')}><Icon.arrowLeft /> Back to quote</button>
-        <p className="eyebrow">Before you buy</p>
         <h1 ref={h1} tabIndex={-1}>Review and accept</h1>
-        <p className="lede">This is exactly what you’re agreeing to. Nothing is charged until the next step.</p>
+        <p className="lede">Check your cover and payments. You won’t be charged until the next step.</p>
 
         <section className="block" aria-labelledby="sum-h">
           <h2 id="sum-h">Your cover</h2>

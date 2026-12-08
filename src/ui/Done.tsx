@@ -26,13 +26,13 @@ export function Done({ s, onRestart }: { s: State; onRestart: () => void }) {
     <div className="stage">
       <div className="question">
         <div className="print-head" aria-hidden="true"><Logo className="print-logo" /><span>Policy schedule · {p.reference}</span></div>
-        <motion.div className="done-badge" initial={reduce ? false : { scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 380, damping: 18 }}>
-          <Icon.check size={28} />
+        <motion.div className="done-badge" initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
+          <Icon.check size={24} />
         </motion.div>
         <div className="screen-only">
-          <p className="eyebrow">Policy active · Demo</p>
+          <p className="eyebrow">Policy active</p>
           <h1 ref={h1} tabIndex={-1}>You’re covered, {first}.</h1>
-          <p className="lede">{s.answers.businessName} is insured from today. Your policy documents are ready. You can save or print your policy below.</p>
+          <p className="lede">{s.answers.businessName} is insured from today. Save or print your policy below.</p>
         </div>
         <div className="print-only print-title">
           <h1>Policy schedule</h1>

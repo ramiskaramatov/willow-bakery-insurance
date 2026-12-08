@@ -64,7 +64,6 @@ export function Checkout({ s }: { s: State }) {
     <div className="stage">
       <form className="question" onSubmit={submit} noValidate aria-busy={busy}>
         <button type="button" className="link-btn back" onClick={() => goView('accept')} disabled={busy}><Icon.arrowLeft /> Back</button>
-        <p className="eyebrow">Payment</p>
         <h1 ref={h1} tabIndex={-1}>Pay your first {gbp(q.monthly)}</h1>
         <p className="lede">Then {gbp(q.monthly)} on the 7th of each month. {gbp(q.monthly * 12)} in total, no fees.</p>
 
@@ -85,7 +84,7 @@ export function Checkout({ s }: { s: State }) {
             <Icon.alert />
             <div>
               <p><strong>Payment didn’t go through.</strong> {s.payment.error}</p>
-              <p className="small">Your accepted quote of {gbp(q.monthly)} a month and your card details are kept.</p>
+              <p>Your accepted quote of {gbp(q.monthly)} a month and your card details are kept.</p>
             </div>
           </div>
         )}

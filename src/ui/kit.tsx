@@ -98,7 +98,7 @@ export function ErrorSummary({ errors, labels }: { errors: Record<string, string
   if (!entries.length) return null;
   return (
     <div className="error-summary" role="alert" tabIndex={-1} id="error-summary">
-      <p className="error-summary-title"><Icon.alert /> {entries.length === 1 ? 'One answer needs a look' : `${entries.length} answers need a look`}</p>
+      <p className="error-summary-title"><Icon.alert /> {entries.length === 1 ? 'Fix 1 answer to continue' : `Fix ${entries.length} answers to continue`}</p>
       <ul>
         {entries.map(([k, v]) => (
           <li key={k}><a href={`#f-${k}`} onClick={e => { e.preventDefault(); const el = document.getElementById(`f-${k}`) ?? document.querySelector<HTMLElement>(`#fs-${k} input`); el?.focus(); }}>{labels[k] ?? k}: {v}</a></li>
