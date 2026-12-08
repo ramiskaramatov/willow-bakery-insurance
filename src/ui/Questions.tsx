@@ -181,7 +181,8 @@ function Progress({ step, total }: { step: number; total: number }) {
   const done = Math.min(step, total);
   return (
     <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-label={`${done} of ${total} sections done`}>
-      {Array.from({ length: total + 1 }, (_, i) => (
+      {/* One segment per question, so it always matches "Question n of total". The check step shows all filled. */}
+      {Array.from({ length: total }, (_, i) => (
         <span key={i} className={`progress-seg ${i < step ? 'is-done' : i === step ? 'is-current' : ''}`} />
       ))}
     </div>
