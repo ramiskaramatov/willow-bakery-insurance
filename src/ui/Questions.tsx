@@ -84,7 +84,7 @@ export function Questions({ s }: { s: State }) {
         {s.step > 0 ? (
           <button type="button" className="link-btn back" onClick={back}><Icon.arrowLeft /> Back</button>
         ) : <span />}
-        <Progress step={s.step} total={total} />
+        <Progress step={s.step} total={total} answers={a} />
       </div>
 
       <AnimatePresence mode="wait" initial={false} custom={dir.current}>
@@ -177,13 +177,15 @@ export function Questions({ s }: { s: State }) {
   );
 }
 
-function Progress({ step, total }: { step: number; total: number }) {
-  const done = Math.min(step, total);
+function Progress({ step, total, answers }: { step: number; total: number; answers: Answers }) {
+  // A segment fills as soon as that question's answers are all valid, so the bar
+  // is full once every field is filled in, not only after reaching the check step.
+  const complete = STEPS.slice(0, total).map(st => Object.keys(validate(st.id, answers)).length === 0);
+  const done = complete.filter(Boolean).length;
   return (
-    <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-label={`${done} of ${total} sections done`}>
-      {/* One segment per question, so it always matches "Question n of total". The check step shows all filled. */}
-      {Array.from({ length: total }, (_, i) => (
-        <span key={i} className={`progress-seg ${i < step ? 'is-done' : i === step ? 'is-current' : ''}`} />
+    <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-label={`${done} of ${total} questions answered`}>
+      {complete.map((ok, i) => (
+        <span key={i} className={`progress-seg ${ok ? 'is-done' : i === step ? 'is-current' : ''}`} />
       ))}
     </div>
   );
