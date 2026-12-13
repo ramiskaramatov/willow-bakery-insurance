@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Logo } from './Logo';
+import { Portrait, Wordmark } from './Logo';
 
 /**
  * The landing film. Scrolling plays it: down brings Soteria's arm out until her palm is open,
@@ -88,17 +88,22 @@ export function Hero({ onStart }: { onStart: () => void }) {
         </div>
 
         <header className="hero-nav">
-          <Logo className="hero-logo" size={34} />
+          <span className="hero-brand" role="img" aria-label="Soteria. Protect. Preserve. Prosper.">
+            <Portrait size={34} />
+            <span className="hero-brand-words">
+              <Wordmark />
+              <span className="hero-motto">Protect. Preserve. Prosper.</span>
+            </span>
+          </span>
         </header>
 
         <div className="hero-offer">
-          <p className="hero-eyebrow">Business insurance</p>
-          <h1 id="hero-title" className="hero-title">Protection for the work you do.</h1>
-          <p className="hero-text">From independent professionals to local businesses and growing teams, find the protection that fits the way you work.</p>
-          <p className="hero-time">Your tailored quote in around five minutes.</p>
+          <h1 id="hero-title" className="hero-title">Business insurance</h1>
+          <p className="hero-text">Every business has its own story. Whether you’re running a creative studio, owning a bakery shop or working independently, the right insurance can help protect your business against unexpected costs, leaving you free to focus on what you do best.</p>
+          <p className="hero-time">Get a tailored quote that fits your business’ needs in minutes.</p>
           <button type="button" className="hero-cta" onClick={start}>
-            Get a quote
-            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h9.5M7.5 3l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            <span className="hero-cta-glow" aria-hidden="true" />
+            <span className="hero-cta-label">Get a quote</span>
           </button>
         </div>
 
@@ -106,11 +111,15 @@ export function Hero({ onStart }: { onStart: () => void }) {
           <div className="hero-cue" aria-hidden="true"><span>Scroll</span><span className="hero-cue-line" /></div>
         )}
 
-        <p className="hero-credit">
-          Logo: the Soteria mosaic, Hatay Archaeology Museum. Photo{' '}
-          <a href="https://commons.wikimedia.org/wiki/File:Antakya_Archaeology_Museum_Soteria_mosaic_in_2019_04.jpg">Dosseman</a>,{' '}
-          <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, cropped. Film: generated illustration.
-        </p>
+        <div className="hero-about">
+          <p>Soteria (Σωτηρία) was the ancient Greek spirit of safety, deliverance and preservation. Our mark is her portrait from a 5th-century mosaic found at Daphne, near Antioch.</p>
+          <details className="hero-credits">
+            <summary>Image credits</summary>
+            <p>Portrait: the Soteria mosaic, Hatay Archaeology Museum, from a photo by{' '}
+              <a href="https://commons.wikimedia.org/wiki/File:Antakya_Archaeology_Museum_Soteria_mosaic_in_2019_04.jpg">Dosseman</a>,{' '}
+              <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, cropped and resized. The film is a generated illustration.</p>
+          </details>
+        </div>
       </div>
     </section>
   );

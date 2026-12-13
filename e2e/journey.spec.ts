@@ -3,7 +3,7 @@ import { STORAGE_KEY, acceptAndGoToCheckout, armFailure, changeEmployees, fillCa
 
 test('landing: only the film until Get a quote, which opens question 1', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1, name: 'Protection for the work you do.' })).toBeAttached();
+  await expect(page.getByRole('heading', { level: 1, name: 'Business insurance' })).toBeAttached();
   await expect(page.getByText('Question 1 of 5')).toHaveCount(0);
   await page.getByRole('button', { name: /Get a quote/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'What does your business do?' })).toBeFocused();
