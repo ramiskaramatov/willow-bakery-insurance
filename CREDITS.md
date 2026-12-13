@@ -17,11 +17,14 @@ The photograph is openly licensed, so the portrait is not an exclusive or propri
 
 ## Scenes
 
-`src/assets/scenes/hero-1280.jpg`, `src/assets/scenes/hero-2400.jpg` (the opening hero) and `src/assets/scenes/daphne-courtyard.jpg` (the confirmation) are generated illustrations, made with Google Gemini for this prototype. They imagine Late Roman Antioch (late 4th to 5th century AD) and are not historical records. In the hero portrait, Soteria's likeness is interpreted from the mosaic above.
+- `public/videos/soteria-hero.mp4` (with its poster and still frames in the same folder): the opening hero film, generated with Google Gemini for this prototype. The audio track was removed; the video stream is unchanged.
+- `src/assets/scenes/daphne-courtyard.jpg`: the confirmation scene, generated with Google Gemini.
+
+Both imagine Late Roman Antioch (late 4th to 5th century AD) and are not historical records. Soteria's likeness is interpreted from the mosaic above, which remains the source of the logo.
 
 ## Fonts
 
-- Marcellus (wordmark, converted to outlines) by Astigmatic. SIL Open Font License 1.1.
+- Marcellus (wordmark as outlines; the hero heading as a web font) by Astigmatic. SIL Open Font License 1.1.
 - Cormorant Garamond by Christian Thalmann. SIL Open Font License 1.1.
 - Geist by Vercel. SIL Open Font License 1.1.
 - GFS Didot (reserved for typed Greek) by the Greek Font Society. SIL Open Font License 1.1.

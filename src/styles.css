@@ -509,68 +509,53 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
   .print-colophon { display: block; break-inside: avoid; }
 }
 
-/* ---------- Soteria: opening hero (question 1 only) ---------- */
+/* ---------- Soteria: opening hero film (question 1 only) ---------- */
 #main { scroll-margin-top: 72px; }
-/* A tall section with a pinned frame: scrolling through it plays the sequence. */
-.hero { position: relative; height: 320vh; background: var(--obsidian); color: var(--ivory); }
-.hero.is-still { height: auto; }
-.hero-frame { position: sticky; top: 0; height: 100svh; min-height: 600px; overflow: hidden; isolation: isolate; display: flex; flex-direction: column; }
-.is-still .hero-frame { position: relative; min-height: max(680px, 100svh); height: auto; }
-.hero-media { position: absolute; inset: -3%; z-index: -3; transform-origin: 60% 38%; will-change: transform; }
-.hero-media img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 35%; display: block; }
-.hero-shade { position: absolute; inset: 0; z-index: -2; pointer-events: none; background: var(--obsidian); opacity: .35; }
-.hero-shade::before { content: ''; position: absolute; inset: 0;
-  background:
-    linear-gradient(90deg, var(--obsidian) 0%, color-mix(in srgb, var(--obsidian) 70%, transparent) 26%, transparent 52%),
-    linear-gradient(0deg, color-mix(in srgb, var(--obsidian) 60%, transparent) 0%, transparent 30%),
-    linear-gradient(180deg, color-mix(in srgb, var(--obsidian) 50%, transparent) 0%, transparent 16%); }
-.is-still .hero-shade { opacity: .45; }
-/* Fine film grain, so the dark field reads as a frame of film rather than a flat fill. */
-.hero-grain { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .09; mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
-.hero-nav { width: 100%; max-width: 1240px; margin: 0 auto; padding: 22px 24px; display: flex; align-items: center; gap: 14px; position: relative; }
+.hero { position: relative; background: var(--obsidian); color: var(--ivory); isolation: isolate; }
+/* The whole 16:9 frame, edge to edge, so the panel can sit exactly over her hand. */
+.hero-media { position: relative; aspect-ratio: 16 / 9; overflow: hidden; }
+.hero-media > video, .hero-media > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; display: block; }
+.hero-shade { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--obsidian) 55%, transparent) 0%, transparent 16%); }
+.hero-nav { position: absolute; top: 0; left: 0; right: 0; padding: 20px clamp(16px, 3.5vw, 48px); display: flex; align-items: center; }
 .hero-logo { color: var(--ivory); }
 .hero-logo .wordmark { height: 24px; margin-top: 2px; }
 .hero-logo .portrait { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--limestone) 70%, transparent); }
-.hero-nav-label { margin-left: auto; font-size: 14px; color: color-mix(in srgb, var(--ivory) 82%, transparent); }
-.hero-stage { flex: 1; position: relative; width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 24px; }
-/* The beats share one spot and hand over to each other. */
-.hero-beat { position: absolute; left: 24px; right: 24px; top: 50%; translate: 0 -50%; max-width: 560px; text-shadow: 0 1px 28px color-mix(in srgb, var(--obsidian) 55%, transparent); }
-.hero-beat-last { display: grid; gap: 26px; justify-items: start; }
-.hero-beat-last:focus-within { opacity: 1 !important; filter: none !important; transform: none !important; }
-.is-still .hero-stage { display: grid; align-content: center; gap: 28px; padding-bottom: 72px; }
-.is-still .hero-beat { position: static; translate: none; }
-.is-still .hero-beat:nth-child(2) { display: none; }
-.hero-eyebrow { font-size: 15px; font-weight: 500; color: var(--ivory); margin-bottom: 18px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.hero-pill { display: inline-block; background: var(--limestone); color: var(--obsidian); padding: .02em .42em .08em; border-radius: 999px; font-weight: 500; text-shadow: none; line-height: 1.1; }
-.hero-title { font-family: var(--serif); font-weight: 500; font-size: clamp(48px, 7vw, 100px); line-height: .96; letter-spacing: -.01em; color: var(--ivory); text-wrap: balance; }
-.hero-statement { font-family: var(--serif); font-weight: 500; font-size: clamp(34px, 4.4vw, 60px); line-height: 1.08; color: var(--ivory); text-wrap: balance; }
-.hero-statement .hero-pill { font-family: var(--sans); font-size: .72em; vertical-align: .08em; letter-spacing: -.01em; }
-.hero-statement-sm { font-size: clamp(28px, 3.2vw, 42px); }
-.hero-card { width: min(100%, 400px); padding: 20px 22px 22px; border-radius: var(--r-lg); background: color-mix(in srgb, var(--obsidian) 58%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.1); backdrop-filter: blur(16px) saturate(1.1); border: 1px solid color-mix(in srgb, var(--ivory) 16%, transparent); box-shadow: 0 24px 48px -24px color-mix(in srgb, var(--obsidian) 80%, transparent); text-shadow: none; }
-.hero-card-title { font-weight: 600; font-size: 15px; color: var(--ivory); }
-.hero-card-list { list-style: none; margin: 10px 0 18px; padding: 0; display: grid; gap: 6px; font-size: 14px; color: color-mix(in srgb, var(--ivory) 84%, transparent); }
-.hero-card-list li { display: flex; gap: 10px; align-items: baseline; }
-.hero-card-list li::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--limestone); flex: none; transform: translateY(-2px); }
-.hero-cta { width: 100%; justify-content: center; background: var(--ivory); color: var(--obsidian); border-color: var(--ivory); }
-.hero-cta:hover { background: var(--limestone); border-color: var(--limestone); }
-.hero-cta:focus-visible { outline: 2px solid var(--ivory); outline-offset: 3px; }
-.hero-cue { position: absolute; left: 50%; bottom: 28px; translate: -50% 0; display: grid; justify-items: center; gap: 10px; font-size: 12px; letter-spacing: .08em; color: color-mix(in srgb, var(--ivory) 80%, transparent); }
-.hero-cue-line { width: 1px; height: 40px; background: linear-gradient(var(--ivory), transparent); transform-origin: top; animation: hero-cue 2.2s var(--ease) infinite; }
-@keyframes hero-cue { 0% { transform: scaleY(0); opacity: 1; } 60% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
-@media (max-width: 760px) {
-  .hero { height: 300vh; }
-  .hero-media img { object-position: 62% 30%; }
-  .hero-shade::before { background:
-    linear-gradient(0deg, var(--obsidian) 0%, color-mix(in srgb, var(--obsidian) 80%, transparent) 38%, transparent 66%),
-    linear-gradient(180deg, color-mix(in srgb, var(--obsidian) 55%, transparent) 0%, transparent 18%); }
-  .hero-nav { padding: 16px; }
-  .hero-nav-label { display: none; }
-  .hero-stage { padding: 0 16px; }
-  .hero-beat { left: 16px; right: 16px; top: auto; bottom: 112px; translate: none; }
-  .hero-beat-last { gap: 18px; }
-  .hero-card { width: 100%; }
-  .hero-cue { display: none; }
-  .is-still .hero-stage { align-content: end; padding-bottom: 104px; }
+
+/* The panel: an editorial sheet she holds out. Ivory, obsidian type, a limestone keyline. */
+.hero-panel { position: relative; z-index: 1; width: min(92%, 440px); margin: -56px auto 0 4%; padding: 26px 28px 28px;
+  background: color-mix(in srgb, var(--ivory) 94%, transparent); color: var(--obsidian);
+  border: 1px solid var(--limestone); border-radius: 8px;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--obsidian) 12%, transparent), 0 18px 40px -22px color-mix(in srgb, var(--obsidian) 70%, transparent);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.hero-eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--gold-ink); }
+.hero-title { margin-top: 10px; font-family: 'Marcellus', var(--serif); font-weight: 400; font-size: clamp(28px, 2.6vw, 38px); line-height: 1.08; color: var(--obsidian); text-wrap: balance; }
+.hero-text { margin-top: 14px; font-size: 16px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
+.hero-time { margin-top: 16px; display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink-2); }
+.hero-time svg { flex: none; color: var(--gold-ink); }
+.hero-cta { margin-top: 20px; }
+.hero-cta span { transition: transform .2s var(--ease); }
+.hero-cta:hover span { transform: translateX(3px); }
+
+/* Desktop: the panel rests just above her open palm, lower left of the frame. */
+@media (min-width: 1180px) {
+  .hero-panel { position: absolute; left: 3.5%; bottom: 27%; margin: 0; width: clamp(360px, 29%, 440px);
+    opacity: 0; transform: translateY(10px); filter: blur(2px);
+    transition: opacity .9s var(--ease), transform .9s var(--ease), filter .9s var(--ease); }
+  .hero-panel.is-presented, .hero-panel:focus-within { opacity: 1; transform: none; filter: none; }
+  .hero { padding-bottom: 0; }
+}
+@media (min-width: 1180px) and (prefers-reduced-motion: reduce) { .hero-panel { transition: none; } }
+/* Tablet and phone: keep the film whole above, and hand the panel over just beneath it. */
+@media (max-width: 1179px) { .hero { padding-bottom: 32px; } }
+@media (max-width: 640px) {
+  /* A 4:3 window still holds both her face and her open hand. */
+  .hero-media { aspect-ratio: 4 / 3; }
+  .hero-media > video, .hero-media > img { object-position: 22% 50%; }
+  .hero-nav { padding: 14px 16px; }
+  .hero-logo .wordmark { height: 20px; }
+  .hero-panel { width: auto; margin: 12px 12px 0; padding: 22px 20px 22px; }
+  .hero-cta { width: 100%; justify-content: center; }
+  .hero { padding-bottom: 24px; }
 }
 @media print { .hero { display: none !important; } }
