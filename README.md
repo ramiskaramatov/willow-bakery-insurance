@@ -47,7 +47,7 @@ Everything is simulated in the browser. Rating uses only the two supplied respon
 
 The opening hero, desktop and mobile.
 
-<img src="docs/screenshots/00-landing.jpg" alt="Soteria hero: the woman from the mosaic in a Late Roman courtyard, people on smartphones around her, with the tagline and a Get a quote card" width="720"> <img src="docs/screenshots/00-landing-mobile.jpg" alt="The hero on a phone" width="200">
+<img src="docs/screenshots/00-landing.jpg" alt="Soteria hero: her face, drawn from the mosaic, beside the tagline Protect what you’ve built" width="720"> <img src="docs/screenshots/00-landing-mobile.jpg" alt="The hero on a phone, at the end of the scroll sequence with the Get a quote card" width="200">
 
 The journey in order, from the first visit to the printed policy.
 
@@ -140,8 +140,8 @@ Soteria (Σωτηρία) is the Greek personification of safety, deliverance and
 - **Greek.** The Greek mark is the original tesserae lettering (the printed policy shows it), not a typeset copy. GFS Didot is reserved for any Greek that has to be typed.
 - **Type.** Geist for the interface, Cormorant Garamond for the question headings and editorial lines.
 - **Colour.** Obsidian, Limestone, Antique Gold, Olive, Terracotta and Warm Ivory, with darker gold, olive and terracotta steps for small text so it clears WCAG AA on ivory.
-- **Opening hero.** A full-screen cinematic scene in front of question 1: Soteria, translated from the mosaic into a living woman, stands in a Late Roman courtyard at golden hour while the people around her, in period clothing, check modern smartphones. Ancient world, modern protection. **Get a quote** scrolls to the first question; nothing in the journey changed.
-- **Scenes.** Only two: the hero, and the baker resting in a peristyle courtyard on the confirmation. Both are generated illustrations, not historical records, and the phones are deliberate.
+- **Opening hero.** Soteria's face, translated from the mosaic into a living woman, fills the screen in front of question 1. The frame is pinned while you scroll: the camera pushes in on her, three lines hand over to each other ("Protect what you’ve built.", what Soteria meant, and the supporting line), and the quote card arrives last. The pointer adds a little depth. With reduced motion it's one still frame with everything visible. **Get a quote** scrolls to the first question; nothing in the journey changed.
+- **Scenes.** Only two: the hero portrait, and the baker resting in a peristyle courtyard on the confirmation. Both are generated illustrations, not historical records, and the phones are deliberate.
 
 Image credits and licences are in [CREDITS.md](CREDITS.md) and in the footer of the app.
 
