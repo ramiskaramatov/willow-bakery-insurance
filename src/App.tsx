@@ -115,6 +115,17 @@ export default function App() {
         </aside>
       </main>
 
+      <footer className="credits">
+        <div className="credits-inner">
+          <p className="credits-tagline">Protect what you’ve built.</p>
+          <p>
+            Soteria is a design prototype; no real insurance is sold. Logo portrait: the Soteria mosaic, Daphne (late 4th to 5th century AD), Hatay Archaeology Museum, from a photo by{' '}
+            <a href="https://commons.wikimedia.org/wiki/File:Antakya_Archaeology_Museum_Soteria_mosaic_in_2019_04.jpg">Dosseman</a>,{' '}
+            <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, cropped and resized. Street and courtyard scenes are generated illustrations.
+          </p>
+        </div>
+      </footer>
+
       <button className="slip-bar" onClick={() => setSlipOpen(true)} aria-haspopup="dialog">
         <span key={filled} className="slip-bar-paper is-printing" aria-hidden="true" />
         <span className="slip-bar-text"><strong>{s.policy ? 'Policy schedule' : 'Your slip'}</strong><span>{s.quote ? 'Tap to see your cover and answers' : `${filled} of 15 lines printed`}</span></span>
