@@ -1,6 +1,25 @@
-import raw from '../assets/corgi-logo.svg?raw';
+import wordmark from '../assets/brand/wordmark.svg?raw';
+import wordmarkCaps from '../assets/brand/wordmark-caps.svg?raw';
+import bust from '../assets/brand/bust-112.jpg';
 
-export function Logo({ className = '', title = 'Corgi' }: { className?: string; title?: string }) {
-  const svg = raw.replace('<svg ', `<svg role="img" aria-label="${title}" `);
-  return <span className={`logo ${className}`} dangerouslySetInnerHTML={{ __html: svg }} />;
+/**
+ * The Soteria mark: the woman from the 5th-century Soteria mosaic (Hatay Archaeology Museum),
+ * cropped from Dosseman's 2019 photograph (CC BY-SA 4.0) and never redrawn, beside the
+ * Marcellus wordmark, set as outlines so no font loads for it.
+ */
+export function Portrait({ size = 40, className = '' }: { size?: number; className?: string }) {
+  return <img className={`portrait ${className}`} src={bust} width={size} height={size} alt="" decoding="async" />;
+}
+
+export function Wordmark({ caps = false, className = '' }: { caps?: boolean; className?: string }) {
+  return <span className={`wordmark ${className}`} aria-hidden="true" dangerouslySetInnerHTML={{ __html: caps ? wordmarkCaps : wordmark }} />;
+}
+
+export function Logo({ className = '', caps = false, size = 40 }: { className?: string; caps?: boolean; size?: number }) {
+  return (
+    <span className={`logo ${className}`} role="img" aria-label="Soteria">
+      <Portrait size={size} />
+      <Wordmark caps={caps} />
+    </span>
+  );
 }

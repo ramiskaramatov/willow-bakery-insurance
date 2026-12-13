@@ -76,7 +76,7 @@ export default function App() {
       <a href="#main" className="skip">Skip to main content</a>
       <header className="topbar">
         <div className="topbar-inner">
-          <button type="button" className="topbar-home" onClick={goHome} aria-disabled={locked || undefined} aria-label={locked ? 'Corgi home (available when this finishes)' : 'Corgi home'} title={locked ? 'Available when this finishes' : undefined}>
+          <button type="button" className="topbar-home" onClick={goHome} aria-disabled={locked || undefined} aria-label={locked ? 'Soteria home (available when this finishes)' : 'Soteria home'} title={locked ? 'Available when this finishes' : undefined}>
             <Logo className="topbar-logo" />
           </button>
           <span className="topbar-sep" aria-hidden="true" />

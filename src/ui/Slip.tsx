@@ -5,6 +5,7 @@ import { slipSections, STEPS, type Line } from '../domain/steps';
 import { POLICY, gbp, longDate, policyEnd } from '../domain/fixtures';
 import { Icon } from './kit';
 import { Logo } from './Logo';
+import seal from '../assets/brand/bust-192.jpg';
 
 export function Ticker({ value, from: start0 }: { value: number; from?: number }) {
   const reduce = useReducedMotion();
@@ -63,7 +64,7 @@ export function Slip({ s, onLine, id }: { s: State; onLine?: (l: Line) => void; 
     <article className={`slip ${isPolicy ? 'is-policy' : ''}`} aria-labelledby={`${id ?? 'slip'}-title`}>
       <div className={`slip-paper ${isPolicy || (s.accepted && s.quoteStatus === 'current') || voided ? 'has-stamp' : ''}`}>
         <header className="slip-head">
-          <Logo className="slip-logo" />
+          <Logo className="slip-logo" size={28} />
           <div className="slip-kind">
             <h2 id={`${id ?? 'slip'}-title`}>{isPolicy ? 'Policy schedule' : q ? 'Quote' : 'Your quote slip'}</h2>
             <p className="mono">{longDate('2026-12-07')}</p>
@@ -137,13 +138,16 @@ export function Slip({ s, onLine, id }: { s: State; onLine?: (l: Line) => void; 
             <motion.div
               key={isPolicy ? 'paid' : voided ? 'void' : 'acc'}
               className={`stamp ${isPolicy ? 'stamp-paid' : voided ? 'stamp-void' : 'stamp-accepted'}`}
-              initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 1.6, rotate: -14 }}
-              animate={{ opacity: 1, scale: 1, rotate: -8 }}
-              exit={{ opacity: 0, transition: { duration: 0.3 } }}
-              transition={{ type: 'spring', stiffness: 420, damping: 22 }}
+              initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 1.12 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, transition: { duration: 0.2 } }}
+              transition={{ type: 'spring', stiffness: 520, damping: 34 }}
               aria-hidden="true"
             >
-              {isPolicy ? <>Paid<small>Policy active</small></> : voided ? <>Void<small>Answers changed</small></> : <>Accepted<small>{gbp(q!.monthly)} a month</small></>}
+              <span className="stamp-text">
+                {isPolicy ? <>Paid<small>Policy active</small></> : voided ? <>Void<small>Answers changed</small></> : <>Accepted<small>{gbp(q!.monthly)} a month</small></>}
+              </span>
+              {voided && !isPolicy ? <span className="seal seal-void" /> : <img className="seal" src={seal} width={84} height={84} alt="" />}
             </motion.div>
           )}
         </AnimatePresence>

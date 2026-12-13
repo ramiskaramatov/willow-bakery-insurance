@@ -5,7 +5,7 @@ import { STEPS, firstIncomplete } from '../domain/steps';
 import { gbp } from '../domain/fixtures';
 import { Icon } from './kit';
 
-/** The start screen the Corgi logo leads to. Nothing saved is lost here. */
+/** The start screen the Soteria logo leads to. Nothing saved is lost here. */
 export function Home({ s, onRestart }: { s: State; onRestart: () => void }) {
   const h1 = useRef<HTMLHeadingElement>(null);
   const [confirm, setConfirm] = useState(false);
