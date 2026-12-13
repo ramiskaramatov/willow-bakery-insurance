@@ -4,7 +4,6 @@ import { setState, exampleAnswers, type Answers, type State } from '../domain/st
 import { STEPS, TRADES, PREMISES, validate, slipSections, type Errors } from '../domain/steps';
 import { next, back, goStep, generateQuote } from '../domain/actions';
 import { Field, Choices, ErrorSummary, Icon } from './kit';
-import openingScene from '../assets/scenes/antioch-bakery.jpg';
 
 const LABELS: Record<string, string> = {
   trade: 'Type of business', sells: 'What you sell', businessName: 'Business name', premises: 'Premises',
@@ -81,12 +80,6 @@ export function Questions({ s }: { s: State }) {
 
   return (
     <form className="stage" onSubmit={onContinue} noValidate>
-      {s.step === 0 && (
-        // Supporting artwork (a generated illustration), shown on the opening question only.
-        <div className="scene scene-open" aria-hidden="true">
-          <img src={openingScene} width={1400} height={636} alt="" decoding="async" fetchPriority="high" />
-        </div>
-      )}
       <div className="stage-top">
         {s.step > 0 ? (
           <button type="button" className="link-btn back" onClick={back}><Icon.arrowLeft /> Back</button>

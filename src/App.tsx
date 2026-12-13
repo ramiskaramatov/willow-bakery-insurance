@@ -13,6 +13,7 @@ import { AcceptView } from './ui/AcceptView';
 import { Checkout } from './ui/Checkout';
 import { Done } from './ui/Done';
 import { Home } from './ui/Home';
+import { Hero } from './ui/Hero';
 import { EditSheet } from './ui/EditSheet';
 import { DemoPanel } from './ui/DemoPanel';
 import { Icon } from './ui/kit';
@@ -74,6 +75,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <a href="#main" className="skip">Skip to main content</a>
+      {s.view === 'questions' && s.step === 0 && <Hero />}
       <header className="topbar">
         <div className="topbar-inner">
           <button type="button" className="topbar-home" onClick={goHome} aria-disabled={locked || undefined} aria-label={locked ? 'Soteria home (available when this finishes)' : 'Soteria home'} title={locked ? 'Available when this finishes' : undefined}>
@@ -121,7 +123,7 @@ export default function App() {
           <p>
             Soteria is a design prototype; no real insurance is sold. Logo portrait: the Soteria mosaic, Daphne (late 4th to 5th century AD), Hatay Archaeology Museum, from a photo by{' '}
             <a href="https://commons.wikimedia.org/wiki/File:Antakya_Archaeology_Museum_Soteria_mosaic_in_2019_04.jpg">Dosseman</a>,{' '}
-            <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, cropped and resized. Street and courtyard scenes are generated illustrations.
+            <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, cropped and resized. The courtyard scenes are generated illustrations.
           </p>
         </div>
       </footer>

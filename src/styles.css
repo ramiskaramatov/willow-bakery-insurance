@@ -508,3 +508,46 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
   .done-roundel { margin: 0; width: 72px; height: 72px; box-shadow: 0 0 0 1.5px var(--gold); }
   .print-colophon { display: block; break-inside: avoid; }
 }
+
+/* ---------- Soteria: opening hero (question 1 only) ---------- */
+#main { scroll-margin-top: 72px; }
+.hero { position: relative; min-height: max(640px, 100svh); overflow: hidden; background: var(--obsidian); color: var(--ivory); isolation: isolate; display: flex; flex-direction: column; }
+.hero-media { position: absolute; inset: 0; z-index: -2; will-change: transform; }
+.hero-media img { width: 100%; height: 100%; object-fit: cover; object-position: 62% 40%; display: block; }
+/* Obsidian falls in from the left and the foot so the type always sits on dark, wherever the crop lands. */
+.hero-shade { position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--obsidian) 86%, transparent) 0%, color-mix(in srgb, var(--obsidian) 62%, transparent) 30%, transparent 58%),
+    linear-gradient(0deg, color-mix(in srgb, var(--obsidian) 70%, transparent) 0%, transparent 42%),
+    linear-gradient(180deg, color-mix(in srgb, var(--obsidian) 55%, transparent) 0%, transparent 18%); }
+.hero-nav { width: 100%; max-width: 1180px; margin: 0 auto; padding: 22px 24px; display: flex; align-items: center; gap: 14px; }
+.hero-logo { color: var(--ivory); }
+.hero-logo .wordmark { height: 24px; margin-top: 2px; }
+.hero-logo .portrait { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--limestone) 70%, transparent); }
+.hero-nav-label { margin-left: auto; font-size: 14px; color: color-mix(in srgb, var(--ivory) 82%, transparent); }
+.hero-body { width: 100%; max-width: 1180px; margin: auto auto 0; padding: 32px 24px clamp(64px, 11vh, 120px); display: grid; gap: 28px; justify-items: start; }
+.hero-copy { max-width: 600px; text-shadow: 0 1px 24px color-mix(in srgb, var(--obsidian) 45%, transparent); }
+.hero-eyebrow { font-size: 15px; font-weight: 500; color: var(--ivory); margin-bottom: 18px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.hero-pill { background: var(--limestone); color: var(--obsidian); padding: 4px 12px; border-radius: 999px; font-weight: 500; text-shadow: none; }
+.hero-title { font-family: var(--serif); font-weight: 500; font-size: clamp(46px, 6.6vw, 92px); line-height: .98; letter-spacing: -.01em; color: var(--ivory); text-wrap: balance; }
+.hero-lede { margin-top: 18px; font-size: clamp(17px, 1.5vw, 20px); line-height: 1.45; color: color-mix(in srgb, var(--ivory) 90%, transparent); max-width: 440px; text-wrap: pretty; }
+.hero-card { width: min(100%, 400px); padding: 20px 22px 22px; border-radius: var(--r-lg); background: color-mix(in srgb, var(--obsidian) 58%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.1); backdrop-filter: blur(16px) saturate(1.1); border: 1px solid color-mix(in srgb, var(--ivory) 16%, transparent); box-shadow: 0 24px 48px -24px color-mix(in srgb, var(--obsidian) 80%, transparent); }
+.hero-card-title { font-weight: 600; font-size: 15px; color: var(--ivory); }
+.hero-card-list { list-style: none; margin: 10px 0 18px; padding: 0; display: grid; gap: 6px; font-size: 14px; color: color-mix(in srgb, var(--ivory) 84%, transparent); }
+.hero-card-list li { display: flex; gap: 10px; align-items: baseline; }
+.hero-card-list li::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--limestone); flex: none; transform: translateY(-2px); }
+.hero-cta { width: 100%; justify-content: center; background: var(--ivory); color: var(--obsidian); border-color: var(--ivory); }
+.hero-cta:hover { background: var(--limestone); border-color: var(--limestone); }
+.hero-cta:focus-visible { outline: 2px solid var(--ivory); outline-offset: 3px; }
+@media (max-width: 760px) {
+  .hero { min-height: max(620px, 100svh); }
+  .hero-media img { object-position: 74% 30%; }
+  .hero-shade { background:
+    linear-gradient(0deg, color-mix(in srgb, var(--obsidian) 94%, transparent) 0%, color-mix(in srgb, var(--obsidian) 78%, transparent) 50%, color-mix(in srgb, var(--obsidian) 30%, transparent) 64%, transparent 76%),
+    linear-gradient(180deg, color-mix(in srgb, var(--obsidian) 55%, transparent) 0%, transparent 20%); }
+  .hero-nav { padding: 16px; }
+  .hero-nav-label { display: none; }
+  .hero-body { padding: 24px 16px 104px; gap: 20px; }
+  .hero-card { width: 100%; }
+}
+@media print { .hero { display: none !important; } }

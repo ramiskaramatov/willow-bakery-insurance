@@ -17,7 +17,7 @@ The photograph is openly licensed, so the portrait is not an exclusive or propri
 
 ## Scenes
 
-`src/assets/scenes/antioch-bakery.jpg` and `src/assets/scenes/daphne-courtyard.jpg` are generated illustrations, made with Google Gemini for this prototype. They imagine a baker in Late Roman Antioch (late 4th to 5th century AD) and are not historical records. The smartphone is an intentional anachronism.
+`src/assets/scenes/hero-1280.jpg`, `src/assets/scenes/hero-2400.jpg` (the opening hero) and `src/assets/scenes/daphne-courtyard.jpg` (the confirmation) are generated illustrations, made with Google Gemini for this prototype. They imagine Late Roman Antioch (late 4th to 5th century AD) and are not historical records. In the hero, Soteria's likeness is interpreted from the mosaic above; the smartphones in the crowd are an intentional anachronism.
 
 ## Fonts
 

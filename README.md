@@ -45,6 +45,10 @@ Everything is simulated in the browser. Rating uses only the two supplied respon
 
 ## Screenshots
 
+The opening hero, desktop and mobile.
+
+<img src="docs/screenshots/00-landing.jpg" alt="Soteria hero: the woman from the mosaic in a Late Roman courtyard, people on smartphones around her, with the tagline and a Get a quote card" width="720"> <img src="docs/screenshots/00-landing-mobile.jpg" alt="The hero on a phone" width="200">
+
 The journey in order, from the first visit to the printed policy.
 
 ### 1. Start and resume
@@ -136,7 +140,8 @@ Soteria (Σωτηρία) is the Greek personification of safety, deliverance and
 - **Greek.** The Greek mark is the original tesserae lettering (the printed policy shows it), not a typeset copy. GFS Didot is reserved for any Greek that has to be typed.
 - **Type.** Geist for the interface, Cormorant Garamond for the question headings and editorial lines.
 - **Colour.** Obsidian, Limestone, Antique Gold, Olive, Terracotta and Warm Ivory, with darker gold, olive and terracotta steps for small text so it clears WCAG AA on ivory.
-- **Scenes.** Two illustrations, set in Late Roman Antioch (late 4th to 5th century AD): the baker in her portico bakery on the opening question, and the same woman resting in a peristyle courtyard on the confirmation. They are generated illustrations, not historical records, and the phones are deliberate.
+- **Opening hero.** A full-screen cinematic scene in front of question 1: Soteria, translated from the mosaic into a living woman, stands in a Late Roman courtyard at golden hour while the people around her, in period clothing, check modern smartphones. Ancient world, modern protection. **Get a quote** scrolls to the first question; nothing in the journey changed.
+- **Scenes.** Only two: the hero, and the baker resting in a peristyle courtyard on the confirmation. Both are generated illustrations, not historical records, and the phones are deliberate.
 
 Image credits and licences are in [CREDITS.md](CREDITS.md) and in the footer of the app.
 
