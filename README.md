@@ -1,6 +1,6 @@
-# Willow Bakery · quote to purchase
+# Soteria · Willow Bakery, quote to purchase
 
-An interactive prototype of Corgi's business insurance journey for Willow Bakery, from the first quoting question to a purchase confirmation. Built for the Corgi Design Engineer assignment.
+An interactive prototype of a business insurance journey for Willow Bakery, from the first quoting question to a purchase confirmation, under the brand **Soteria**. Built for the Corgi Design Engineer assignment.
 
 **Live prototype: https://ramiskaramatov.github.io/willow-bakery-insurance/**
 
@@ -37,7 +37,7 @@ Open the [live prototype](https://ramiskaramatov.github.io/willow-bakery-insuran
 | Payment failure | Card **4000 0000 0000 0002** is always declined. Switch to 4242 and pay again. |
 | Other failures | Open **Demo · Controls** (bottom left on desktop, top right on mobile) and turn on *Fail the next quote*, *Fail the next reprice* or *Fail the next payment*. The next attempt fails once, and retrying works. |
 | Check for duplicates | **Controls** counts quotes created, payments taken and policies issued. Retries and double clicks never add extra ones. |
-| Leave mid-quote | Tap the **Corgi logo**. The start screen shows what's saved, with **Continue your quote** or **Start a new quote**. It's locked while a quote or payment is in progress. |
+| Leave mid-quote | Tap the **Soteria logo**. The start screen shows what's saved, with **Continue your quote** or **Start a new quote**. It's locked while a quote or payment is in progress. |
 | Save the policy | On the confirmation, **Save or print policy** prints a one-page policy schedule (or saves it as a PDF). |
 | Reset | **Controls → Reset demo**, or **Start a new demo** on the confirmation. |
 
@@ -49,7 +49,7 @@ The journey in order, from the first visit to the printed policy.
 
 ### 1. Start and resume
 
-Tapping the Corgi logo opens the start screen. It shows what's saved and offers **Continue your quote** or **Start a new quote**.
+Tapping the Soteria logo opens the start screen. It shows what's saved and offers **Continue your quote** or **Start a new quote**.
 
 <img src="docs/screenshots/01-start-screen.png" alt="Start screen with continue and start new options" width="720">
 
@@ -127,6 +127,19 @@ For example, tapping the Employees line allows the customer to change the number
 - Test the slip with real customers on mobile.
 - Run an accessibility pass with a screen reader user.
 
+## The brand: Soteria
+
+Soteria (Σωτηρία) is the Greek personification of safety, deliverance and preservation. The brand is built on a real object: the 5th-century Soteria mosaic from the Bath of Apolausis at Daphne, near Antioch, now in the Hatay Archaeology Museum.
+
+- **Logo.** The portrait is the woman from the mosaic itself, cropped from a 2019 photograph along the original circular ring of tesserae. Nothing is redrawn or framed.
+- **Wordmark.** *Soteria* in Marcellus, outlined to SVG. Uppercase only for document lock-ups such as the printed policy.
+- **Greek.** The Greek mark is the original tesserae lettering (the printed policy shows it), not a typeset copy. GFS Didot is reserved for any Greek that has to be typed.
+- **Type.** Geist for the interface, Cormorant Garamond for the question headings and editorial lines.
+- **Colour.** Obsidian, Limestone, Antique Gold, Olive, Terracotta and Warm Ivory, with darker gold, olive and terracotta steps for small text so it clears WCAG AA on ivory.
+- **Scenes.** Two illustrations, set in Late Roman Antioch (late 4th to 5th century AD): the baker in her portico bakery on the opening question, and the same woman resting in a peristyle courtyard on the confirmation. They are generated illustrations, not historical records, and the phones are deliberate.
+
+Image credits and licences are in [CREDITS.md](CREDITS.md) and in the footer of the app.
+
 ## How I used AI
 
 I built this with AI as part of the team, not as autocomplete. I set the direction, made the product and design calls, and reviewed every change. Claude Code did most of the typing.
@@ -135,6 +148,7 @@ I built this with AI as part of the team, not as autocomplete. I set the directi
 - **Polish:** [ECC](https://github.com/affaan-m/ECC) skills for a design-engineering pass (*make-interfaces-feel-better*, *motion*) and a *click-path audit* that traced every button through its state changes. That audit found a payment race: a quote edited mid-payment could be charged at the old price.
 - **Review:** ECC's *react-reviewer* and *typescript-reviewer* agents ran in parallel. Their findings were fixed and then locked in with tests.
 - **Tests:** A Playwright suite was generated for the key paths and checked against the real app (`npm run test:e2e`).
+- **Rebrand:** the Soteria pass used the *unslop* and *Hallmark* skills for the visual audit, Emil Kowalski's motion skills for the seal and price animations, and Gemini (via the *banana* skill) for the two scenes.
 - **Docs:** the screenshots section and a [CodeTour](#how-its-built) walkthrough of the code.
 
 What I brought:
@@ -192,6 +206,6 @@ npm run test:e2e     # Playwright, uses your installed Chrome
 
 Ten end-to-end tests in `e2e/` cover the key paths: the full journey (2 → 4 correction, accept, pay, policy), validation, the edit sheet and Cancel, quote and reprice failures, a declined card then retry, resume after reload, browser Back, and a corrupt saved state. They also check that card details never reach `localStorage` and that retries don't create extra quotes, charges or policies.
 
-Built with React, TypeScript and Vite, using Geist and Geist Mono and Framer Motion. The motion respects `prefers-reduced-motion`.
+Built with React, TypeScript and Vite, using Geist, Cormorant Garamond and Framer Motion. The motion respects `prefers-reduced-motion`.
 
 All business details, prices, dates and references are fictional exercise data from the brief.
