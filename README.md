@@ -47,7 +47,7 @@ Everything is simulated in the browser. Rating uses only the two supplied respon
 
 The opening hero, desktop and mobile.
 
-<img src="docs/screenshots/00-landing.jpg" alt="Soteria hero: she holds out her open hand beneath the panel, Protection for the work you do" width="720"> <img src="docs/screenshots/00-landing-mobile.jpg" alt="The hero on a phone, with the panel beneath the film" width="200">
+<img src="docs/screenshots/00-landing.jpg" alt="Soteria landing at the end of the scroll: her hand held out, the headline Protection for the work you do and a light Get a quote button" width="720"> <img src="docs/screenshots/00-landing-mobile.jpg" alt="The landing on a phone, the film above and the offer beneath" width="200">
 
 The journey in order, from the first visit to the printed policy.
 
@@ -140,8 +140,8 @@ Soteria (Σωτηρία) is the Greek personification of safety, deliverance and
 - **Greek.** The Greek mark is the original tesserae lettering (the printed policy shows it), not a typeset copy. GFS Didot is reserved for any Greek that has to be typed.
 - **Type.** Geist for the interface, Cormorant Garamond for the question headings and editorial lines.
 - **Colour.** Obsidian, Limestone, Antique Gold, Olive, Terracotta and Warm Ivory, with darker gold, olive and terracotta steps for small text so it clears WCAG AA on ivory.
-- **Opening hero.** A 10-second film in front of question 1 (`public/videos/soteria-hero.mp4`, muted, no audio track, played once). Soteria stands in a Late Roman courtyard, extends her arm and opens her palm, and the offer panel settles just above her hand as it opens (about 4.4 s). The panel and **Get a quote** are in the page from the first frame. Reduced motion, or blocked autoplay, shows the film's last frame as a still with the panel in place. On tablets and phones the whole frame stays visible and the panel sits beneath it. **Get a quote** takes you to the existing first question; no new route or flow.
-- **Scenes.** Only two: the hero film, and the baker resting in a peristyle courtyard on the confirmation. Both are generated illustrations, not historical records, and the phones are deliberate.
+- **Landing film.** A visit opens on a 10-second film of Soteria, and nothing from the quote renders until **Get a quote**. Scrolling plays the film: down brings her arm out until her palm is open, up takes it back (the file is encoded with a keyframe every quarter second so it scrubs smoothly). Once her hand is out, the offer appears beside it, set straight onto the film over a soft left falloff, with a light outlined button. The words and button are in the page from the start for keyboard and screen-reader users. Reduced motion shows the last frame as a still with the offer in place. Anyone with saved answers goes straight back to their quote. **Get a quote** opens the existing first question; no new route or flow.
+- **Scenes.** Only two: the landing film, and the baker resting in a peristyle courtyard on the confirmation. Both are generated illustrations, not historical records, and the phones are deliberate.
 
 Image credits and licences are in [CREDITS.md](CREDITS.md) and in the footer of the app.
 
@@ -209,7 +209,7 @@ SINGLE=1 npx vite build   # one self-contained HTML file in dist-single/
 npm run test:e2e     # Playwright, uses your installed Chrome
 ```
 
-Ten end-to-end tests in `e2e/` cover the key paths: the full journey (2 → 4 correction, accept, pay, policy), validation, the edit sheet and Cancel, quote and reprice failures, a declined card then retry, resume after reload, browser Back, and a corrupt saved state. They also check that card details never reach `localStorage` and that retries don't create extra quotes, charges or policies.
+Eleven end-to-end tests in `e2e/` cover the key paths: the landing (only the film until Get a quote), the full journey (2 → 4 correction, accept, pay, policy), validation, the edit sheet and Cancel, quote and reprice failures, a declined card then retry, resume after reload, browser Back, and a corrupt saved state. They also check that card details never reach `localStorage` and that retries don't create extra quotes, charges or policies.
 
 Built with React, TypeScript and Vite, using Geist, Marcellus, Cormorant Garamond and Framer Motion. The motion respects `prefers-reduced-motion`.
 

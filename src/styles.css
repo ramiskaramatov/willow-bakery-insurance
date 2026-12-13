@@ -509,53 +509,69 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
   .print-colophon { display: block; break-inside: avoid; }
 }
 
-/* ---------- Soteria: opening hero film (question 1 only) ---------- */
+/* Hallmark audit (hero): 6a fixed (svh), cue label untracked; waived 67 on .hero-eyebrow (client specified BUSINESS INSURANCE in capitals) and 44b (client asked for the offer to arrive at the end of the scroll); 56 not applicable (topbar is not rendered on the landing). */
+/* ---------- Soteria: landing film ---------- */
 #main { scroll-margin-top: 72px; }
-.hero { position: relative; background: var(--obsidian); color: var(--ivory); isolation: isolate; }
-/* The whole 16:9 frame, edge to edge, so the panel can sit exactly over her hand. */
-.hero-media { position: relative; aspect-ratio: 16 / 9; overflow: hidden; }
-.hero-media > video, .hero-media > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; display: block; }
-.hero-shade { position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--obsidian) 55%, transparent) 0%, transparent 16%); }
-.hero-nav { position: absolute; top: 0; left: 0; right: 0; padding: 20px clamp(16px, 3.5vw, 48px); display: flex; align-items: center; }
-.hero-logo { color: var(--ivory); }
-.hero-logo .wordmark { height: 24px; margin-top: 2px; }
-.hero-logo .portrait { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--limestone) 70%, transparent); }
+/* A tall section with a pinned frame: scrolling through it plays the film. */
+.hero { --offer: 0; --cue: 1; position: relative; height: 360svh; background: var(--obsidian); color: var(--ivory); }
+.hero-frame { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; isolation: isolate; }
+.hero-media { position: absolute; inset: 0; z-index: -1; }
+.hero-media > video, .hero-media > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 38% 50%; display: block; }
+/* A wide, soft obsidian falloff on the left only, arriving with the words. No edges anywhere. */
+.hero-falloff { position: absolute; inset: 0; pointer-events: none; opacity: calc(.25 + var(--offer) * .75);
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--obsidian) 78%, transparent) 0%, color-mix(in srgb, var(--obsidian) 52%, transparent) 26%, color-mix(in srgb, var(--obsidian) 18%, transparent) 46%, transparent 62%),
+    linear-gradient(180deg, color-mix(in srgb, var(--obsidian) 42%, transparent) 0%, transparent 14%); }
+.hero-nav { position: absolute; top: 0; left: 0; right: 0; padding: 24px clamp(20px, 5vw, 72px); }
+.hero-logo { color: var(--ivory); gap: 12px; }
+.hero-logo .wordmark { height: 20px; margin-top: 2px; }
+.hero-logo .portrait { box-shadow: 0 0 0 1px color-mix(in srgb, var(--limestone) 70%, transparent); }
 
-/* The panel: an editorial sheet she holds out. Ivory, obsidian type, a limestone keyline. */
-.hero-panel { position: relative; z-index: 1; width: min(92%, 440px); margin: -56px auto 0 4%; padding: 26px 28px 28px;
-  background: color-mix(in srgb, var(--ivory) 94%, transparent); color: var(--obsidian);
-  border: 1px solid var(--limestone); border-radius: 8px;
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--obsidian) 12%, transparent), 0 18px 40px -22px color-mix(in srgb, var(--obsidian) 70%, transparent);
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-.hero-eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--gold-ink); }
-.hero-title { margin-top: 10px; font-family: 'Marcellus', var(--serif); font-weight: 400; font-size: clamp(28px, 2.6vw, 38px); line-height: 1.08; color: var(--obsidian); text-wrap: balance; }
-.hero-text { margin-top: 14px; font-size: 16px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
-.hero-time { margin-top: 16px; display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink-2); }
-.hero-time svg { flex: none; color: var(--gold-ink); }
-.hero-cta { margin-top: 20px; }
-.hero-cta span { transition: transform .2s var(--ease); }
-.hero-cta:hover span { transform: translateX(3px); }
+.hero-offer { position: absolute; left: clamp(20px, 5vw, 72px); top: 50%; width: min(440px, 36vw);
+  opacity: var(--offer); transform: translateY(calc(-50% - 22% + (1 - var(--offer)) * 14px));
+  text-shadow: 0 1px 18px color-mix(in srgb, var(--obsidian) 50%, transparent); }
+.hero-offer:focus-within { opacity: 1; }
+.hero-eyebrow { font-size: 11.5px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--limestone); }
+.hero-title { margin-top: 20px; font-family: var(--serif); font-weight: 300; font-size: clamp(38px, 3.9vw, 58px); line-height: 1.12; letter-spacing: -.005em; color: var(--ivory); text-wrap: balance; }
+.hero-text { margin-top: 20px; max-width: 36ch; font-size: 15.5px; font-weight: 400; line-height: 1.6; color: color-mix(in srgb, var(--ivory) 86%, transparent); text-wrap: pretty; }
+.hero-time { margin-top: 16px; font-size: 13.5px; color: color-mix(in srgb, var(--limestone) 92%, transparent); }
+.hero-time::before { content: ''; display: inline-block; width: 18px; height: 1px; background: var(--gold); vertical-align: middle; margin-right: 12px; }
+.hero-cta { margin-top: 28px; display: inline-flex; align-items: center; gap: 12px; padding: 10px 16px 10px 20px; border-radius: 5px;
+  background: transparent; color: var(--ivory); border: 1px solid color-mix(in srgb, var(--limestone) 80%, transparent);
+  font: inherit; font-size: 15px; font-weight: 400; letter-spacing: .01em; cursor: pointer; text-shadow: none;
+  transition: background-color .25s var(--ease), color .25s var(--ease), border-color .25s var(--ease); }
+.hero-cta svg { transition: transform .25s var(--ease); }
+.hero-cta:hover { background: var(--ivory); color: var(--obsidian); border-color: var(--ivory); }
+.hero-cta:hover svg { transform: translateX(2px); }
+.hero-cta:active { transform: translateY(1px); }
+.hero-cta:focus-visible { outline: 2px solid var(--ivory); outline-offset: 3px; }
 
-/* Desktop: the panel rests just above her open palm, lower left of the frame. */
-@media (min-width: 1180px) {
-  .hero-panel { position: absolute; left: 3.5%; bottom: 27%; margin: 0; width: clamp(360px, 29%, 440px);
-    opacity: 0; transform: translateY(10px); filter: blur(2px);
-    transition: opacity .9s var(--ease), transform .9s var(--ease), filter .9s var(--ease); }
-  .hero-panel.is-presented, .hero-panel:focus-within { opacity: 1; transform: none; filter: none; }
-  .hero { padding-bottom: 0; }
+.hero-cue { position: absolute; left: 50%; bottom: 28px; translate: -50% 0; display: grid; justify-items: center; gap: 8px; font-size: 13px; color: color-mix(in srgb, var(--ivory) 80%, transparent); opacity: var(--cue); pointer-events: none; }
+.hero-cue-line { width: 1px; height: 36px; background: linear-gradient(var(--ivory), transparent); }
+.hero-credit { position: absolute; right: clamp(20px, 5vw, 72px); bottom: 16px; max-width: 46ch; text-align: right; font-size: 11px; line-height: 1.4; color: color-mix(in srgb, var(--ivory) 62%, transparent); opacity: var(--offer); }
+.hero-credit a { color: inherit; text-underline-offset: 2px; }
+
+/* Reduced motion: one still frame, the offer already in place. */
+.hero.is-still { --offer: 1; height: auto; }
+.is-still .hero-frame { position: relative; }
+
+/* Tablet and phone: keep the whole film above (her face and hand both in it) and set the words beneath. */
+@media (max-width: 900px) {
+  .hero-frame { display: flex; flex-direction: column; }
+  .hero-media { position: relative; inset: auto; aspect-ratio: 16 / 10; flex: none; }
+  .hero-media > video, .hero-media > img { object-position: 30% 50%; }
+  .hero-falloff { opacity: 1; background: linear-gradient(0deg, var(--obsidian) 0%, transparent 28%), linear-gradient(180deg, color-mix(in srgb, var(--obsidian) 42%, transparent) 0%, transparent 18%); }
+  .hero-offer { position: relative; left: auto; top: auto; width: auto; max-width: 520px; margin: auto clamp(20px, 5vw, 48px); transform: translateY(calc((1 - var(--offer)) * 12px)); }
+  .hero-title { margin-top: 12px; }
+  .hero-cue { bottom: 20px; }
+  .hero-credit { position: static; margin: 0 clamp(20px, 5vw, 48px) 12px; text-align: left; }
 }
-@media (min-width: 1180px) and (prefers-reduced-motion: reduce) { .hero-panel { transition: none; } }
-/* Tablet and phone: keep the film whole above, and hand the panel over just beneath it. */
-@media (max-width: 1179px) { .hero { padding-bottom: 32px; } }
-@media (max-width: 640px) {
-  /* A 4:3 window still holds both her face and her open hand. */
+@media (max-width: 600px) {
   .hero-media { aspect-ratio: 4 / 3; }
   .hero-media > video, .hero-media > img { object-position: 22% 50%; }
-  .hero-nav { padding: 14px 16px; }
-  .hero-logo .wordmark { height: 20px; }
-  .hero-panel { width: auto; margin: 12px 12px 0; padding: 22px 20px 22px; }
-  .hero-cta { width: 100%; justify-content: center; }
-  .hero { padding-bottom: 24px; }
+  .hero-nav { padding: 16px 20px; }
+  .hero-title { font-size: 34px; }
+  .hero-text { font-size: 15px; }
+  .hero-cta { margin-top: 22px; }
 }
 @media print { .hero { display: none !important; } }

@@ -2,9 +2,16 @@ import { expect, type Page } from '@playwright/test';
 
 export const STORAGE_KEY = 'willow-quote:v1';
 
+/** Open the site and start from the landing film's Get a quote, as a visitor would. */
+export async function openQuote(page: Page) {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Get a quote/ }).click();
+  await expect(page.getByText('Question 1 of 5')).toBeVisible();
+}
+
 /** Fill every question with the demo answers and get the first quote (2 employees, £65). */
 export async function getFirstQuote(page: Page) {
-  await page.goto('/');
+  await openQuote(page);
   for (let i = 1; i <= 5; i++) {
     await expect(page.getByText(`Question ${i} of 5`, { exact: false })).toBeVisible();
     await page.getByRole('button', { name: /Fill with Willow Bakery/ }).click();

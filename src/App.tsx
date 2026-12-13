@@ -23,6 +23,12 @@ export default function App() {
   const [sheet, setSheet] = useState(false);
   const [slipOpen, setSlipOpen] = useState(false);
   const slipDialog = useRef<HTMLDialogElement>(null);
+  // A fresh visit opens on the landing film; the questions start only from Get a quote.
+  // Anyone with answers already saved goes straight back to their quote.
+  const [landing, setLanding] = useState(() => {
+    const st = getState();
+    return st.view === 'questions' && slipSections(st.answers).flatMap(x => x.lines).every(l => !l.value);
+  });
 
   useEffect(() => {
     // Leave and resume: return to the next unfinished question.
@@ -72,10 +78,11 @@ export default function App() {
   const filled = slipSections(s.answers).flatMap(x => x.lines).filter(l => l.value).length;
   const priceLabel = s.quote ? (s.quoteStatus === 'current' ? `${gbp(s.quote.monthly)}/mo` : s.quoteStatus === 'stale' ? 'Out of date' : 'Repricing…') : '£ ––';
 
+  if (landing) return <Hero onStart={() => setLanding(false)} />;
+
   return (
     <MotionConfig reducedMotion="user">
       <a href="#main" className="skip">Skip to main content</a>
-      {s.view === 'questions' && s.step === 0 && <Hero />}
       <header className="topbar">
         <div className="topbar-inner">
           <button type="button" className="topbar-home" onClick={goHome} aria-disabled={locked || undefined} aria-label={locked ? 'Soteria home (available when this finishes)' : 'Soteria home'} title={locked ? 'Available when this finishes' : undefined}>

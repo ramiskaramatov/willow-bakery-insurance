@@ -17,7 +17,7 @@ The photograph is openly licensed, so the portrait is not an exclusive or propri
 
 ## Scenes
 
-- `public/videos/soteria-hero.mp4` (with its poster and still frames in the same folder): the opening hero film, generated with Google Gemini for this prototype. The audio track was removed; the video stream is unchanged.
+- `public/videos/soteria-hero.mp4` (with its poster and still frames in the same folder): the opening hero film, generated with Google Gemini for this prototype. The audio track was removed and the video re-encoded (H.264, a keyframe every 6 frames) so scrolling can scrub it.
 - `src/assets/scenes/daphne-courtyard.jpg`: the confirmation scene, generated with Google Gemini.
 
 Both imagine Late Roman Antioch (late 4th to 5th century AD) and are not historical records. Soteria's likeness is interpreted from the mosaic above, which remains the source of the logo.

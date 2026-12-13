@@ -2,74 +2,115 @@ import { useEffect, useRef, useState } from 'react';
 import { Logo } from './Logo';
 
 /**
- * The opening scene, in front of question 1: a 10-second film of Soteria in a Late Roman
- * courtyard. She extends her arm and opens her palm, and the offer arrives in her hand.
+ * The landing film. Scrolling plays it: down brings Soteria's arm out until her palm is open,
+ * up takes it back. Once her hand is out, the offer appears beside it, set straight onto the
+ * film over a soft dark falloff, with a light outlined button.
  *
- * The panel and its button are in the page from the first frame (keyboard and screen readers
- * never wait); only its fade waits for the gesture. Reduced motion, or a browser that blocks
- * autoplay, gets the film's last frame as a still with the panel already in place.
- * Presentation only: Get a quote takes you to the existing first question.
+ * The words and the button are in the page from the start (screen readers and keyboard users
+ * never wait; focusing the button reveals it). Reduced motion gets the film's last frame as a
+ * still with the offer showing. Get a quote hands over to the existing first question.
  */
 
 const BASE = import.meta.env.BASE_URL;
 const VIDEO = `${BASE}videos/soteria-hero.mp4`;
 const POSTER = `${BASE}videos/soteria-hero-poster.jpg`;
 const STILL = `${BASE}videos/soteria-hero-still.jpg`;
-/** Her palm is open at about 4.4 s. */
-const PALM_OPEN = 4.4;
 
-const prefersStill = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+/** Share of the scroll that plays the film; the rest holds on the open hand while the offer settles. */
+const FILM_END = 0.82;
+const OFFER_FROM = 0.7;
 
-export function Hero() {
+const prefersStill = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v: number) => Math.min(1, Math.max(0, v));
+
+export function Hero({ onStart }: { onStart: () => void }) {
+  const section = useRef<HTMLElement>(null);
   const video = useRef<HTMLVideoElement>(null);
-  const [still, setStill] = useState(prefersStill);
-  const [presented, setPresented] = useState(still);
+  const [still] = useState(prefersStill);
 
   useEffect(() => {
-    const v = video.current;
-    if (still || !v) return;
+    const el = section.current, v = video.current;
+    if (still || !el || !v) return;
     v.muted = true;
-    const onTime = () => { if (v.currentTime >= PALM_OPEN) setPresented(true); };
-    // If the film stalls or never starts, don't hold the panel back for long.
-    const fallback = window.setTimeout(() => setPresented(true), (PALM_OPEN + 2.5) * 1000);
-    v.addEventListener('timeupdate', onTime);
-    v.play()?.catch(() => { setStill(true); setPresented(true); });
-    return () => { window.clearTimeout(fallback); v.removeEventListener('timeupdate', onTime); };
+    v.pause();
+    let raf = 0, want = 0, shown = -1;
+
+    const frame = () => {
+      raf = 0;
+      const range = el.offsetHeight - window.innerHeight;
+      const p = range > 0 ? clamp(-el.getBoundingClientRect().top / range) : 1;
+      // Seek towards the target, but don't queue a new seek while one is still running.
+      if (v.duration) {
+        want = clamp(p / FILM_END) * (v.duration - 0.05);
+        if (!v.seeking && Math.abs(v.currentTime - want) > 1 / 48) v.currentTime = want;
+      }
+      const offer = clamp((p - OFFER_FROM) / (1 - OFFER_FROM - 0.06));
+      if (Math.abs(offer - shown) > 0.002) {
+        el.style.setProperty('--offer', offer.toFixed(3));
+        el.style.setProperty('--cue', clamp(1 - p / 0.06).toFixed(3));
+        shown = offer;
+      }
+    };
+    const tick = () => { if (!raf) raf = requestAnimationFrame(frame); };
+    const onSeeked = () => { if (v.duration && Math.abs(v.currentTime - want) > 1 / 48) tick(); };
+
+    window.addEventListener('scroll', tick, { passive: true });
+    window.addEventListener('resize', tick);
+    v.addEventListener('loadedmetadata', tick);
+    v.addEventListener('seeked', onSeeked);
+    tick();
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', tick);
+      window.removeEventListener('resize', tick);
+      v.removeEventListener('loadedmetadata', tick);
+      v.removeEventListener('seeked', onSeeked);
+    };
   }, [still]);
 
   const start = () => {
-    const main = document.getElementById('main');
-    main?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
-    main?.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0 });
+    onStart();
   };
 
   return (
-    <section className="hero" aria-labelledby="hero-title">
-      <div className="hero-media">
-        {still ? (
-          <img src={STILL} width={1280} height={720} alt="" decoding="async" />
-        ) : (
-          <video ref={video} muted playsInline autoPlay preload="auto" poster={POSTER} width={1280} height={720} aria-hidden="true" tabIndex={-1} disablePictureInPicture>
-            <source src={VIDEO} type="video/mp4" />
-          </video>
-        )}
-        <div className="hero-shade" aria-hidden="true" />
-        <div className="hero-nav">
-          <Logo className="hero-logo" size={40} />
+    <section ref={section} className={`hero${still ? ' is-still' : ''}`} aria-labelledby="hero-title">
+      <div className="hero-frame">
+        <div className="hero-media">
+          {still ? (
+            <img src={STILL} width={1280} height={720} alt="" decoding="async" />
+          ) : (
+            <video ref={video} muted playsInline preload="auto" poster={POSTER} width={1280} height={720} aria-hidden="true" tabIndex={-1} disablePictureInPicture>
+              <source src={VIDEO} type="video/mp4" />
+            </video>
+          )}
+          <div className="hero-falloff" aria-hidden="true" />
         </div>
-      </div>
 
-      <div className={`hero-panel${presented ? ' is-presented' : ''}`}>
-        <p className="hero-eyebrow">Business insurance</p>
-        <h2 id="hero-title" className="hero-title">Protection for the work you do.</h2>
-        <p className="hero-text">Whether you’re an independent consultant, run a creative studio, manage a local shop or lead a growing team, Soteria helps you explore insurance cover for your business.</p>
-        <p className="hero-time">
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" strokeWidth="1.3" /><path d="M8 4.75V8l2.25 1.5" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          Get your tailored quote in around five minutes.
+        <header className="hero-nav">
+          <Logo className="hero-logo" size={34} />
+        </header>
+
+        <div className="hero-offer">
+          <p className="hero-eyebrow">Business insurance</p>
+          <h1 id="hero-title" className="hero-title">Protection for the work you do.</h1>
+          <p className="hero-text">From independent professionals to local businesses and growing teams, find the protection that fits the way you work.</p>
+          <p className="hero-time">Your tailored quote in around five minutes.</p>
+          <button type="button" className="hero-cta" onClick={start}>
+            Get a quote
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h9.5M7.5 3l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </button>
+        </div>
+
+        {!still && (
+          <div className="hero-cue" aria-hidden="true"><span>Scroll</span><span className="hero-cue-line" /></div>
+        )}
+
+        <p className="hero-credit">
+          Logo: the Soteria mosaic, Hatay Archaeology Museum. Photo{' '}
+          <a href="https://commons.wikimedia.org/wiki/File:Antakya_Archaeology_Museum_Soteria_mosaic_in_2019_04.jpg">Dosseman</a>,{' '}
+          <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, cropped. Film: generated illustration.
         </p>
-        <button type="button" className="btn btn-primary hero-cta" onClick={start}>
-          Get a quote <span aria-hidden="true">→</span>
-        </button>
       </div>
     </section>
   );
