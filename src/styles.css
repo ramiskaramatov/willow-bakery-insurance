@@ -1371,3 +1371,44 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 .tip:hover .tip-pop:has(.tip-para), .tip-btn:focus-visible + .tip-pop:has(.tip-para), .tip.is-open .tip-pop:has(.tip-para) { transform: translate(0, 0); }
 @media (prefers-reduced-motion: reduce) { .tip-pop:has(.tip-para) { transform: translate(0, 0); } }
 .tip-para { text-wrap: pretty; }
+
+/* Round 15: steppers, grouped amounts and the Soteria calendar */
+.lf .input.with-suffix { padding-right: 64px; }
+.stepper { position: absolute; right: 0; top: 50%; transform: translateY(-50%); display: inline-flex; gap: 4px; }
+.step-btn { width: 26px; height: 26px; display: grid; place-items: center; padding: 0; border: 1px solid var(--line-2); border-radius: 50%; background: transparent; color: var(--ink-2); cursor: pointer; transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .12s var(--ease); }
+.step-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--gold) 60%, var(--limestone)); border-color: transparent; color: var(--obsidian); }
+.step-btn:active:not(:disabled) { transform: scale(.94); }
+.step-btn:disabled { opacity: .35; cursor: default; }
+.lf .input[role="spinbutton"] { font-variant-numeric: tabular-nums; }
+#f-turnover, #f-equipmentAmount { font-variant-numeric: tabular-nums; }
+
+.date-field { position: relative; }
+.date-btn { display: flex; align-items: center; justify-content: space-between; width: 100%; text-align: left; cursor: pointer; font-family: inherit; }
+.date-btn svg { color: var(--ink-2); transition: color .15s ease; flex: none; }
+.date-btn:hover svg, .date-btn[aria-expanded="true"] svg { color: var(--gold-ink); }
+.date-btn.is-empty span { color: var(--ink-3); font-size: 12px; }
+.date-btn[aria-expanded="true"] { border-bottom-color: var(--ink); }
+
+.cal { position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 40; width: 288px; padding: 14px 14px 10px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--ivory);
+  box-shadow: 0 18px 40px -18px color-mix(in srgb, var(--obsidian) 45%, transparent), 0 2px 6px -2px color-mix(in srgb, var(--obsidian) 12%, transparent);
+  transform-origin: 20% 100%; animation: cal-in .16s var(--ease) both; }
+@keyframes cal-in { from { opacity: 0; transform: translateY(4px) scale(.98); } }
+.cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.cal-title { margin: 0; font-family: var(--serif); font-size: 19px; color: var(--ink); }
+.cal-nav { width: 28px; height: 28px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink-2); cursor: pointer; transition: background-color .15s ease, color .15s ease; }
+.cal-nav:hover:not(:disabled) { background: color-mix(in srgb, var(--limestone) 45%, transparent); color: var(--ink); }
+.cal-nav:disabled { opacity: .3; cursor: default; }
+.cal-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.cal-row + .cal-row { margin-top: 2px; }
+.cal-dow { display: grid; place-items: center; height: 24px; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.cal-row > span[role="gridcell"] { display: grid; place-items: center; }
+.cal-day { width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink); font: inherit; font-size: 13.5px; font-variant-numeric: tabular-nums; cursor: pointer; position: relative; transition: background-color .12s ease, color .12s ease; }
+.cal-day:hover:not(:disabled):not(.is-on) { background: color-mix(in srgb, var(--limestone) 45%, transparent); }
+.cal-day:focus-visible { outline: 1.5px solid var(--gold-ink); outline-offset: 1px; }
+.cal-day.is-out { color: var(--ink-3); }
+.cal-day:disabled { color: var(--ink-3); opacity: .4; cursor: default; }
+.cal-day.is-today::after { content: ''; position: absolute; left: 50%; bottom: 5px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--gold-ink); }
+.cal-day.is-on { background: color-mix(in srgb, var(--gold) 60%, var(--limestone)); color: var(--obsidian); font-weight: 500; }
+.cal-day.is-on.is-today::after { background: var(--obsidian); }
+.cal-foot { display: flex; justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line-2); font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { .cal { animation: cal-fade .15s linear both; } @keyframes cal-fade { from { opacity: 0; } } }

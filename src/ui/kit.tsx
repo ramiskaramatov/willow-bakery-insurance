@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode, type InputHTMLAttributes, forwardRef } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode, type InputHTMLAttributes, type KeyboardEvent, forwardRef } from 'react';
 
 export const Icon = {
   alert: (p: { size?: number }) => (
@@ -15,6 +15,18 @@ export const Icon = {
   ),
   chevronDown: (p: { size?: number }) => (
     <svg width={p.size ?? 16} height={p.size ?? 16} viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" d="m5 7.5 5 5 5-5"/></svg>
+  ),
+  chevronRight: () => (
+    <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="m7.5 4.5 5.5 5.5-5.5 5.5"/></svg>
+  ),
+  calendar: () => (
+    <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12.5" rx="2" fill="none" stroke="currentColor" strokeWidth="1.5"/><path d="M3 8.5h14M7 2.8v3.4M13 2.8v3.4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>
+  ),
+  minus: () => (
+    <svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg>
+  ),
+  plus: () => (
+    <svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10M10 5v10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg>
   ),
   chevronLeft: () => (
     <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="m12.5 4.5-5.5 5.5 5.5 5.5"/></svg>
@@ -50,6 +62,8 @@ type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
   width?: 'full' | 'md' | 'sm' | 'xs';
   /** The clean style: a small label above, one line underneath, a hint or the error below. */
   line?: boolean;
+  /** Controls at the right end of the line, such as a stepper. */
+  suffix?: ReactNode;
 };
 
 /** A small ⓘ beside a label: its hint shows on hover, keyboard focus or a tap, and screen readers hear it with the field. */
@@ -71,7 +85,7 @@ export function ErrorMsg({ id, children }: { id?: string; children: ReactNode })
   return <p id={id} className="lf-msg is-error"><Icon.alertCircle size={13} /> <span>{children}</span></p>;
 }
 
-export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field({ label, hint, error, note, prefix, width = 'full', id, className, line, ...rest }, ref) {
+export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field({ label, hint, error, note, prefix, suffix, width = 'full', id, className, line, ...rest }, ref) {
   const auto = useId();
   const fid = id ?? auto;
   const hintId = hint ? `${fid}-hint` : undefined;
@@ -86,11 +100,12 @@ export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field({ l
           <input
             ref={ref}
             id={fid}
-            className={`input ${prefix ? 'with-prefix' : ''}`}
+            className={`input ${prefix ? 'with-prefix' : ''} ${suffix ? 'with-suffix' : ''}`}
             aria-invalid={error ? true : undefined}
             aria-describedby={[hintId, errId].filter(Boolean).join(' ') || undefined}
             {...rest}
           />
+          {suffix}
         </div>
         {error && <ErrorMsg id={errId}>{error}</ErrorMsg>}
       </div>
@@ -155,6 +170,136 @@ export function ErrorSummary({ errors, labels }: { errors: Record<string, string
           <li key={k}><a href={`#f-${k}`} onClick={e => { e.preventDefault(); const el = document.getElementById(`f-${k}`) ?? document.querySelector<HTMLElement>(`#fs-${k} input`); el?.focus(); }}>{labels[k] ?? k}<span className="sr-only">: {v}</span></a></li>
         ))}
       </ul>
+    </div>
+  );
+}
+
+/** Quiet − and + at the end of a number field. The field itself takes the arrow keys, so these stay out of the tab order. */
+export function Stepper({ label, onStep, canDown = true, canUp = true }: { label: string; onStep: (d: 1 | -1) => void; canDown?: boolean; canUp?: boolean }) {
+  return (
+    <span className="stepper">
+      <button type="button" tabIndex={-1} className="step-btn" aria-label={`Decrease ${label}`} disabled={!canDown} onClick={() => onStep(-1)}><Icon.minus /></button>
+      <button type="button" tabIndex={-1} className="step-btn" aria-label={`Increase ${label}`} disabled={!canUp} onClick={() => onStep(1)}><Icon.plus /></button>
+    </span>
+  );
+}
+
+/** Group whole pounds with commas: 180000 shows as 180,000. */
+export const groupDigits = (d: string) => d.replace(/\D/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+
+/** Keep only digits, store them bare, and put the caret back after the same digit once the commas move. */
+export function onGroupedChange(e: React.ChangeEvent<HTMLInputElement>, save: (digits: string) => void) {
+  const el = e.target;
+  const before = el.value.slice(0, el.selectionStart ?? el.value.length).replace(/\D/g, '').length;
+  const d = el.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+  save(d);
+  requestAnimationFrame(() => {
+    const shown = el.value; let i = 0, c = 0;
+    while (i < shown.length && c < before) { if (/\d/.test(shown[i])) c++; i++; }
+    if (document.activeElement === el) el.setSelectionRange(i, i);
+  });
+}
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const toDate = (iso: string) => { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); };
+const toIso = (d: Date) => d.toISOString().slice(0, 10);
+const addDays = (iso: string, n: number) => { const d = toDate(iso); d.setUTCDate(d.getUTCDate() + n); return toIso(d); };
+const addMonths = (iso: string, n: number) => { const d = toDate(iso); const day = d.getUTCDate(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + n); const last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate(); d.setUTCDate(Math.min(day, last)); return toIso(d); };
+const weekday = (iso: string) => (toDate(iso).getUTCDay() + 6) % 7; // Monday first
+export const longDate = (iso: string) => { const d = toDate(iso); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+
+/** A date field with a calendar in the site's own style, in place of the browser's. */
+export function DateField({ id, label, hint, value, min, today, onChange, error }: { id: string; label: string; hint?: ReactNode; value: string; min: string; today: string; onChange: (iso: string) => void; error?: string }) {
+  const [open, setOpen] = useState(false);
+  const [focus, setFocus] = useState(value || min);
+  const wrap = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const grid = useRef<HTMLDivElement>(null);
+  const hintId = hint ? `${id}-hint` : undefined;
+  const errId = error ? `${id}-err` : undefined;
+  const labelId = `${id}-label`;
+  const valueId = `${id}-value`;
+
+  useEffect(() => {
+    if (!open) return;
+    grid.current?.querySelector<HTMLButtonElement>(`[data-iso="${focus}"]`)?.focus();
+  }, [open, focus]);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => { if (!wrap.current?.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener('pointerdown', away);
+    return () => document.removeEventListener('pointerdown', away);
+  }, [open]);
+
+  const show = () => { setFocus(value || min); setOpen(true); };
+  const close = () => { setOpen(false); trigger.current?.focus(); };
+  const pick = (iso: string) => { onChange(iso); close(); };
+  const move = (iso: string) => setFocus(iso < min ? min : iso);
+  const onKey = (e: KeyboardEvent) => {
+    const k = e.key;
+    const to =
+      k === 'ArrowLeft' ? addDays(focus, -1) : k === 'ArrowRight' ? addDays(focus, 1) :
+      k === 'ArrowUp' ? addDays(focus, -7) : k === 'ArrowDown' ? addDays(focus, 7) :
+      k === 'Home' ? addDays(focus, -weekday(focus)) : k === 'End' ? addDays(focus, 6 - weekday(focus)) :
+      k === 'PageUp' ? addMonths(focus, e.shiftKey ? -12 : -1) : k === 'PageDown' ? addMonths(focus, e.shiftKey ? 12 : 1) : null;
+    if (to) { e.preventDefault(); move(to); }
+    else if (k === 'Escape') { e.preventDefault(); close(); }
+  };
+
+  const first = focus.slice(0, 8) + '01';
+  const start = addDays(first, -weekday(first));
+  const cells = Array.from({ length: 42 }, (_, i) => addDays(start, i));
+  const weeks = cells.slice(35).some(c => c.slice(0, 7) === first.slice(0, 7)) ? 6 : 5;
+  const month = toDate(first);
+  const canPrev = addMonths(first, -1).slice(0, 7) >= min.slice(0, 7);
+
+  return (
+    <div ref={wrap} className={`field lf date-field ${error ? 'has-error' : ''}`}>
+      <div className="lf-head"><label id={labelId} htmlFor={id} className="lf-label">{label}</label>{hint && <InfoTip id={hintId!}>{hint}</InfoTip>}</div>
+      <div className="input-wrap lf-box w-full">
+        <button ref={trigger} id={id} type="button" className={`input date-btn ${value ? '' : 'is-empty'}`} aria-haspopup="dialog" aria-expanded={open}
+          aria-labelledby={`${labelId} ${valueId}`} aria-invalid={error ? true : undefined} aria-describedby={[hintId, errId].filter(Boolean).join(' ') || undefined}
+          onClick={() => (open ? setOpen(false) : show())}>
+          <span id={valueId}>{value ? longDate(value) : 'Choose a date'}</span>
+          <Icon.calendar />
+        </button>
+      </div>
+      {open && (
+        <div className="cal" role="dialog" aria-label={`Choose ${label.toLowerCase()}`}>
+          <div className="cal-head">
+            <button type="button" className="cal-nav" aria-label="Previous month" disabled={!canPrev} onClick={() => move(addMonths(focus, -1))}><Icon.chevronLeft /></button>
+            <p className="cal-title" aria-live="polite">{MONTHS[month.getUTCMonth()]} {month.getUTCFullYear()}</p>
+            <button type="button" className="cal-nav" aria-label="Next month" onClick={() => move(addMonths(focus, 1))}><Icon.chevronRight /></button>
+          </div>
+          <div className="cal-grid" ref={grid} role="grid" aria-label={`${MONTHS[month.getUTCMonth()]} ${month.getUTCFullYear()}`} onKeyDown={onKey}>
+            <div className="cal-row" role="row">{DAYS.map(d => <span key={d} className="cal-dow" role="columnheader" aria-label={d}>{d.slice(0, 2)}</span>)}</div>
+            {Array.from({ length: weeks }, (_, w) => (
+              <div key={w} className="cal-row" role="row">
+                {cells.slice(w * 7, w * 7 + 7).map(c => {
+                  const out = c.slice(0, 7) !== first.slice(0, 7);
+                  const off = c < min;
+                  return (
+                    <span key={c} role="gridcell" aria-selected={c === value}>
+                      <button type="button" data-iso={c} tabIndex={c === focus ? 0 : -1}
+                        className={`cal-day ${out ? 'is-out' : ''} ${c === value ? 'is-on' : ''} ${c === today ? 'is-today' : ''}`}
+                        aria-label={`${DAYS[weekday(c)]} ${longDate(c)}${c === today ? ', today' : ''}`} aria-current={c === today ? 'date' : undefined}
+                        disabled={off} onClick={() => pick(c)}>
+                        {toDate(c).getUTCDate()}
+                      </button>
+                    </span>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+          <div className="cal-foot">
+            <button type="button" className="link-btn" onClick={() => pick(today)}>Today</button>
+            <button type="button" className="link-btn" onClick={close}>Close</button>
+          </div>
+        </div>
+      )}
+      {error && <ErrorMsg id={errId}>{error}</ErrorMsg>}
     </div>
   );
 }

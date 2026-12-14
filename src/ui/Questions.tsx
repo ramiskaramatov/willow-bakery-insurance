@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { setState, exampleAnswers, type Answers, type State } from '../domain/store';
 import { STEPS, TRADES, PREMISES, tradeLabel, validate, slipSections, type Errors, type StepId } from '../domain/steps';
 import { next, back, goStep, generateQuote } from '../domain/actions';
-import { Field, Choices, Icon, InfoTip, ErrorMsg } from './kit';
+import { Field, Choices, Icon, InfoTip, ErrorMsg, Stepper, DateField, groupDigits, onGroupedChange } from './kit';
 
 /** Each page: its name (the page title), a line on what it asks and why, and a note beside the fields. */
 const PAGES: Record<StepId, { title: string; sub: string; aside?: { h: string; p: string } }> = {
@@ -57,6 +57,9 @@ export function Questions({ s }: { s: State }) {
       setErrors(e => ({ ...e, [k]: fresh[k], ...(k.startsWith('cover') ? { cover: fresh.cover } : {}) }));
     }
   };
+  // − and + (and the arrow keys) on the two small number fields.
+  const stepYear = (d: 1 | -1) => { const y = Number(a.tradingSince); set('tradingSince', String(y ? Math.min(2026, Math.max(1900, y + d)) : 2026)); };
+  const stepPeople = (d: 1 | -1) => { const n = Number(a.employees); set('employees', String(n ? Math.min(999, Math.max(1, n + d)) : 1)); };
 
   const onContinue = (e: React.FormEvent) => {
     e.preventDefault();
@@ -183,15 +186,19 @@ export function Questions({ s }: { s: State }) {
                     <Choices line legend="Equipment kept there?" hint="Ovens, mixers, fridges and tills" name="equipmentOnSite" value={a.equipmentOnSite} onChange={v => set('equipmentOnSite', v)} options={[{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No, elsewhere' }]} error={err('equipmentOnSite')} columns={2} />
                   </div>
                   <div className="row">
-                    <Field line id="f-tradingSince" label="Trading since" hint="For example: 2023" inputMode="numeric" value={a.tradingSince} onChange={e => set('tradingSince', e.target.value)} error={err('tradingSince')} />
-                    <Field line id="f-turnover" label="Annual turnover" hint="Your sales before costs, roughly" prefix="£" inputMode="numeric" value={a.turnover} onChange={e => set('turnover', e.target.value)} error={err('turnover')} />
+                    <Field line id="f-tradingSince" label="Trading since" hint="For example: 2023" inputMode="numeric" maxLength={4} role="spinbutton" aria-valuemin={1900} aria-valuemax={2026} aria-valuenow={Number(a.tradingSince) || undefined}
+                      value={a.tradingSince} onChange={e => set('tradingSince', e.target.value.replace(/\D/g, ''))} onKeyDown={e => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); stepYear(e.key === 'ArrowUp' ? 1 : -1); } }} error={err('tradingSince')}
+                      suffix={<Stepper label="year" onStep={stepYear} canDown={Number(a.tradingSince) !== 1900} canUp={Number(a.tradingSince) < 2026} />} />
+                    <Field line id="f-turnover" label="Annual turnover" hint="Your sales before costs, roughly" prefix="£" inputMode="numeric" value={groupDigits(a.turnover)} onChange={e => onGroupedChange(e, d => set('turnover', d))} error={err('turnover')} />
                   </div>
                   <div className="row">
-                    <Field line id="f-employees" label="Number of employees" hint="Everyone on the payroll, you too" inputMode="numeric" value={a.employees} onChange={e => set('employees', e.target.value)} error={err('employees')} />
+                    <Field line id="f-employees" label="Number of employees" hint="Everyone on the payroll, you too" inputMode="numeric" maxLength={3} role="spinbutton" aria-valuemin={1} aria-valuemax={999} aria-valuenow={Number(a.employees) || undefined}
+                      value={a.employees} onChange={e => set('employees', e.target.value.replace(/\D/g, ''))} onKeyDown={e => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); stepPeople(e.key === 'ArrowUp' ? 1 : -1); } }} error={err('employees')}
+                      suffix={<Stepper label="employees" onStep={stepPeople} canDown={Number(a.employees) > 1} canUp={Number(a.employees) < 999} />} />
                     <Choices line legend="Previous insurance claims" hint="In the last 5 years" name="claims" value={a.claims} onChange={v => set('claims', v)} options={[{ value: 'none', label: 'None' }, { value: 'some', label: 'Yes' }]} error={err('claims')} columns={2} />
                   </div>
                   <div className="row">
-                    <Field line id="f-startDate" label="Cover start date" hint={a.startDate === '2026-12-07' ? 'Your policy runs until 6 December 2027' : 'Today is 7 December 2026'} type="date" min="2026-12-07" data-empty={a.startDate === '' || undefined} value={a.startDate} onChange={e => set('startDate', e.target.value)} error={err('startDate')} />
+                    <DateField id="f-startDate" label="Cover start date" hint={a.startDate === '2026-12-07' ? 'Your policy runs until 6 December 2027' : 'Today is 7 December 2026'} min="2026-12-07" today="2026-12-07" value={a.startDate} onChange={v => set('startDate', v)} error={err('startDate')} />
                     {a.startDate !== '2026-12-07' && <div className="start-today"><button type="button" className="link-btn build-today" onClick={() => set('startDate', '2026-12-07')}>Start today</button></div>}
                   </div>
                 </>
@@ -400,7 +407,7 @@ function CoverStep({ a, set, err }: { a: Answers; set: <K extends keyof Answers>
       </fieldset>
       {a.coverEquip && (
         <div className="row">
-          <Field line id="f-equipmentAmount" label="Equipment cover amount" hint="What it would cost to replace it all" prefix="£" inputMode="numeric" value={a.equipmentAmount} onChange={e => set('equipmentAmount', e.target.value)} error={err('equipmentAmount')} />
+          <Field line id="f-equipmentAmount" label="Equipment cover amount" hint="What it would cost to replace it all" prefix="£" inputMode="numeric" value={groupDigits(a.equipmentAmount)} onChange={e => onGroupedChange(e, d => set('equipmentAmount', d))} error={err('equipmentAmount')} />
         </div>
       )}
     </>
