@@ -59,7 +59,7 @@ export function Home({ s, onRestart }: { s: State; onRestart: () => void }) {
             <p className="home-confirm-note">This clears {s.policy ? 'the policy and answers' : 'your answers and quote'} saved in this browser.</p>
             <div className="home-actions home-main-actions">
               <button type="button" className="link-btn home-new" onClick={onRestart}>Yes, start again</button>
-              <button className="btn btn-primary home-cta" onClick={() => setConfirm(false)}>Keep my {s.policy ? 'policy' : 'quote'} <Icon.arrowRight /></button>
+              <button className="btn btn-primary home-cta" onClick={continueQuote}>Keep my {s.policy ? 'policy' : 'quote'} <Icon.arrowRight /></button>
             </div>
           </div>
         )}
