@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { STORAGE_KEY, acceptAndGoToCheckout, armFailure, changeEmployees, fillCard, getFirstQuote, ledger, openQuote } from './helpers';
+import { STORAGE_KEY, acceptAndGoToCheckout, armFailure, changeEmployees, fillCard, getFirstQuote, ledger, openQuote, fillDemo } from './helpers';
 
 test('landing: only the film until Get a quote, which opens step 1', async ({ page }) => {
   await page.goto('/');
@@ -66,7 +66,7 @@ test('quote failure: answers are kept and retry creates one quote', async ({ pag
   await openQuote(page);
   await armFailure(page, 'Fail the next quote');
   for (let i = 1; i <= 4; i++) {
-    await page.getByRole('button', { name: /Fill with Willow Bakery/ }).click();
+    await fillDemo(page);
     await page.getByRole('button', { name: /^Continue/ }).click();
   }
   await page.getByRole('button', { name: /Get my quote/ }).click();
@@ -111,7 +111,7 @@ test('declined card, then retry with a good card charges once', async ({ page })
 test('resume: a reload returns to the next unfinished step', async ({ page }) => {
   await openQuote(page);
   for (let i = 1; i <= 2; i++) {
-    await page.getByRole('button', { name: /Fill with Willow Bakery/ }).click();
+    await fillDemo(page);
     await page.getByRole('button', { name: /^Continue/ }).click();
   }
   await expect(page.getByRole('progressbar', { name: 'Step 3 of 5' })).toBeVisible();
@@ -123,7 +123,7 @@ test('resume: a reload returns to the next unfinished step', async ({ page }) =>
 
 test('browser Back on the first step never shows a blank page', async ({ page }) => {
   await openQuote(page);
-  await page.getByRole('button', { name: /Fill with Willow Bakery/ }).click();
+  await fillDemo(page);
   await page.getByRole('button', { name: /^Continue/ }).click();
   await expect(page.getByRole('progressbar', { name: 'Step 2 of 5' })).toBeVisible();
   await page.goBack();
@@ -188,7 +188,7 @@ test('Not now on the first question returns to the landing mosaic and keeps what
   await page.getByRole('button', { name: /Get a quote/ }).first().click();
   await expect(page.getByRole('progressbar', { name: 'Step 1 of 5' })).toBeVisible();
   await expect(page.getByLabel('What you sell')).toHaveValue('Sourdough');
-  await page.getByRole('button', { name: /Fill with Willow Bakery/ }).click();
+  await fillDemo(page);
   await page.getByRole('button', { name: /^Continue/ }).click();
   await expect(page.getByRole('progressbar', { name: 'Step 2 of 5' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Not now' })).toHaveCount(0);
@@ -198,7 +198,7 @@ test('Not now on the first question returns to the landing mosaic and keeps what
 test('the progress bar follows the page you are on, going back too', async ({ page }) => {
   await openQuote(page);
   for (let i = 1; i <= 2; i++) {
-    await page.getByRole('button', { name: /Fill with Willow Bakery/ }).click();
+    await fillDemo(page);
     await page.getByRole('button', { name: /^Continue/ }).click();
   }
   await expect(page.getByRole('progressbar', { name: 'Step 3 of 5' })).toBeVisible();

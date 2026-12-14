@@ -18,22 +18,37 @@ export function DemoPanel({ s, onReset }: { s: State; onReset: () => void }) {
 
   const toggle = (k: keyof State['demo']) => setState(d => { d.demo[k] = !d.demo[k]; });
   const armed = Object.values(s.demo).filter(Boolean).length;
+  const canFill = s.view === 'questions' && s.step < 4;
 
   return (
     <div className="demo">
+      <div className="demo-group">
+      {canFill && (
+        <button type="button" className="demo-quick" onClick={() => window.dispatchEvent(new Event('soteria:demo-fill'))}>
+          Fill with answers
+        </button>
+      )}
       <button ref={btn} className="demo-btn" aria-expanded={open} aria-controls="demo-panel" onClick={() => { setOpen(o => !o); setConfirm(false); }}>
-        <span className="demo-chip">Demo</span> Controls{armed > 0 && <span className="demo-armed">{armed} armed</span>}
+        Demo{armed > 0 && <span className="demo-armed">{armed} armed</span>}
       </button>
+      </div>
       {open && (
         <div ref={panel} id="demo-panel" className="demo-panel" role="region" aria-label="Demo controls">
-          <p className="demo-title">Reviewer controls</p>
-          <p className="demo-note">Not part of the customer experience. Arm a failure, then do the action. It fails once, then works on retry.</p>
+          <p className="demo-title">Demo controls</p>
+          <p className="demo-note">For reviewers, not part of the customer journey.</p>
+          <button type="button" className="btn btn-primary btn-block demo-fill-btn" disabled={!canFill}
+            onClick={() => { window.dispatchEvent(new Event('soteria:demo-fill')); setOpen(false); }}>
+            Fill with Willow Bakery’s answers
+          </button>
+          <p className="demo-note">{canFill ? 'Fills this page. Use it on each page, then Continue.' : 'Available on the question pages.'}</p>
+          <p className="demo-sub">Failures</p>
+          <p className="demo-note">Arm one, then do the action. It fails once, then works on retry.</p>
           <fieldset>
             <legend className="sr-only">Failures</legend>
             {([
-              ['failGenerate', 'Fail the next quote', 'Step 06'],
-              ['failRecalc', 'Fail the next reprice', 'Step 09'],
-              ['failPayment', 'Fail the next payment', 'Step 11'],
+              ['failGenerate', 'Fail the next quote', 'Quote'],
+              ['failRecalc', 'Fail the next reprice', 'Reprice'],
+              ['failPayment', 'Fail the next payment', 'Payment'],
             ] as const).map(([k, label, where]) => (
               <label key={k} className="demo-toggle">
                 <input type="checkbox" role="switch" checked={s.demo[k]} onChange={() => toggle(k)} />
@@ -55,7 +70,7 @@ export function DemoPanel({ s, onReset }: { s: State; onReset: () => void }) {
               <button className="btn btn-sm btn-ghost" onClick={() => setConfirm(false)}>Keep my progress</button>
             </div>
           ) : (
-            <button className="btn btn-sm btn-ghost demo-reset" onClick={() => setConfirm(true)}>Reset demo</button>
+            <button type="button" className="link-btn demo-reset" onClick={() => setConfirm(true)}>Reset demo</button>
           )}
         </div>
       )}

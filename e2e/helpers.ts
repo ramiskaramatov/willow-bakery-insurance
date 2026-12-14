@@ -9,12 +9,17 @@ export async function openQuote(page: Page) {
   await expect(page.getByRole('progressbar', { name: 'Step 1 of 5' })).toBeVisible();
 }
 
+/** Fill the page you're on with the quick button beside Demo. */
+export async function fillDemo(page: Page) {
+  await page.getByRole('button', { name: 'Fill with answers', exact: true }).click();
+}
+
 /** Fill every step with the demo answers and get the first quote (2 employees, £65). */
 export async function getFirstQuote(page: Page) {
   await openQuote(page);
   for (let i = 1; i <= 4; i++) {
     await expect(page.getByRole('progressbar', { name: `Step ${i} of 5` })).toBeVisible();
-    await page.getByRole('button', { name: /Fill with Willow Bakery/ }).click();
+    await fillDemo(page);
     await page.getByRole('button', { name: /^Continue/ }).click();
   }
   await page.getByRole('button', { name: /Get my quote/ }).click();
@@ -31,9 +36,9 @@ export async function changeEmployees(page: Page, value: string) {
 }
 
 export async function armFailure(page: Page, label: string) {
-  await page.getByRole('button', { name: /Controls/ }).click();
+  await page.getByRole('button', { name: /^Demo/ }).click();
   await page.getByRole('switch', { name: new RegExp(label) }).check();
-  await page.getByRole('button', { name: /Controls/ }).click();
+  await page.getByRole('button', { name: /^Demo/ }).click();
 }
 
 export async function acceptAndGoToCheckout(page: Page) {

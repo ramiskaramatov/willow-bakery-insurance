@@ -1149,3 +1149,17 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
   .build-main .row { row-gap: 16px; }
   .start-today { padding-top: 24px; }
 }
+
+/* One Demo pill, bottom right: fill the page, arm failures, reset */
+.build-top { justify-content: flex-end; }
+.demo-btn { gap: 8px; padding: 7px 14px; font-size: 13px; font-weight: 500; letter-spacing: .02em; color: var(--ink); }
+.demo-panel { width: 300px; gap: 8px; }
+.demo-panel .demo-fill-btn { width: 100%; justify-content: center; margin-top: 4px; }
+.demo-sub { margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--line-2); font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+.demo-panel .demo-reset { align-self: flex-start; font-size: 13px; color: var(--ink-2); }
+.demo-group { display: inline-flex; align-items: stretch; border: 1px solid var(--line-2); border-radius: 99px; background: var(--field); box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--obsidian) 25%, transparent); overflow: hidden; }
+.demo-group .demo-btn { border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+.demo-quick { border: 0; border-right: 1px solid var(--line-2); background: transparent; padding: 7px 14px; font: inherit; font-size: 13px; color: var(--ink); cursor: pointer; transition: background-color .2s var(--ease); }
+.demo-quick:hover, .demo-group .demo-btn:hover { background: var(--wash); }
+.demo-quick:focus-visible, .demo-group .demo-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.demo-panel .demo-fill-btn { height: 40px; padding: 0 16px; }

@@ -85,6 +85,15 @@ export function Questions({ s }: { s: State }) {
     setErrors({});
   };
 
+  // The Demo panel's Fill button fills the page you're on.
+  const fillRef = useRef(fillExample);
+  fillRef.current = fillExample;
+  useEffect(() => {
+    const on = () => fillRef.current();
+    window.addEventListener('soteria:demo-fill', on);
+    return () => window.removeEventListener('soteria:demo-fill', on);
+  }, []);
+
   const a = s.answers;
   // An empty answer says so plainly; a wrong one says what to fix.
   const err = (k: keyof Errors) => {
@@ -111,9 +120,6 @@ export function Questions({ s }: { s: State }) {
         if (msg) setBlurErrors({ [k]: msg });
       }}>
       <div className="build-top">
-        {!isCheck
-          ? <button type="button" className="demo-fill build-demo" onClick={fillExample}><span className="demo-chip">Demo</span> Fill with Willow Bakery’s answers</button>
-          : <span />}
         <Progress step={s.step} />
       </div>
 

@@ -10,13 +10,17 @@ export function EditSheet({ s, open, onClose }: { s: State; open: boolean; onClo
   const saved = s.quote ? String(s.quote.employees) : s.answers.employees;
   const [value, setValue] = useState(saved);
   const [error, setError] = useState<string>();
+  // Reset the field while rendering the open, so the dialog never shows before the reset lands.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) { setValue(s.answers.employees); setError(undefined); }
+  }
 
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
     if (open && !d.open) {
-      setValue(s.answers.employees);
-      setError(undefined);
       d.showModal();
       requestAnimationFrame(() => document.getElementById('edit-employees')?.focus());
     }
