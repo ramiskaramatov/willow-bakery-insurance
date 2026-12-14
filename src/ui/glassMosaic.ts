@@ -8,7 +8,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
  * The landing mosaic as glass. Dosseman's photograph of the Soteria mosaic (CC BY-SA 4.0) is
  * printed on 30 thick, rounded glass pieces cut on a Voronoi pattern. The slab tilts towards the
  * cursor, the piece under it lifts and tips, quick movements shake the pieces near the pointer,
- * and a soft gold glow follows the cursor across the glass. `shatter()` throws every piece at the
+ * and a soft warm-ivory glow follows the cursor across the glass. `shatter()` throws every piece at the
  * viewer; the page arrives with the same flight in reverse.
  *
  * Camera: fov 30, placed so 1 world unit = 1 CSS px at z = 0.
@@ -17,7 +17,8 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 export type GlassMosaic = { shatter: () => Promise<void>; dispose: () => void };
 
 const PIECES = 30;
-const GOLD = new Color('#A77A45');
+/** The cursor's light: a bright warm ivory, like candlelight catching glass. Gold was '#A77A45'. */
+const GLOW = new Color('#FFF1D6');
 
 /** Small deterministic random, so the cut is the same on every visit. */
 function rng(seed: number) {
@@ -180,7 +181,7 @@ export function createGlassMosaic(host: HTMLElement, slabEl: HTMLElement, img: H
       sh.uniforms.uGlowPos = { value: glow.pos };
       sh.uniforms.uGlow = { value: 0 };
       sh.uniforms.uGlowR = { value: 300 };
-      sh.uniforms.uGlowColor = { value: GOLD };
+      sh.uniforms.uGlowColor = { value: GLOW };
       (m.userData as { sh?: typeof sh }).sh = sh;
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vGlowWorld;')

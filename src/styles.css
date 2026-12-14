@@ -563,10 +563,10 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
   background: linear-gradient(90deg, color-mix(in srgb, var(--obsidian) 70%, transparent) 0%, color-mix(in srgb, var(--obsidian) 50%, transparent) 30%, color-mix(in srgb, var(--obsidian) 12%, transparent) 48%, transparent 58%),
     linear-gradient(180deg, color-mix(in srgb, var(--obsidian) 55%, transparent) 0%, transparent 14%, transparent 86%, color-mix(in srgb, var(--obsidian) 55%, transparent) 100%); }
 .hero.is-leaving .hero-falloff { opacity: 0; transition: opacity .3s ease; }
-/* A soft gold light that follows the cursor. */
+/* A soft warm-ivory light that follows the cursor. */
 .hero-glow { position: absolute; z-index: 0; left: 0; top: 0; width: 560px; height: 560px; margin: -280px 0 0 -280px; pointer-events: none; border-radius: 50%;
   transform: translate(var(--gx, -999px), var(--gy, -999px));
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--gold) 26%, transparent), color-mix(in srgb, var(--gold) 8%, transparent) 55%, transparent);
+  background: radial-gradient(closest-side, color-mix(in srgb, #FFF1D6 22%, transparent), color-mix(in srgb, #FFF1D6 7%, transparent) 55%, transparent);
   opacity: 0; transition: opacity .4s ease; }
 .hero-frame:hover .hero-glow { opacity: 1; }
 .hero.is-leaving .hero-glow { opacity: 0; }
