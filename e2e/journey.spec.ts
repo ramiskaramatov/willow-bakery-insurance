@@ -41,7 +41,7 @@ test('happy path: quote at 2, correct to 4, accept, pay, get the policy', async 
 test('validation: an empty step lists what needs fixing', async ({ page }) => {
   await openQuote(page);
   await page.getByRole('button', { name: /^Continue/ }).click();
-  await expect(page.getByText('Required field.')).toHaveCount(1);
+  await expect(page.getByText('This field is mandatory')).toHaveCount(1);
   await expect(page.locator('#f-trade')).toBeFocused();
   await expect(page.getByRole('progressbar', { name: 'Step 1 of 5' })).toBeVisible();
 });
@@ -175,10 +175,10 @@ test('activity search: typing shows exact and suggested matches, and a pick move
 test('a field left empty shows its error when you click away, and clears when you go back to a field', async ({ page }) => {
   await openQuote(page);
   await page.getByRole('combobox', { name: 'Business activity' }).click();
-  await page.locator('.build-head').click({ position: { x: 5, y: 5 } });
-  await expect(page.getByText('Required field.')).toBeVisible();
+  await page.locator('.build-sub').click();
+  await expect(page.getByText('This field is mandatory')).toBeVisible();
   await page.getByLabel('What you sell').click();
-  await expect(page.getByText('Required field.')).toHaveCount(0);
+  await expect(page.getByText('This field is mandatory')).toHaveCount(0);
 });
 
 test('Not now on the first question returns to the landing mosaic and keeps what was typed; later steps say Back', async ({ page }) => {

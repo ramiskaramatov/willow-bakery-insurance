@@ -23,7 +23,7 @@ export function Home({ s, onRestart }: { s: State; onRestart: () => void }) {
     <div className="stage">
       <div className="question">
         <h1 ref={h1} tabIndex={-1}>{name ? `Insurance cover for ${name}` : 'Insurance cover for your business'}</h1>
-        <p className="lede">Business insurance for small businesses, priced in a few minutes.</p>
+        <p className="lede">You’ve built something worth keeping. We protect it with clear cover and a fair price, so you can get on with running {name || 'your business'}.</p>
 
         <p className="home-status" role="status"><span className="home-saved-icon" aria-hidden="true"><Icon.check size={12} /></span><span>{status}</span></p>
 

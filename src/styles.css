@@ -1063,8 +1063,6 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 .page-foot .btn { margin-left: auto; }
 
 /* Check your answers: three groups, two columns, every row the same shape */
-.build.is-check .build-page { margin-top: 28px; }
-.build.is-check .build-head { margin-bottom: 28px; }
 .build .check { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px 40px; margin: 0; align-items: start; }
 .build .check-section:first-child { grid-row: span 2; }
 .build .check-section .lf-label { font-size: 11.5px; margin-bottom: 0; padding-bottom: 8px; border-bottom: 1px solid var(--line-3); }
@@ -1129,11 +1127,7 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
   .pay-due { display: none; }
 }
 @media (max-height: 760px) and (min-width: 961px) {
-  .build.is-check .build-page { margin-top: 12px; }
-  .build.is-check .build-head { margin-bottom: 18px; }
-  .build.is-check .build-title { font-size: 32px; }
   .build.is-check .check-item { padding: 6px 0; }
-  .build.is-check .page-foot { margin-top: 20px; }
 }
 .cover-row { min-height: 64px; padding: 10px 0; }
 .cover-row .cover-title { display: flex; flex-direction: column; gap: 3px; }
@@ -1198,7 +1192,6 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
   .lf .input, .lf .select { font-size: 16px; }
 }
 @media (max-height: 760px) and (min-width: 961px) {
-  .build.is-check .page-foot { margin-top: 20px; }
 }
 
 /* Saved-quote start screen: a status line, then two buttons of one size */
@@ -1212,3 +1205,36 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 .home-confirm-q { font-size: 17px; font-weight: 500; color: var(--obsidian); }
 .home-confirm-note { margin-top: 6px; font-size: 14px; color: var(--ink-2); }
 @media (max-width: 600px) { .home-actions .btn { flex: 1 1 100%; } }
+
+/* Round 5: titles and the Back/Continue row sit at the same height on every page */
+.build-top { justify-content: space-between; align-items: flex-end; }
+.build-top .build-welcome { margin: 0; line-height: 1; padding-bottom: 2px; }
+.view-questions .desk-content > .build { flex: 1; display: flex; flex-direction: column; }
+.build .build-page { flex: none; margin-bottom: 40px; }
+.build .page-foot { margin-top: auto; }
+.lf-msg { font-size: 11.5px; }
+.lf .input, .lf .select { font-size: 18px; }
+.lf-msg.is-error { font-size: 12px; }
+
+/* Continue: plain until the page is done (no hover change), then gold */
+.btn-next:not(.is-ready):hover:not(:disabled) { background: transparent; border-color: var(--gold); color: var(--ink); }
+.btn-next:not(.is-ready):hover svg { color: var(--gold); transform: none; }
+.btn-next.is-ready, .btn-next.is-ready:hover:not(:disabled) { --cta-fill: color-mix(in srgb, var(--gold) 60%, var(--limestone)); background: var(--cta-fill); border-color: var(--cta-fill); color: var(--obsidian); }
+.btn-next.is-ready svg { color: var(--obsidian); }
+
+/* The saved-quote screen lines its title up with the question pages */
+@media (min-width: 961px) {
+  .view-home .desk-main { padding: 32px clamp(24px, 3.6vw, 60px) 64px; }
+  .view-home .desk-content { max-width: 820px; }
+  .view-home .question { padding-top: 72px; }
+}
+@media (max-height: 820px) and (min-width: 961px) {
+  .lf .input, .lf .select { font-size: 17px; }
+  .build .build-page { margin-bottom: 24px; }
+}
+@media (max-height: 820px) and (min-width: 961px) { .view-home .question { padding-top: 44px; } }
+@media (max-height: 760px) and (min-width: 961px) {
+  .build.is-check .check-item { padding: 4px 0; }
+  .build.is-check .check { row-gap: 12px; }
+  .build.is-check .build-head { margin-bottom: 20px; }
+}

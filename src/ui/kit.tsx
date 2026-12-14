@@ -71,7 +71,7 @@ export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field({ l
           />
         </div>
         {error
-          ? <p id={errId} className="lf-msg is-error"><Icon.alertCircle size={15} /> {error}</p>
+          ? <p id={errId} className="lf-msg is-error">{error}</p>
           : hint ? <p id={hintId} className="lf-msg"><Icon.info size={15} /> {hint}</p> : null}
       </div>
     );
@@ -120,7 +120,7 @@ export function Choices<T extends string>({ legend, hint, name, value, onChange,
         ))}
       </div>
       {line && (error
-        ? <p id={`${id}-e`} className="lf-msg is-error"><Icon.alertCircle size={15} /> {error}</p>
+        ? <p id={`${id}-e`} className="lf-msg is-error">{error}</p>
         : hint ? <p id={`${id}-h`} className="lf-msg"><Icon.info size={15} /> {hint}</p> : null)}
     </fieldset>
   );

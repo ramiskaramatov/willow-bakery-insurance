@@ -32,7 +32,7 @@ const PAGES: Record<StepId, { title: string; sub: string; aside?: { h: string; p
   },
 };
 
-const EMPTY = 'Required field.';
+const EMPTY = 'This field is mandatory';
 
 export function Questions({ s }: { s: State }) {
   const step = STEPS[s.step];
@@ -123,6 +123,7 @@ export function Questions({ s }: { s: State }) {
         if (msg) setBlurErrors({ [k]: msg });
       }}>
       <div className="build-top">
+        {s.step === 0 ? <p className="build-welcome">Let’s get you covered</p> : <span />}
         <Progress step={s.step} />
       </div>
 
@@ -137,7 +138,6 @@ export function Questions({ s }: { s: State }) {
           onAnimationStart={() => h1.current?.focus({ preventScroll: true })}
         >
           <header className="build-head">
-            {s.step === 0 && <p className="build-welcome">Let’s get you covered</p>}
             <h1 ref={h1} tabIndex={-1} className="build-title">{page.title}</h1>
             <p className="build-sub">{page.sub}</p>
           </header>
@@ -332,7 +332,7 @@ function TradeSearch({ value, onChange, error }: { value: string; onChange: (v: 
         )}
       </div>
       {error
-        ? <p id="f-trade-err" className="lf-msg is-error"><Icon.alertCircle size={15} /> {error}</p>
+        ? <p id="f-trade-err" className="lf-msg is-error">{error}</p>
         : <p id="f-trade-hint" className="lf-msg"><Icon.info size={15} /> Choose the activity that covers most of your work</p>}
       <div className="trade-links">
         <button type="button" className="link-btn trade-all" onClick={() => { setAll(true); setOpen(true); setActive(0); input.current?.focus(); }}>
@@ -372,7 +372,7 @@ function SelectField({ id, label, hint, value, onChange, options, error }: {
         </select>
       </div>
       {error
-        ? <p id={`${id}-err`} className="lf-msg is-error"><Icon.alertCircle size={15} /> {error}</p>
+        ? <p id={`${id}-err`} className="lf-msg is-error">{error}</p>
         : hint ? <p id={`${id}-hint`} className="lf-msg"><Icon.info size={15} /> {hint}</p> : null}
     </div>
   );
@@ -410,7 +410,7 @@ function CoverStep({ a, set, err }: { a: Answers; set: <K extends keyof Answers>
           </label>
         </div>
         {err('cover')
-          ? <p className="lf-msg is-error"><Icon.alertCircle size={15} /> {err('cover')}</p>
+          ? <p className="lf-msg is-error">{err('cover')}</p>
           : <p className="lf-msg"><Icon.info size={15} /> Stock spoilage is not covered</p>}
       </fieldset>
       {a.coverEquip && (
