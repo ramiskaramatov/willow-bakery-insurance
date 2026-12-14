@@ -42,13 +42,37 @@ type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
   note?: ReactNode;
   prefix?: string;
   width?: 'full' | 'md' | 'sm' | 'xs';
+  /** The label sits inside the field and moves to the top left once you focus or type; hint and error go underneath. */
+  float?: boolean;
 };
 
-export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field({ label, hint, error, note, prefix, width = 'full', id, className, ...rest }, ref) {
+export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field({ label, hint, error, note, prefix, width = 'full', id, className, float, ...rest }, ref) {
   const auto = useId();
   const fid = id ?? auto;
   const hintId = hint ? `${fid}-hint` : undefined;
   const errId = error ? `${fid}-err` : undefined;
+  if (float) {
+    const filled = rest.type === 'date' || String(rest.value ?? '') !== '';
+    return (
+      <div className={`field ff ${filled ? 'has-value' : ''} ${error ? 'has-error' : ''} ${className ?? ''}`}>
+        <div className={`input-wrap ff-box w-${width}`}>
+          {prefix && <span className="input-prefix" aria-hidden="true">{prefix}</span>}
+          <input
+            ref={ref}
+            id={fid}
+            className={`input ${prefix ? 'with-prefix' : ''}`}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={(error ? errId : hintId) || undefined}
+            {...rest}
+          />
+          <label htmlFor={fid} className="ff-label">{label}</label>
+        </div>
+        {error
+          ? <p id={errId} className="ff-msg is-error">{error}</p>
+          : hint ? <p id={hintId} className="ff-msg">{hint}</p> : null}
+      </div>
+    );
+  }
   return (
     <div className={`field ${error ? 'has-error' : ''} ${className ?? ''}`}>
       <label htmlFor={fid} className="field-label">{label}</label>

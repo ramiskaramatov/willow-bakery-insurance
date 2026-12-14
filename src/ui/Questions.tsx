@@ -53,9 +53,12 @@ export function Questions({ s }: { s: State }) {
   const h1 = useRef<HTMLHeadingElement>(null);
   const reduce = useReducedMotion();
   const [summaryTick, setSummaryTick] = useState(0);
+  // An answer left empty or wrong shows its error when you click away onto the page, and clears as soon as you go back into any field.
+  const [blurErrors, setBlurErrors] = useState<Errors>({});
 
   useEffect(() => {
     setErrors({});
+    setBlurErrors({});
     setShowSummary(false);
     h1.current?.focus({ preventScroll: true });
     window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
@@ -95,7 +98,7 @@ export function Questions({ s }: { s: State }) {
   };
 
   const a = s.answers;
-  const err = (k: keyof Errors) => errors[k];
+  const err = (k: keyof Errors) => errors[k] ?? blurErrors[k];
   const copy = STEP_COPY[step.id];
   const total = STEPS.length - 1;
   const isCheck = step.id === 'check';
@@ -105,7 +108,15 @@ export function Questions({ s }: { s: State }) {
     : s.returnToCheck ? 'Save and go back' : 'Next';
 
   return (
-    <form className="step-form build" onSubmit={onContinue} noValidate>
+    <form className="step-form build" onSubmit={onContinue} noValidate
+      onFocusCapture={() => { if (Object.keys(blurErrors).length) setBlurErrors({}); }}
+      onBlurCapture={e => {
+        const t = e.target as HTMLElement;
+        if (e.relatedTarget || !t.id?.startsWith('f-') || step.id === 'check') return;
+        const k = t.id.slice(2) as keyof Errors;
+        const msg = validate(step.id, s.answers)[k];
+        if (msg) setBlurErrors({ [k]: msg });
+      }}>
       <div className="step-top">
         <p className="eyebrow">{isCheck ? 'Review' : `Step ${s.step + 1} of ${total}`}<span aria-hidden="true"> · </span><span className="eyebrow-step">{isCheck ? 'Last step before your price' : step.label}</span></p>
         <Progress step={s.step} total={total} answers={a} />
@@ -143,8 +154,8 @@ export function Questions({ s }: { s: State }) {
                 <>
                   <TradeSearch value={a.trade} onChange={v => set('trade', v)} error={err('trade')} />
                   <div className="row">
-                    <Field id="f-businessName" label="Business name" value={a.businessName} onChange={e => set('businessName', e.target.value)} error={err('businessName')} autoComplete="organization" />
-                    <Field id="f-sells" label="What you sell (optional)" placeholder="e.g. bread, cakes" value={a.sells} className="f-sells" onChange={e => set('sells', e.target.value)} autoComplete="off" />
+                    <Field float id="f-businessName" label="Business name" hint="As it appears on your sign" value={a.businessName} onChange={e => set('businessName', e.target.value)} error={err('businessName')} autoComplete="organization" />
+                    <Field float id="f-sells" label="What you sell" hint="Optional" placeholder="e.g. bread, cakes" value={a.sells} className="f-sells" onChange={e => set('sells', e.target.value)} autoComplete="off" />
                   </div>
                 </>
               )}
@@ -153,20 +164,22 @@ export function Questions({ s }: { s: State }) {
                 <>
                   <SelectField id="f-premises" label="Where do you trade from?" value={a.premises} onChange={v => set('premises', v)} options={PREMISES} placeholder="Choose one" error={err('premises')} />
                   <Choices legend="Is your equipment kept there?" name="equipmentOnSite" value={a.equipmentOnSite} onChange={v => set('equipmentOnSite', v)} options={[{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No, somewhere else' }]} error={err('equipmentOnSite')} columns={2} />
-                  <Field id="f-line1" label="Address line 1" value={a.line1} onChange={e => set('line1', e.target.value)} error={err('line1')} autoComplete="address-line1" />
+                  <Field float id="f-line1" label="Address line 1" hint="The address you want on your policy" value={a.line1} onChange={e => set('line1', e.target.value)} error={err('line1')} autoComplete="address-line1" />
                   <div className="row">
-                    <Field id="f-town" label="Town or city" value={a.town} onChange={e => set('town', e.target.value)} error={err('town')} autoComplete="address-level2" />
-                    <Field id="f-postcode" label="Postcode" value={a.postcode} onChange={e => set('postcode', e.target.value)} error={err('postcode')} autoComplete="postal-code" className="f-postcode" />
+                    <Field float id="f-town" label="Town or city" value={a.town} onChange={e => set('town', e.target.value)} error={err('town')} autoComplete="address-level2" />
+                    <Field float id="f-postcode" label="Postcode" value={a.postcode} onChange={e => set('postcode', e.target.value)} error={err('postcode')} autoComplete="postal-code" className="f-postcode" />
                   </div>
                 </>
               )}
 
               {step.id === 'team' && (
                 <>
-                  <Field id="f-employees" label="How many employees do you have?" inputMode="numeric" value={a.employees} onChange={e => set('employees', e.target.value)} error={err('employees')} width="xs" className="f-employees" />
                   <div className="row">
-                    <Field id="f-tradingSince" label="Year you started trading" inputMode="numeric" value={a.tradingSince} onChange={e => set('tradingSince', e.target.value)} error={err('tradingSince')} placeholder="YYYY" />
-                    <Field id="f-turnover" label="Yearly turnover" prefix="£" inputMode="numeric" value={a.turnover} onChange={e => set('turnover', e.target.value)} error={err('turnover')} />
+                    <Field float id="f-employees" label="Employees" hint="Including you" inputMode="numeric" value={a.employees} onChange={e => set('employees', e.target.value)} error={err('employees')} />
+                  </div>
+                  <div className="row">
+                    <Field float id="f-tradingSince" label="Year started" inputMode="numeric" value={a.tradingSince} onChange={e => set('tradingSince', e.target.value)} error={err('tradingSince')} placeholder="e.g. 2023" />
+                    <Field float id="f-turnover" label="Yearly turnover" prefix="£" inputMode="numeric" value={a.turnover} onChange={e => set('turnover', e.target.value)} error={err('turnover')} />
                   </div>
                   <Choices legend="Any insurance claims in the last 5 years?" name="claims" value={a.claims} onChange={v => set('claims', v)} options={[{ value: 'none', label: 'No claims' }, { value: 'some', label: 'Yes, I’ve claimed' }]} error={err('claims')} columns={2} />
                 </>
@@ -176,8 +189,8 @@ export function Questions({ s }: { s: State }) {
 
               {step.id === 'about' && (
                 <>
-                  <Field id="f-contactName" label="Your full name" value={a.contactName} onChange={e => set('contactName', e.target.value)} error={err('contactName')} autoComplete="name" />
-                  <Field id="f-email" label="Email address" type="email" inputMode="email" value={a.email} onChange={e => set('email', e.target.value)} error={err('email')} autoComplete="email" spellCheck={false} />
+                  <Field float id="f-contactName" label="Your full name" value={a.contactName} onChange={e => set('contactName', e.target.value)} error={err('contactName')} autoComplete="name" />
+                  <Field float id="f-email" label="Email address" type="email" inputMode="email" value={a.email} onChange={e => set('email', e.target.value)} error={err('email')} autoComplete="email" spellCheck={false} />
                 </>
               )}
 
@@ -278,28 +291,8 @@ function TradeSearch({ value, onChange, error }: { value: string; onChange: (v: 
   };
 
   return (
-    <div className={`field trade-search ${error ? 'has-error' : ''}`}>
-      <div className="trade-label">
-        <label htmlFor="f-trade" className="field-label">Start typing to find your activity</label>
-        <button type="button" className="info-btn" aria-expanded={info} aria-controls={infoId} onClick={() => setInfo(o => !o)}>
-          <Icon.info size={18} /><span className="sr-only">How to choose your activity</span>
-        </button>
-        {info && (
-          <div className="info-pop" id={infoId} role="dialog" aria-label="How to choose your activity" onKeyDown={e => { if (e.key === 'Escape') setInfo(false); }}>
-            <button type="button" className="info-close" onClick={() => setInfo(false)} aria-label="Close"><Icon.cross size={16} /></button>
-            <p className="info-title">How to choose your activity</p>
-            <ol>
-              <li>Type what your business does, like “bakery”.</li>
-              <li>After two letters, matching activities appear.</li>
-              <li>Choose the one that fits most of your work.</li>
-              <li>Select Next.</li>
-            </ol>
-            <p><strong>Can’t find a match?</strong> Choose “Something else” from the full list and tell us what you sell.</p>
-          </div>
-        )}
-      </div>
-      {error && <p id="f-trade-err" className="field-error"><Icon.alert size={16} /> {error}</p>}
-      <div className="trade-combo">
+    <div className={`field ff trade-search ${text ? 'has-value' : ''} ${error ? 'has-error' : ''}`}>
+      <div className="trade-combo input-wrap ff-box">
         <input
           ref={input}
           id="f-trade"
@@ -310,7 +303,7 @@ function TradeSearch({ value, onChange, error }: { value: string; onChange: (v: 
           aria-autocomplete="list"
           aria-activedescendant={showList ? `${listId}-${flat[active]?.value}` : undefined}
           aria-invalid={error ? true : undefined}
-          aria-describedby={error ? 'f-trade-err' : undefined}
+          aria-describedby={error ? 'f-trade-err' : 'f-trade-hint'}
           placeholder="e.g. bakery, café"
           autoComplete="off"
           value={text}
@@ -319,6 +312,7 @@ function TradeSearch({ value, onChange, error }: { value: string; onChange: (v: 
           onBlur={() => setTimeout(() => { setOpen(false); setAll(false); }, 120)}
           onKeyDown={onKey}
         />
+        <label htmlFor="f-trade" className="ff-label">Your business activity</label>
         {value && <span className="trade-ok" aria-hidden="true"><Icon.check size={16} /></span>}
         {showList && (
           <div className="trade-list" id={listId} role="listbox" aria-label="Business activities">
@@ -340,26 +334,49 @@ function TradeSearch({ value, onChange, error }: { value: string; onChange: (v: 
           </div>
         )}
       </div>
-      <button type="button" className="link-btn trade-all" onClick={() => { setAll(true); setOpen(true); setActive(0); input.current?.focus(); }}>
-        Or choose from our full list of activities
-      </button>
+      {error
+        ? <p id="f-trade-err" className="ff-msg is-error">{error}</p>
+        : <p id="f-trade-hint" className="ff-msg">Start typing, then pick the closest match</p>}
+      <div className="trade-links">
+        <button type="button" className="link-btn trade-all" onClick={() => { setAll(true); setOpen(true); setActive(0); input.current?.focus(); }}>
+          Or choose from the full list
+        </button>
+        <span className="trade-help">
+          <button type="button" className="info-btn" aria-expanded={info} aria-controls={infoId} onClick={() => setInfo(o => !o)}>
+            <Icon.info size={16} /> How to choose
+          </button>
+          {info && (
+            <div className="info-pop" id={infoId} role="dialog" aria-label="How to choose your activity" onKeyDown={e => { if (e.key === 'Escape') setInfo(false); }}>
+              <button type="button" className="info-close" onClick={() => setInfo(false)} aria-label="Close"><Icon.cross size={16} /></button>
+              <p className="info-title">How to choose your activity</p>
+              <ol>
+                <li>Type what your business does, like “bakery”.</li>
+                <li>After two letters, matching activities appear.</li>
+                <li>Choose the one that fits most of your work.</li>
+                <li>Select Next.</li>
+              </ol>
+              <p><strong>Can’t find a match?</strong> Choose “Something else” from the full list and tell us what you sell.</p>
+            </div>
+          )}
+        </span>
+      </div>
     </div>
   );
 }
 
-function SelectField({ id, label, value, onChange, options, placeholder, error }: {
-  id: string; label: string; value: string; onChange: (v: string) => void; options: { value: string; label: string }[]; placeholder: string; error?: string;
+function SelectField({ id, label, value, onChange, options, error }: {
+  id: string; label: string; value: string; onChange: (v: string) => void; options: { value: string; label: string }[]; placeholder?: string; error?: string;
 }) {
   return (
-    <div className={`field ${error ? 'has-error' : ''}`} id={`fs-${id.replace(/^f-/, '')}`}>
-      <label htmlFor={id} className="field-label">{label}</label>
-      {error && <p id={`${id}-err`} className="field-error"><Icon.alert size={16} /> {error}</p>}
-      <div className="input-wrap select-wrap">
+    <div className={`field ff ${value ? 'has-value' : ''} ${error ? 'has-error' : ''}`} id={`fs-${id.replace(/^f-/, '')}`}>
+      <div className="input-wrap ff-box">
         <select id={id} className="input select" value={value} onChange={e => onChange(e.target.value)} aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-err` : undefined}>
-          <option value="" disabled>{placeholder}</option>
+          <option value="" disabled hidden></option>
           {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
+        <label htmlFor={id} className="ff-label">{label}</label>
       </div>
+      {error && <p id={`${id}-err`} className="ff-msg is-error">{error}</p>}
     </div>
   );
 }
@@ -399,8 +416,8 @@ function CoverStep({ a, set, errors }: { a: Answers; set: <K extends keyof Answe
         </div>
       </fieldset>
       <div className="row">
-        {a.coverEquip && <Field id="f-equipmentAmount" label="Cost to replace your equipment" prefix="£" inputMode="numeric" value={a.equipmentAmount} onChange={e => set('equipmentAmount', e.target.value)} error={errors.equipmentAmount} />}
-        <Field id="f-startDate" label="When should cover start?" type="date" min="2026-12-07" value={a.startDate} onChange={e => set('startDate', e.target.value)} error={errors.startDate} />
+        {a.coverEquip && <Field float id="f-equipmentAmount" label="Equipment value" prefix="£" inputMode="numeric" value={a.equipmentAmount} onChange={e => set('equipmentAmount', e.target.value)} error={errors.equipmentAmount} />}
+        <Field float id="f-startDate" label="Cover starts" type="date" min="2026-12-07" value={a.startDate} onChange={e => set('startDate', e.target.value)} error={errors.startDate} />
       </div>
       <p className="build-note">
         {a.startDate === '2026-12-07'

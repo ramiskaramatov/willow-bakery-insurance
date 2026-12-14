@@ -909,3 +909,43 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
   .build .step-top { margin-bottom: 24px; }
   .build-head { flex-direction: column; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
 }
+
+/* Floating-label fields: filled, a line underneath, the label moves to the top left when you focus or type */
+.build-box .field.ff { gap: 4px; }
+.ff-box { position: relative; }
+.build-box .ff .input { height: 56px; padding: 22px 14px 6px; border: 0; border-bottom: 2px solid color-mix(in srgb, var(--obsidian) 22%, var(--limestone)); border-radius: 8px 8px 0 0; background-color: color-mix(in srgb, var(--ivory) 96%, var(--limestone)); color: var(--ink); font-size: 16px; box-shadow: none; transition: background-color .15s ease, border-color .15s ease; }
+.build-box .ff .input:hover { background-color: var(--ivory); }
+.build-box .ff .input:focus { outline: none; background-color: color-mix(in srgb, var(--limestone) 34%, var(--ivory)); border-bottom-color: var(--gold); }
+.build-box .ff .input:focus-visible { box-shadow: 0 2px 0 0 var(--gold); }
+.ff-label { position: absolute; left: 14px; top: 18px; max-width: calc(100% - 28px); font-size: 16px; line-height: 20px; color: color-mix(in srgb, var(--obsidian) 50%, var(--ivory)); pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  transform-origin: left top; transition: transform .16s cubic-bezier(.23, 1, .32, 1), color .15s ease; }
+.ff.has-value .ff-label, .ff:focus-within .ff-label { transform: translateY(-11px) scale(.75); max-width: calc((100% - 28px) / .75); }
+.ff:focus-within .ff-label { color: var(--gold-ink); }
+.build-box .ff:not(:focus-within) .input::placeholder { color: transparent; }
+.build-box .ff .input.with-prefix { padding-left: 30px; }
+.build-box .ff .input-prefix { top: auto; bottom: 8px; transform: none; font-size: 16px; color: var(--ink); transition: opacity .15s ease; }
+.ff:not(.has-value):not(:focus-within) .input-prefix { opacity: 0; }
+.build-box .ff .select { padding-right: 40px; }
+.ff-msg { font-size: 13px; line-height: 1.35; padding-left: 2px; color: color-mix(in srgb, var(--ivory) 72%, transparent); }
+.build-box .ff.has-error .input { border-bottom-color: var(--terracotta); background-color: color-mix(in srgb, var(--terracotta) 8%, var(--ivory)); }
+.ff.has-error .ff-label { color: var(--terracotta-ink); }
+.ff-msg.is-error { color: color-mix(in srgb, var(--terracotta) 40%, var(--ivory)); font-weight: 500; }
+@media (prefers-reduced-motion: reduce) { .ff-label { transition: color .15s ease; } }
+
+/* Activity search in the same style */
+.trade-search .trade-ok { right: 14px; }
+.trade-links { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 4px; }
+.trade-links .trade-all { margin: 0; }
+.trade-help { position: relative; }
+.trade-help .info-btn { width: auto; height: auto; padding: 2px 6px; gap: 6px; display: inline-flex; align-items: center; border-radius: 6px; font-size: 14px; color: color-mix(in srgb, var(--ivory) 84%, transparent); }
+.trade-help .info-pop { left: auto; right: 0; }
+.build-box .row { row-gap: 12px; }
+@media (max-width: 560px) { .trade-links { flex-direction: column; align-items: flex-start; gap: 6px; } .trade-help .info-pop { right: auto; left: 0; } }
+
+.build-box .choice-grid { background: color-mix(in srgb, var(--ivory) 96%, var(--limestone)); border-radius: 8px 8px 0 0; border: 0; border-bottom: 2px solid color-mix(in srgb, var(--obsidian) 22%, var(--limestone)); }
+.build-box .choice.is-on { color: var(--ivory); }
+.trade-help .info-btn { white-space: nowrap; }
+.trade-search.has-value .ff-label { max-width: calc((100% - 48px) / .75); }
+.build-box .cover-row { background: color-mix(in srgb, var(--ivory) 96%, var(--limestone)); border: 0; border-bottom: 2px solid color-mix(in srgb, var(--obsidian) 22%, var(--limestone)); border-radius: 8px 8px 0 0; }
+.build-box .cover-row.is-on { border-bottom-color: var(--gold); }
+.build-box .cover-row .cover-title { white-space: nowrap; }

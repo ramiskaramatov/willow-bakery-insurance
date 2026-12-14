@@ -160,7 +160,7 @@ test('employees must be a plain number (0x2 and 2e0 are rejected)', async ({ pag
 
 test('activity search: typing shows exact and suggested matches, and a pick moves on', async ({ page }) => {
   await openQuote(page);
-  const search = page.getByRole('combobox', { name: 'Start typing to find your activity' });
+  const search = page.getByRole('combobox', { name: 'Your business activity' });
   await search.fill('bak');
   const list = page.getByRole('listbox', { name: 'Business activities' });
   await expect(list.getByRole('group', { name: 'Exact' }).getByRole('option', { name: 'Bakery', exact: true })).toBeVisible();
@@ -170,4 +170,14 @@ test('activity search: typing shows exact and suggested matches, and a pick move
   await page.getByLabel('Business name').fill('Willow Bakery');
   await page.getByRole('button', { name: /^Next/ }).click();
   await expect(page.getByText('Step 2 of 5')).toBeVisible();
+});
+
+test('a field left empty shows its error when you click away, and clears when you go back to a field', async ({ page }) => {
+  await openQuote(page);
+  const name = page.getByLabel('Business name');
+  await name.click();
+  await page.locator('.build-head').click({ position: { x: 5, y: 5 } });
+  await expect(page.getByText('Enter your business name.')).toBeVisible();
+  await page.getByLabel('What you sell').click();
+  await expect(page.getByText('Enter your business name.')).toHaveCount(0);
 });
