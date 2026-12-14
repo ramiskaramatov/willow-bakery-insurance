@@ -1638,6 +1638,9 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 .lf.is-domino .lf-box { position: relative; }
 .lf.is-domino .input { color: transparent; caret-color: transparent; }
 .domino { position: absolute; left: 0; top: 0; bottom: 0; display: flex; align-items: center; pointer-events: none; font-size: 18px; font-weight: 500; line-height: 27px; color: var(--ink); white-space: pre; }
-.mono-input .domino { letter-spacing: .02em; }
+
 .domino > span { display: inline-block; opacity: 0; transform: translateY(-9px) rotateX(70deg); transform-origin: 50% 100%; animation: domino .34s cubic-bezier(.23, 1, .32, 1) forwards; }
 @keyframes domino { to { opacity: 1; transform: none; } }
+/* Accept box: ticked state in the theme gold, not black. */
+.accept-box.is-on { border-color: var(--gold); }
+.accept-box.is-on .cover-check { background: var(--gold); border-color: var(--gold); color: var(--ivory); }

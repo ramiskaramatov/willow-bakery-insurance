@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { getState, setState, type State } from '../domain/store';
 import { goView, pay } from '../domain/actions';
 import { gbp, TEST_CARD } from '../domain/fixtures';
@@ -30,8 +30,35 @@ function check(c: State['card']) {
 const STEP = 32;
 const DOMINO_MS = 27 * STEP + 420;
 function Domino({ text, start = 0 }: { text: string; start?: number }) {
+  // Take the field's own type, so the falling digits land exactly where the real ones sit.
+  const ref = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const input = el?.parentElement?.querySelector('input');
+    if (!el || !input) return;
+    const cs = getComputedStyle(input);
+    const ir = input.getBoundingClientRect(), pr = el.parentElement!.getBoundingClientRect();
+    Object.assign(el.style, {
+      fontFamily: cs.fontFamily, fontSize: cs.fontSize, fontWeight: cs.fontWeight, letterSpacing: cs.letterSpacing,
+      fontFeatureSettings: cs.fontFeatureSettings, fontVariantNumeric: cs.fontVariantNumeric, lineHeight: cs.lineHeight,
+      left: `${ir.left - pr.left + parseFloat(cs.paddingLeft) + parseFloat(cs.borderLeftWidth)}px`,
+      top: `${ir.top - pr.top}px`, height: `${ir.height}px`, bottom: 'auto',
+    });
+    // Each digit is its own box, which loses a fraction of a pixel per gap; spread the
+    // difference over the gaps so the row is exactly as wide as the typed text.
+    const probe = document.createElement('span');
+    Object.assign(probe.style, { position: 'absolute', visibility: 'hidden', whiteSpace: 'pre', font: cs.font, letterSpacing: cs.letterSpacing, fontFeatureSettings: cs.fontFeatureSettings });
+    probe.textContent = text;
+    document.body.appendChild(probe);
+    const want = probe.getBoundingClientRect().width;
+    probe.remove();
+    const have = el.getBoundingClientRect().width;
+    if (text.length > 1 && Math.abs(want - have) > 0.2) {
+      el.style.letterSpacing = `${(parseFloat(cs.letterSpacing) || 0) + (want - have) / text.length}px`;
+    }
+  }, []);
   return (
-    <span className="domino" aria-hidden="true">
+    <span ref={ref} className="domino" aria-hidden="true">
       {[...text].map((ch, i) => <span key={i} style={{ animationDelay: `${start + i * STEP}ms` }}>{ch === ' ' ? '\u00a0' : ch}</span>)}
     </span>
   );
