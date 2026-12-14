@@ -83,7 +83,7 @@ export function Hero({ onStart, onDone }: { onStart: () => void; onDone: () => v
 
         <div className="hero-offer">
           <h1 id="hero-title" className="hero-title">Business insurance</h1>
-          <p className="hero-text">Every business has its own story. Whether you’re running a creative studio, owning a bakery shop or working independently, the right insurance can help protect your business against unexpected costs, leaving you free to focus on your work.</p>
+          <p className="hero-text">Every business has its story. Our job is to protect your legacy. Whether you’re building something new, running a family business or growing an established company, we safeguard what you’ve built against unexpected costs. So you can focus on the work that matters.</p>
           <p className="hero-time">Get a tailored quote that fits your business’ needs in minutes.</p>
           <button type="button" className="hero-cta" onClick={start} aria-disabled={leaving || undefined}>
             Get a quote
