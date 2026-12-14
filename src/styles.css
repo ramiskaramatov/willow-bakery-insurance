@@ -640,8 +640,9 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
   width: min(calc(100% - 2 * clamp(28px, 4vw, 56px)), 480px); max-height: calc(100% - 168px); overflow: auto;
   display: flex; flex-direction: column; gap: 16px; padding: 22px 26px 24px; border-radius: var(--r-lg);
-  background: color-mix(in srgb, var(--obsidian) 58%, transparent); border: 1px solid color-mix(in srgb, var(--ivory) 18%, transparent);
-  -webkit-backdrop-filter: blur(14px) saturate(.9); backdrop-filter: blur(14px) saturate(.9); color: var(--ivory); }
+  background: color-mix(in srgb, var(--obsidian) 38%, transparent); border: 1px solid color-mix(in srgb, var(--ivory) 20%, transparent);
+  -webkit-backdrop-filter: blur(7px) saturate(.85) brightness(.78); backdrop-filter: blur(7px) saturate(.85) brightness(.78); color: var(--ivory);
+  text-shadow: 0 1px 2px color-mix(in srgb, var(--obsidian) 70%, transparent); }
 .desk-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .desk-card-head h2 { font-size: 14px; font-weight: 500; color: var(--limestone); }
 .desk-status { font-size: 13px; color: var(--ivory); }
