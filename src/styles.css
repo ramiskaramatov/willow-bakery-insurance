@@ -537,7 +537,9 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 }
 @media print {
   .scene, .credits { display: none !important; }
-    .print-colophon { display: block; break-inside: avoid; }
+    .print-colophon { display: block; break-inside: avoid; margin-top: auto; }
+  /* One A4 page: the schedule fills it and the lettering sits at the foot (297mm less the 14mm top and bottom padding). */
+  .view-done .question { min-height: 266mm; }
 }
 
 /* Hallmark audit (hero): 6a fixed (svh); 56 not applicable (the topbar is not rendered on the landing). */
@@ -725,7 +727,7 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
   .step-head h1 { font-size: 36px; }
 }
 @media print {
-  .desk { display: block; }
+  .desk { display: block; min-height: 0; }
   .desk-art { display: none !important; }
   .desk-main { padding: 0; min-height: 0; }
 }
