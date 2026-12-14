@@ -89,7 +89,19 @@ function cells(w: number, h: number, gap: number, face: P, faceR: number): P[][]
       const b = poly[(n + 1) % poly.length];
       broken.push([a[0], a[1]]);
       const k = a[2], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      if (k < 0 || len < gap * 6 || i === ci || k === ci) return;
+      if (k < 0) {
+        // The mosaic's outer edge: no ruler line, but the chipped, uneven end of a real floor.
+        // Points along the edge sink inward by different depths, a few of them as deeper bites.
+        const n = Math.max(2, Math.round(len / (gap * 14)));
+        const ix = -(b[1] - a[1]) / len, iy = (b[0] - a[0]) / len; // inward (cells wind anticlockwise)
+        for (let m = 1; m < n; m++) {
+          const t = (m + (r() - 0.5) * 0.7) / n;
+          const d = gap * (r() < 0.15 ? 3.5 + r() * 2.5 : 0.6 + r() * 2.2);
+          broken.push([a[0] + (b[0] - a[0]) * t + ix * d, a[1] + (b[1] - a[1]) * t + iy * d]);
+        }
+        return;
+      }
+      if (len < gap * 6 || i === ci || k === ci) return;
       const h1 = pairHash(i, k), h2 = pairHash(k + 101, i + 101);
       const lo = Math.min(i, k), hi = Math.max(i, k);
       const ax = seeds[hi][0] - seeds[lo][0], ay = seeds[hi][1] - seeds[lo][1], al = Math.hypot(ax, ay);
