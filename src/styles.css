@@ -1257,3 +1257,13 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
   .view-home .lede { margin-top: 10px; }
 }
 .view-home .question > .lede { margin-top: calc(14px - var(--q-gap, 22px)); }
+
+/* Round 7: more air between the progress row and the title, same on every page */
+@media (min-width: 961px) {
+  .build .build-page { margin-top: 64px; }
+  .view-home .question { padding-top: 100px; }
+}
+@media (max-height: 820px) and (min-width: 961px) {
+  .build .build-page { margin-top: 36px; }
+  .view-home .question { padding-top: 60px; }
+}
