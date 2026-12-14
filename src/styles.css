@@ -1277,3 +1277,12 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 @media (max-height: 820px) and (min-width: 961px) {
   .desk-card { padding-top: 32px; }
 }
+
+/* Round 9: the welcome line and the progress group share the Soteria lockup's centre line (41px from the top) */
+@media (min-width: 961px) {
+  .build-top { align-items: center; transform: translateY(-9px); }
+  .build-top .build-welcome { padding-bottom: 0; }
+}
+@media (max-height: 820px) and (min-width: 961px) {
+  .build-top { transform: translateY(3px); }
+}
