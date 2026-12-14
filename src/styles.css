@@ -1745,3 +1745,9 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 .note-line.is-warn strong, .pay-error strong { color: var(--terracotta-ink); font-weight: 700; }
 .pay-error { padding: 0; border: 0; background: none; border-radius: 0; font-size: 14px; color: var(--terracotta-ink); }
 .pay-error p { margin: 0; }
+/* Mobile: the Soteria lock-up a little larger. */
+@media (max-width: 960px) {
+  .desk-art .portrait, .hero-logo .portrait, .topbar .portrait { width: 44px; height: 44px; }
+  .desk-art .wordmark, .hero-logo .wordmark, .topbar .wordmark { height: 26px; }
+  .desk-art .logo-motto, .hero-logo .logo-motto, .topbar .logo-motto { font-size: 12.5px; }
+}
