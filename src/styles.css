@@ -1711,3 +1711,6 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 /* When the warning shows, the price band drops its rules and padding to keep the page on one screen. */
 .qv-price:has(.qv-stale) { padding: 0; border: 0; min-height: 0; display: block; }
 .qv-stale p { margin: 0; }
+/* "Not yet priced" beside a changed answer: the same terracotta ⚠ text as the out-of-date warning, no capsule. */
+.stale-flag { display: inline-flex; align-items: center; gap: 5px; margin-left: 10px; color: var(--terracotta-ink); font-size: 13px; font-weight: 500; vertical-align: middle; }
+.stale-flag svg { flex: none; color: var(--err); }
