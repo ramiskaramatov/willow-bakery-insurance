@@ -885,3 +885,4 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
   .build-foot .build-next { width: auto; flex: 0 0 auto; margin-left: auto; }
 }
 .build:has(.trade-list) .question, .build:has(.info-pop) .question { position: relative; z-index: 11; }
+.build-box .f-sells .input::placeholder { font-size: 14px; color: color-mix(in srgb, var(--obsidian) 32%, var(--ivory)); }

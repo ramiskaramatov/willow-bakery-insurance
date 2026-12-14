@@ -138,7 +138,7 @@ export function Questions({ s }: { s: State }) {
                   <TradeSearch value={a.trade} onChange={v => set('trade', v)} error={err('trade')} />
                   <div className="row">
                     <Field id="f-businessName" label="Business name" value={a.businessName} onChange={e => set('businessName', e.target.value)} error={err('businessName')} autoComplete="organization" />
-                    <Field id="f-sells" label="What you sell (optional)" placeholder="Sourdough, cakes, coffee" value={a.sells} onChange={e => set('sells', e.target.value)} autoComplete="off" />
+                    <Field id="f-sells" label="What you sell (optional)" placeholder="e.g. bread, cakes" value={a.sells} className="f-sells" onChange={e => set('sells', e.target.value)} autoComplete="off" />
                   </div>
                 </>
               )}
