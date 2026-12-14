@@ -13,6 +13,8 @@ const IMAGE = `${import.meta.env.BASE_URL}mosaic/soteria-mosaic.jpg`;
 const ROUNDEL = { ix: 0.485, iy: 0.458, r: 0.25 };
 /** How far the roundel and card sit below the panel's middle, and how snugly the ring frames the card. */
 const DROP = 18;
+/** The photograph sits this much lower again, so the pale inner ring hides under the card's top edge. */
+const IMG_DROP = 16;
 const ZOOM_OUT = 0.94;
 
 /**
@@ -145,7 +147,7 @@ function useCentredRoundel(box: React.RefObject<HTMLElement | null>, image: Reac
       const { ix, iy, r } = ROUNDEL;
       const shown = !!(cd && cd.offsetWidth);
       // The roundel and the card sit a little below the panel's middle, clear of the logo.
-      const dy = shown ? DROP : 0, cy = ch / 2 + dy;
+      const dy = shown ? DROP + IMG_DROP : 0, cy = ch / 2 + dy;
       const cover = Math.max(cw / (2 * ix), cw / (2 * (1 - ix)), (cy / iy) * nw / nh, ((ch - cy) / (1 - iy)) * nw / nh);
       // The ring frames the card: its radius about the card's half-diagonal, so a little more of the mosaic shows.
       const fit = shown ? (Math.hypot(cd!.offsetWidth / 2, cd!.offsetHeight / 2) * ZOOM_OUT) / r : 0;
