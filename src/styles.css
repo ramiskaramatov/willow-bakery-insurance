@@ -1307,3 +1307,11 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 .lf .select:has(option[value=""]:checked) { font-size: 12px; }
 @media (prefers-reduced-motion: reduce) { .tip-pop { transition: opacity .15s linear, visibility 0s linear .15s; transform: translate(-50%, 0); } }
 .lf .input[type="date"][data-empty] { font-size: 12px; font-weight: 400; color: var(--ink-3); }
+
+/* Round 11: ⓘ on the label's own centre line; air between Business activity and What you sell */
+.lf-head { margin-bottom: 4px; line-height: 1; }
+.lf-head .lf-label { margin-bottom: 0; line-height: 16px; }
+.lf legend.lf-label { line-height: 16px; }
+.tip-btn { width: 16px; height: 16px; margin: 0; }
+.tip-btn svg { display: block; }
+.build-main .trade-search { margin-bottom: 20px; }
