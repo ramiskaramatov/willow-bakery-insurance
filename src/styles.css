@@ -92,8 +92,13 @@ h1:focus, h1:focus-visible { box-shadow: none; outline: none; }
 .topbar :focus-visible { outline-color: var(--ivory); }
 .topbar-sep { width: 1px; height: 32px; background: color-mix(in srgb, var(--limestone) 45%, var(--obsidian)); }
 .topbar-title { margin-left: 8px; font-weight: 500; color: var(--ivory); }
-.topbar-save { margin-left: auto; font-size: 14px; color: var(--limestone); display: inline-flex; align-items: center; gap: 6px; }
+.topbar-save { margin-left: auto; font-size: 14px; color: var(--limestone); display: inline-flex; align-items: center; position: relative; }
 .topbar-save svg { color: var(--limestone); }
+/* The words sit to the left of the check and fold away into it; the check never moves. */
+.topbar-save-text { position: absolute; right: calc(100% + 6px); white-space: nowrap; opacity: 0; transform: translateX(6px); clip-path: inset(0 0 0 100%); transition: opacity .2s var(--ease), transform .2s var(--ease), clip-path .2s var(--ease); }
+.topbar-save[data-shown] .topbar-save-text { opacity: 1; transform: none; clip-path: inset(0); transition-duration: .15s; }
+@media (hover: hover) and (pointer: fine) { .topbar-save:hover .topbar-save-text { opacity: 1; transform: none; clip-path: inset(0); transition-duration: .15s; } }
+@media (prefers-reduced-motion: reduce) { .topbar-save-text { transform: none; clip-path: none; transition-property: opacity; } }
 
 .resume { background: var(--wash); color: var(--ink); border-bottom: 1px solid var(--line-2); }
 .resume-inner { max-width: 1180px; margin: 0 auto; padding: 10px 24px; display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; font-size: 14px; }

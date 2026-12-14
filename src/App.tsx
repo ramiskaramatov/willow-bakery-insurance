@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
-import { useStore, setState, resetAll, getState } from './domain/store';
+import { useStore, setState, resetAll, getState, getSavedAt } from './domain/store';
 import { initHistory, goStep, goHome, homeLocked, repairView } from './domain/actions';
 import { STEPS, firstIncomplete, slipSections, type Line } from './domain/steps';
 import { gbp } from './domain/fixtures';
@@ -90,7 +90,7 @@ export default function App() {
           </button>
           <span className="topbar-sep" aria-hidden="true" />
           <span className="topbar-title">Business insurance</span>
-          <span className="topbar-save" aria-live="polite"><Icon.check size={14} /> Saved in this browser</span>
+          <SaveStatus />
         </div>
       </header>
 
@@ -153,3 +153,22 @@ export default function App() {
   );
 }
 
+
+/** "Saved in this browser" shows for a moment after each save, then folds down to its check.
+ *  The words stay in the DOM for screen readers, and come back on hover. */
+function SaveStatus() {
+  useStore(); // re-render on every save so a new savedAt is seen
+  const savedAt = getSavedAt();
+  const [shown, setShown] = useState(true);
+  useEffect(() => {
+    setShown(true);
+    const t = window.setTimeout(() => setShown(false), 2500);
+    return () => window.clearTimeout(t);
+  }, [savedAt]);
+  return (
+    <span className="topbar-save" data-shown={shown || undefined}>
+      <span className="topbar-save-text">Saved in this browser</span>
+      <Icon.check size={14} />
+    </span>
+  );
+}
