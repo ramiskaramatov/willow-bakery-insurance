@@ -768,7 +768,6 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 .build-box .field-hint { color: color-mix(in srgb, var(--ivory) 78%, transparent); }
 .build-box .field-error { color: color-mix(in srgb, var(--terracotta) 45%, var(--ivory)); }
 .build-box .input { height: 46px; font-size: 16px; color: var(--ink); border-color: transparent; }
-.build-box .input::placeholder { color: color-mix(in srgb, var(--obsidian) 45%, var(--ivory)); }
 .build-box .input-prefix { color: var(--ink-2); }
 .build-box .has-error .input { border-color: color-mix(in srgb, var(--terracotta) 70%, var(--ivory)); }
 .build-box .row > .field { flex: 1 1 160px; max-width: calc(50% - 8px); }
@@ -885,4 +884,4 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
   .build-foot .build-next { width: auto; flex: 0 0 auto; margin-left: auto; }
 }
 .build:has(.trade-list) .question, .build:has(.info-pop) .question { position: relative; z-index: 11; }
-.build-box .f-sells .input::placeholder { font-size: 14px; color: color-mix(in srgb, var(--obsidian) 32%, var(--ivory)); }
+.build-box .input::placeholder { font-size: 14px; color: color-mix(in srgb, var(--obsidian) 32%, var(--ivory)); }

@@ -310,7 +310,7 @@ function TradeSearch({ value, onChange, error }: { value: string; onChange: (v: 
           aria-activedescendant={showList ? `${listId}-${flat[active]?.value}` : undefined}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? 'f-trade-err' : undefined}
-          placeholder="What does your business do?"
+          placeholder="e.g. bakery, café"
           autoComplete="off"
           value={text}
           onChange={e => { setText(e.target.value); setOpen(true); setAll(false); setActive(0); if (value) onChange(''); }}
