@@ -11,6 +11,9 @@ const IMAGE = `${import.meta.env.BASE_URL}mosaic/soteria-mosaic.jpg`;
 /** The roundel in the photograph: the centre of the checkered ring (x, y as fractions of the image)
  *  and the ring's outer radius as a fraction of the image width, measured on the 2400×1600 file. */
 const ROUNDEL = { ix: 0.485, iy: 0.458, r: 0.25 };
+/** How far the roundel and card sit below the panel's middle, and how snugly the ring frames the card. */
+const DROP = 18;
+const ZOOM_OUT = 0.94;
 
 /**
  * The left half of the desk: the Soteria mosaic, the mark, and a short summary of the cover
@@ -140,12 +143,15 @@ function useCentredRoundel(box: React.RefObject<HTMLElement | null>, image: Reac
       const nw = im.naturalWidth, nh = im.naturalHeight, cw = el.clientWidth, ch = el.clientHeight;
       if (!nw || !nh || !cw || !ch) return;
       const { ix, iy, r } = ROUNDEL;
-      const cover = Math.max(cw / (2 * ix), cw / (2 * (1 - ix)), (ch / (2 * iy)) * nw / nh, (ch / (2 * (1 - iy))) * nw / nh);
-      // The card's half-diagonal, plus a small margin of tesserae, must fit within the ring's radius.
-      const fit = cd && cd.offsetWidth ? (Math.hypot(cd.offsetWidth / 2, cd.offsetHeight / 2) + 14) / r : 0;
+      const shown = !!(cd && cd.offsetWidth);
+      // The roundel and the card sit a little below the panel's middle, clear of the logo.
+      const dy = shown ? DROP : 0, cy = ch / 2 + dy;
+      const cover = Math.max(cw / (2 * ix), cw / (2 * (1 - ix)), (cy / iy) * nw / nh, ((ch - cy) / (1 - iy)) * nw / nh);
+      // The ring frames the card: its radius about the card's half-diagonal, so a little more of the mosaic shows.
+      const fit = shown ? (Math.hypot(cd!.offsetWidth / 2, cd!.offsetHeight / 2) * ZOOM_OUT) / r : 0;
       const w = Math.max(cover, fit);
       const h = w * nh / nw;
-      Object.assign(im.style, { width: `${w}px`, height: `${h}px`, left: `${cw / 2 - w * ix}px`, top: `${ch / 2 - h * iy}px` });
+      Object.assign(im.style, { width: `${w}px`, height: `${h}px`, left: `${cw / 2 - w * ix}px`, top: `${cy - h * iy}px` });
     };
     place();
     im.addEventListener('load', place);

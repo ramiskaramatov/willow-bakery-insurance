@@ -1676,3 +1676,5 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 @media (min-width: 961px) { .hero-slab { inset: -18px -28px; } }
 /* Change answers: Employees in the same line style as the questions. */
 .sheet .sheet-line { margin: 4px 0 8px; }
+/* The card drops with the roundel, clear of the logo (DROP in DeskPanel). */
+@media (min-width: 961px) { .desk-card { transform: translate(-50%, calc(-50% - 8px + 18px)); max-height: calc(100% - 196px); } }
