@@ -68,10 +68,11 @@ h1:focus, h1:focus-visible { box-shadow: none; outline: none; }
 .strong { font-weight: 500; }
 
 /* ---------- top bar ---------- */
-.topbar { background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
+/* The bar is Obsidian so the lock-up wears the landing's exact colours: Ivory wordmark, Limestone motto. */
+.topbar { background: var(--obsidian); border-bottom: 1px solid color-mix(in srgb, var(--limestone) 18%, var(--obsidian)); position: sticky; top: 0; z-index: 20; }
 .topbar-inner { max-width: 1180px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; gap: 14px; }
 .logo { display: inline-flex; align-items: center; gap: 12px; color: var(--ink); }
-.portrait { display: block; flex: none; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px color-mix(in srgb, var(--limestone) 70%, transparent), 0 0 0 2.5px var(--obsidian); background: var(--obsidian); }
+.portrait { display: block; flex: none; border-radius: 50%; object-fit: cover; }
 .wordmark { display: inline-flex; color: inherit; }
 .wordmark svg { height: 100%; width: auto; display: block; }
 /* One lock-up everywhere: 34px portrait, 20px wordmark, the motto beneath. */
@@ -85,10 +86,13 @@ h1:focus, h1:focus-visible { box-shadow: none; outline: none; }
 .home-saved { display: flex; gap: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--r); background: var(--wash-2); }
 .home-saved-icon { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--ok-bg); color: var(--ok); margin-top: 1px; }
 .home-saved em { font-style: normal; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
-.topbar-sep { width: 1px; height: 32px; background: var(--line-2); }
-.topbar-title { margin-left: 8px; font-weight: 500; color: var(--ink-2); }
-.topbar-save { margin-left: auto; font-size: 14px; color: var(--ink-3); display: inline-flex; align-items: center; gap: 6px; }
-.topbar-save svg { color: var(--ok); }
+.topbar .logo { color: var(--ivory); }
+.topbar .logo-motto { color: var(--limestone); }
+.topbar :focus-visible { outline-color: var(--ivory); }
+.topbar-sep { width: 1px; height: 32px; background: color-mix(in srgb, var(--limestone) 45%, var(--obsidian)); }
+.topbar-title { margin-left: 8px; font-weight: 500; color: var(--ivory); }
+.topbar-save { margin-left: auto; font-size: 14px; color: var(--limestone); display: inline-flex; align-items: center; gap: 6px; }
+.topbar-save svg { color: var(--limestone); }
 
 .resume { background: var(--wash); color: var(--ink); border-bottom: 1px solid var(--line-2); }
 .resume-inner { max-width: 1180px; margin: 0 auto; padding: 10px 24px; display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; font-size: 14px; }
