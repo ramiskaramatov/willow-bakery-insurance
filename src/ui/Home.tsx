@@ -28,11 +28,11 @@ export function Home({ s, onRestart }: { s: State; onRestart: () => void }) {
         <p className="home-status" role="status"><span className="home-saved-icon" aria-hidden="true"><Icon.check size={12} /></span><span>{status}</span></p>
 
         {!confirm ? (
-          <div className="home-actions">
-            <button className="btn btn-primary" onClick={continueQuote}>
+          <div className="home-actions home-main-actions">
+            <button type="button" className="link-btn home-new" onClick={() => setConfirm(true)}>Start a new quote</button>
+            <button className="btn btn-primary btn-next is-ready" onClick={continueQuote}>
               {s.policy ? 'View your policy' : 'Continue your quote'} <Icon.arrowRight />
             </button>
-            <button className="btn btn-ghost" onClick={() => setConfirm(true)}>Start a new quote</button>
           </div>
         ) : (
           <div className="home-confirm" role="alert">

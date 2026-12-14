@@ -1238,3 +1238,8 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
   .build.is-check .check { row-gap: 12px; }
   .build.is-check .build-head { margin-bottom: 20px; }
 }
+.home-main-actions { justify-content: space-between; align-items: center; }
+.home-main-actions .btn { min-width: 0; }
+.home-new { font-size: 13px; font-weight: 400; color: var(--ink-3); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
+.home-new:hover { color: var(--ink-2); }
+@media (max-width: 600px) { .home-main-actions .btn { flex: 0 0 auto; } }
