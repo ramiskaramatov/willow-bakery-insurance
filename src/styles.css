@@ -1315,3 +1315,17 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 .tip-btn { width: 16px; height: 16px; margin: 0; }
 .tip-btn svg { display: block; }
 .build-main .trade-search { margin-bottom: 20px; }
+
+/* Round 12: a quieter, tighter activity list */
+.trade-list { top: calc(100% + 6px); max-height: min(276px, 44dvh); padding: 4px; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--obsidian) 10%, transparent);
+  background: var(--field); box-shadow: 0 12px 28px -14px color-mix(in srgb, var(--obsidian) 28%, transparent), 0 1px 2px color-mix(in srgb, var(--obsidian) 6%, transparent);
+  scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--obsidian) 18%, transparent) transparent;
+  transform-origin: 50% 0; animation: trade-in .16s cubic-bezier(0.23, 1, 0.32, 1); }
+@keyframes trade-in { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) { .trade-list { animation: trade-fade .12s linear; } @keyframes trade-fade { from { opacity: 0; } } }
+.trade-group { padding: 10px 10px 4px; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+.trade-opt { padding: 7px 10px; border-radius: 4px; font-size: 14px; line-height: 1.2; color: var(--ink-2); transition: background-color .12s ease, color .12s ease; }
+.trade-opt strong { font-weight: 500; color: var(--ink); }
+.trade-opt.is-active { background: color-mix(in srgb, var(--limestone) 32%, transparent); color: var(--obsidian); }
+/* The last four visible rows fade out while there is more to scroll */
+.trade-list::after { height: 124px; margin-top: -124px; bottom: -4px; background: linear-gradient(to bottom, color-mix(in srgb, var(--field) 0%, transparent), color-mix(in srgb, var(--field) 55%, transparent) 45%, var(--field) 95%); }
