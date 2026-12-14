@@ -543,9 +543,7 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 /* ---------- Soteria: landing mosaic ---------- */
 #main { scroll-margin-top: 72px; }
 /* One screen: the whole mosaic as glass across the page, the offer on the left over a soft falloff. */
-.hero { position: relative; color: var(--ivory);
-  /* Plaster: the pieces sit in a pale limestone bed. Set --hero-bed to var(--obsidian) for the dark version. */
-  --hero-bed: color-mix(in srgb, var(--limestone) 62%, var(--ivory)); background: var(--hero-bed); }
+.hero { position: relative; background: var(--obsidian); color: var(--ivory); }
 .hero-frame { position: relative; height: 100svh; min-height: 600px; overflow: hidden; isolation: isolate; }
 .hero-media { position: absolute; inset: 0; z-index: 0; }
 .hero-media > canvas { position: absolute; inset: 0; display: block; transition: opacity .3s ease .5s; }
@@ -560,7 +558,7 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 /* Keeps the words legible over the glass. */
 .hero-falloff { position: absolute; z-index: 1; inset: 0; pointer-events: none;
   background: linear-gradient(90deg, color-mix(in srgb, var(--obsidian) 70%, transparent) 0%, color-mix(in srgb, var(--obsidian) 50%, transparent) 30%, color-mix(in srgb, var(--obsidian) 12%, transparent) 48%, transparent 58%),
-    linear-gradient(180deg, color-mix(in srgb, var(--obsidian) 45%, transparent) 0%, transparent 13%); }
+    linear-gradient(180deg, color-mix(in srgb, var(--obsidian) 55%, transparent) 0%, transparent 14%, transparent 86%, color-mix(in srgb, var(--obsidian) 55%, transparent) 100%); }
 .hero.is-leaving .hero-falloff { opacity: 0; transition: opacity .3s ease; }
 /* A soft gold light that follows the cursor. */
 .hero-glow { position: absolute; z-index: 0; left: 0; top: 0; width: 560px; height: 560px; margin: -280px 0 0 -280px; pointer-events: none; border-radius: 50%;
@@ -599,11 +597,10 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 .hero-cta:focus-visible { outline: 2px solid var(--ivory); outline-offset: 3px; }
 .hero-cta[aria-disabled] { cursor: default; }
 
-.hero-about { text-shadow: 0 1px 8px color-mix(in srgb, var(--obsidian) 80%, transparent); position: absolute; z-index: 2; right: clamp(20px, 5vw, 72px); bottom: 20px; text-align: right; cursor: default; font-size: 12px; line-height: 1.5; color: color-mix(in srgb, var(--ivory) 62%, transparent); transition: opacity .4s ease; }
+.hero-about { position: absolute; z-index: 2; right: clamp(20px, 5vw, 72px); bottom: 20px; text-align: right; cursor: default; font-size: 12px; line-height: 1.5; color: color-mix(in srgb, var(--ivory) 62%, transparent); transition: opacity .4s ease; }
 
 /* Tablet and phone: the glass above, the words beneath. */
 @media (max-width: 900px) {
-  .hero { --hero-bed: var(--obsidian); }
   .hero-frame { height: auto; min-height: 100svh; display: flex; flex-direction: column; padding-bottom: 24px; }
   .hero-slab { position: relative; inset: auto; width: 100%; aspect-ratio: 1 / 1; max-height: 62svh; flex: none; }
   .hero-falloff { background: linear-gradient(180deg, color-mix(in srgb, var(--obsidian) 55%, transparent) 0%, transparent 12%); }
