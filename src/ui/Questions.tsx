@@ -326,6 +326,7 @@ function TradeSearch({ value, onChange, error }: { value: string; onChange: (v: 
                 })}
               </div>
             ))}
+            <span className="trade-more" aria-hidden="true"><Icon.chevronDown size={14} /></span>
           </div>
         )}
       </div>

@@ -1329,3 +1329,15 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 .trade-opt.is-active { background: color-mix(in srgb, var(--limestone) 32%, transparent); color: var(--obsidian); }
 /* The last four visible rows fade out while there is more to scroll */
 .trade-list::after { height: 124px; margin-top: -124px; bottom: -4px; background: linear-gradient(to bottom, color-mix(in srgb, var(--field) 0%, transparent), color-mix(in srgb, var(--field) 55%, transparent) 45%, var(--field) 95%); }
+
+/* Round 13: a narrower list, and a pulsing gold arrow while there is more below */
+.trade-list { right: auto; width: min(100%, 340px); }
+.trade-more { position: sticky; bottom: 2px; z-index: 2; display: grid; place-items: center; width: 26px; height: 26px; margin: -26px auto 0; border-radius: 50%;
+  color: var(--gold-ink); background: var(--field); border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); pointer-events: none;
+  animation: more-pulse 1.6s cubic-bezier(0.77, 0, 0.175, 1) infinite; transition: opacity .2s var(--ease); }
+.trade-list.at-end .trade-more { opacity: 0; animation: none; }
+@keyframes more-pulse {
+  0%, 100% { transform: translateY(0); box-shadow: 0 0 0 0 color-mix(in srgb, var(--gold) 0%, transparent); }
+  50% { transform: translateY(3px); box-shadow: 0 0 12px 2px color-mix(in srgb, var(--gold) 45%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) { .trade-more { animation: none; box-shadow: 0 0 10px 1px color-mix(in srgb, var(--gold) 35%, transparent); } }

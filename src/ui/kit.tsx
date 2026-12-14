@@ -13,6 +13,9 @@ export const Icon = {
   arrowLeft: () => (
     <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M16 10H4m5-5-5 5 5 5"/></svg>
   ),
+  chevronDown: (p: { size?: number }) => (
+    <svg width={p.size ?? 16} height={p.size ?? 16} viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" d="m5 7.5 5 5 5-5"/></svg>
+  ),
   chevronLeft: () => (
     <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="m12.5 4.5-5.5 5.5 5.5 5.5"/></svg>
   ),
