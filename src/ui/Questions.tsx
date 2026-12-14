@@ -381,7 +381,7 @@ function CoverStep({ a, set, err }: { a: Answers; set: <K extends keyof Answers>
   return (
     <>
       <fieldset className={`field lf ${err('cover') ? 'has-error' : ''}`} id="fs-cover">
-        <legend className="lf-label">Your cover<InfoTip id="f-cover-hint">Stock spoilage is not covered</InfoTip></legend>
+        <legend className="lf-label">Your cover<InfoTip id="f-cover-hint">Public liability pays claims if someone is hurt, or their property is damaged, because of your business. Equipment cover pays to repair or replace the tools you work with.</InfoTip></legend>
         <div className="cover-rows">
           <label className={`cover-row ${a.coverPL ? 'is-on' : ''}`}>
             <input type="checkbox" checked={a.coverPL} onChange={e => set('coverPL', e.target.checked)} />
