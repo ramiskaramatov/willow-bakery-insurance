@@ -1287,3 +1287,4 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
   .build-top { transform: translateY(3px); }
 }
 @media (min-width: 961px) { .demo { bottom: 6px; } }
+.foot-back:hover:not(:disabled), .foot-back:hover:not(:disabled) svg { color: var(--gold-ink, #7E5A2F); }
