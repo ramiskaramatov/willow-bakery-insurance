@@ -234,11 +234,9 @@ function TradeSearch({ value, onChange, error }: { value: string; onChange: (v: 
   const [open, setOpen] = useState(false);
   const [all, setAll] = useState(false);
   const [active, setActive] = useState(0);
-  const [info, setInfo] = useState(false);
   const [listEnd, setListEnd] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const listId = useId();
-  const infoId = useId();
 
   // The demo fill or a resumed quote sets the value from outside: show its name.
   useEffect(() => {
@@ -336,22 +334,6 @@ function TradeSearch({ value, onChange, error }: { value: string; onChange: (v: 
         <button type="button" className="link-btn trade-all" onClick={() => { setAll(true); setOpen(true); setActive(0); input.current?.focus(); }}>
           Or choose from our full list of activities
         </button>
-        <span className="trade-help">
-          <button type="button" className="link-btn trade-how" aria-expanded={info} aria-controls={infoId} onClick={() => setInfo(o => !o)}>How to choose</button>
-          {info && (
-            <div className="info-pop" id={infoId} role="dialog" aria-label="How to choose your activity" onKeyDown={e => { if (e.key === 'Escape') setInfo(false); }}>
-              <button type="button" className="info-close" onClick={() => setInfo(false)} aria-label="Close"><Icon.cross size={16} /></button>
-              <p className="info-title">How to choose your activity</p>
-              <ol>
-                <li>Type what your business does, like “bakery”.</li>
-                <li>After two letters, matching activities appear.</li>
-                <li>Choose the one that fits most of your work.</li>
-                <li>Select Continue.</li>
-              </ol>
-              <p><strong>Can’t find a match?</strong> Choose “Something else” from the full list and tell us what you sell.</p>
-            </div>
-          )}
-        </span>
       </div>
     </div>
   );
