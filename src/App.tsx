@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import { useStore, setState, resetAll, getState } from './domain/store';
 import { initHistory, homeLocked, repairView } from './domain/actions';
-import { STEPS, firstIncomplete, slipSections } from './domain/steps';
+import { firstIncomplete, slipSections } from './domain/steps';
 import { DeskPanel } from './ui/DeskPanel';
 import { Questions } from './ui/Questions';
 import { Generating } from './ui/Generating';
@@ -57,8 +57,6 @@ export default function App() {
 
   // Starting again goes back to the mosaic homepage, with a fresh quote waiting behind it.
   const restart = () => { if (homeLocked(getState())) return; resetAll(); history.replaceState({ view: 'questions', step: 0 }, '', '#q0'); setSheet(false); window.scrollTo({ top: 0 }); setLanding('show'); };
-
-  const step = STEPS[s.step];
 
   return (
     <>

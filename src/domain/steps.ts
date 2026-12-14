@@ -144,7 +144,7 @@ export function slipSections(a: Answers): { title: string; lines: Line[] }[] {
       { key: 'trade', label: 'Activity', value: a.trade ? `${a.trade === 'other' ? 'Other' : tradeLabel(a.trade)}${a.sells.trim() ? ` · ${a.sells.trim()}` : ''}` : null, step: 'business' },
       { key: 'businessName', label: 'Name', value: v(a.businessName), step: 'details' },
       { key: 'website', label: 'Website', value: a.hasWebsite ? v(a.website) : a.businessName.trim() ? 'None yet' : null, step: 'details' },
-      { key: 'premises', label: 'Premises', value: a.premises ? premisesLabel(a.premises) : null, step: 'more' },
+      { key: 'premises', label: 'Premises', value: a.premises ? premisesLabel(a.premises) ?? null : null, step: 'more' },
       { key: 'line1', label: 'Address', value: a.line1.trim() ? [a.line1, a.town, a.postcode.toUpperCase()].filter(x => x.trim()).join(', ') : null, step: 'details' },
       { key: 'employees', label: 'Employees', value: v(a.employees), step: 'more' },
       { key: 'tradingSince', label: 'Trading since', value: v(a.tradingSince), step: 'more' },

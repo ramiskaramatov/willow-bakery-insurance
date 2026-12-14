@@ -22,24 +22,24 @@ On phones the slip sits behind a bar at the bottom that shows how many lines hav
 
 ## Replay instructions
 
-Open the [live prototype](https://ramiskaramatov.github.io/willow-bakery-insurance/). It starts on the first quoting question, as a new visitor.
+Open the [live prototype](https://ramiskaramatov.github.io/willow-bakery-insurance/). A new visitor lands on the Soteria mosaic homepage, and **Get a quote** opens the first question.
 
 | To… | Do this |
 |---|---|
-| Move quickly | Every question has a **Demo · Fill with Willow Bakery's answers** button. |
+| Move quickly | Every question has a **Fill with answers** button (also in **Demo → Fill with Willow Bakery’s answers**). |
 | See validation | Press **Continue** on an empty step. For employees, try blank, `-1` or `2.5`. |
 | Leave and resume | Reload or close the tab mid-way. You return to the next unfinished step with your answers kept. |
 | Get the first quote | Enter **2** employees and finish. The quote comes back at **£65/month**. |
 | Correct the quote | On the quote, tap **Change answers** (or the *Employees* line on the slip), set **4**, then **Update my quote**. The price goes to **£82/month**. |
 | Cancel an edit | Open **Change answers**, type 4, then press **Cancel** or Esc. The quote stays at 2 / £65. |
-| Void an acceptance | Accept the quote, then change your answers. The acceptance is cleared and the slip shows VOID. |
-| Pay | Card **4242 4242 4242 4242**, any name, expiry **12/28**, CVC **123**. Tap the number on the page to fill it in. |
+| Void an acceptance | Accept the quote, then change your answers. The acceptance is cleared and the card shows *Acceptance cancelled*. |
+| Pay | Card **4242 4242 4242 4242**, any name, expiry **12/28**, CVC **123**. Pick it under **Choose a payment method** to fill it in. |
 | Payment failure | Card **4000 0000 0000 0002** is always declined. Switch to 4242 and pay again. |
-| Other failures | Open **Demo · Controls** (bottom left on desktop, top right on mobile) and turn on *Fail the next quote*, *Fail the next reprice* or *Fail the next payment*. The next attempt fails once, and retrying works. |
-| Check for duplicates | **Controls** counts quotes created, payments taken and policies issued. Retries and double clicks never add extra ones. |
+| Other failures | Open **Demo** (below the form on desktop, top right on mobile) and turn on *Fail the next quote*, *Fail the next reprice* or *Fail the next payment*. The next attempt fails once, and retrying works. |
+| Check for duplicates | **Demo** counts quotes created, payments taken and policies issued. Retries and double clicks never add extra ones. |
 | Leave mid-quote | Tap the **Soteria logo**. The start screen shows what's saved, with **Continue your quote** or **Start a new quote**. It's locked while a quote or payment is in progress. |
 | Save the policy | On the confirmation, **Save or print policy** prints a one-page policy schedule (or saves it as a PDF). |
-| Reset | **Controls → Reset demo**, or **Start a new demo** on the confirmation. |
+| Reset | **Demo → Reset demo**, or **Start a new demo** on the confirmation. Both clear everything and return to the homepage. |
 
 Everything is simulated in the browser. Rating uses only the two supplied responses (2 employees = £65, 4 = £82). Answers are saved in `localStorage` under `willow-quote:v1`. Card number, expiry and CVC are never saved: they stay in memory so a failed payment can be retried.
 
@@ -209,7 +209,7 @@ SINGLE=1 npx vite build   # one self-contained HTML file in dist-single/
 npm run test:e2e     # Playwright, uses your installed Chrome
 ```
 
-Eleven end-to-end tests in `e2e/` cover the key paths: the landing (only the film until Get a quote), the full journey (2 → 4 correction, accept, pay, policy), validation, the edit sheet and Cancel, quote and reprice failures, a declined card then retry, resume after reload, browser Back, and a corrupt saved state. They also check that card details never reach `localStorage` and that retries don't create extra quotes, charges or policies.
+Fifteen end-to-end tests in `e2e/` cover the key paths: the landing (only the film until Get a quote), the full journey (2 → 4 correction, accept, pay, policy), validation, the edit sheet and Cancel, quote and reprice failures, a declined card then retry, resume after reload, browser Back, and a corrupt saved state. They also check that card details never reach `localStorage` and that retries don't create extra quotes, charges or policies.
 
 Built with React, TypeScript and Vite, using Geist, Marcellus, Cormorant Garamond and Framer Motion. The motion respects `prefers-reduced-motion`.
 
