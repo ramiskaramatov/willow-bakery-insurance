@@ -93,7 +93,7 @@ export function Hero({ onStart }: { onStart: () => void }) {
 
         <div className="hero-offer">
           <h1 id="hero-title" className="hero-title">Business insurance</h1>
-          <p className="hero-text">Every business has its own story. Whether you’re running a creative studio, owning a bakery shop or working independently, the right insurance can help protect your business against unexpected costs, leaving you free to focus on what you do best.</p>
+          <p className="hero-text">Every business has its own story. Whether you’re running a creative studio, owning a bakery shop or working independently, the right insurance can help protect your business against unexpected costs, leaving you free to focus on your work.</p>
           <p className="hero-time">Get a tailored quote that fits your business’ needs in minutes.</p>
           <button type="button" className="hero-cta" onClick={start}>
             Get a quote
