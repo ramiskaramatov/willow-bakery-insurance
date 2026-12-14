@@ -1678,3 +1678,10 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 .sheet .sheet-line { margin: 4px 0 8px; }
 /* The card drops with the roundel, clear of the logo (DROP in DeskPanel). */
 @media (min-width: 961px) { .desk-card { transform: translate(-50%, calc(-50% - 8px + 18px)); max-height: calc(100% - 196px); } }
+/* Change answers: a short gold line for Employees, and its hint opening below, inside the window. */
+.sheet .sheet-line .lf-box { width: 220px; max-width: 100%; }
+.sheet .sheet-line .input, .sheet .sheet-line .input:hover { border-bottom-color: var(--gold); }
+.sheet .sheet-line .input:focus, .sheet .sheet-line .input:focus-visible { border-bottom-color: var(--gold); }
+.sheet .sheet-line .tip-pop { left: -14px; bottom: auto; top: calc(100% + 8px); transform: translate(0, -4px); max-width: min(300px, calc(100vw - 80px)); }
+.sheet .sheet-line .tip-pop::after { left: 22px; top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: var(--obsidian); }
+.sheet .sheet-line .tip:hover .tip-pop, .sheet .sheet-line .tip-btn:focus-visible + .tip-pop, .sheet .sheet-line .tip.is-open .tip-pop { transform: translate(0, 0); }
