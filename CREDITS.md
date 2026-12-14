@@ -12,14 +12,15 @@
   - `src/assets/brand/bust-112.jpg`, `src/assets/brand/bust-192.jpg` (tight portrait crops for the logo and the seal)
   - `src/assets/brand/inscription.jpg` (the original ΣΩΤΗΡΙΑ lettering)
   - `public/icon-32.png`, `public/icon-48.png`, `public/icon-180.png` (favicons)
+  - `public/mosaic/soteria-mosaic.jpg` (the whole mosaic, resized to 2400px, for the landing page, where it is drawn as glass-like tesserae that assemble as you scroll)
 
 The photograph is openly licensed, so the portrait is not an exclusive or proprietary asset: anyone may use the same image under the same terms.
 
 ## Scenes
 
-- `public/videos/soteria-hero.mp4` (with its poster and still frames in the same folder): the opening hero film, generated with Google Gemini for this prototype. The audio track was removed and the video re-encoded (H.264, a keyframe every 6 frames) so scrolling can scrub it.
+The landing page no longer uses a generated film; it shows the real mosaic above.
 
-Both imagine Late Roman Antioch (late 4th to 5th century AD) and are not historical records. Soteria's likeness is interpreted from the mosaic above, which remains the source of the logo.
+Any generated scenes imagine Late Roman Antioch (late 4th to 5th century AD) and are not historical records. Soteria's likeness is interpreted from the mosaic above, which remains the source of the logo.
 
 ## Fonts
 

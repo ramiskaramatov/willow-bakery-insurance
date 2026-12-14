@@ -1,70 +1,81 @@
 import { useEffect, useRef, useState } from 'react';
 import { Logo } from './Logo';
+import { createMosaic, type Mosaic } from './mosaic';
 
 /**
- * The landing film. Scrolling plays it: down brings Soteria's arm out until her palm is open,
- * up takes it back. Once her hand is out, the offer appears beside it, set straight onto the
- * film over a soft dark falloff, with a light outlined button.
+ * The landing mosaic. On arrival the real Soteria mosaic comes in as thousands of small,
+ * uneven tesserae, glinting like cut glass; scrolling lays them into the finished floor,
+ * and scrolling back lifts them again. Once the floor is laid, the offer appears beside her.
  *
  * The words and the button are in the page from the start (screen readers and keyboard users
- * never wait; focusing the button reveals it). Reduced motion gets the film's last frame as a
- * still with the offer showing. Get a quote hands over to the existing first question.
+ * never wait; focusing the button reveals it). Reduced motion, or no WebGL, gets the finished
+ * mosaic as a still with the offer showing. Get a quote hands over to the first question.
  */
 
-const BASE = import.meta.env.BASE_URL;
-const VIDEO = `${BASE}videos/soteria-hero.mp4`;
-const POSTER = `${BASE}videos/soteria-hero-poster.jpg`;
-const STILL = `${BASE}videos/soteria-hero-still.jpg`;
+const IMAGE = `${import.meta.env.BASE_URL}mosaic/soteria-mosaic.jpg`;
 
-/** Share of the scroll that plays the film; the rest holds on the open hand while the offer settles. */
-const FILM_END = 0.82;
+/** Share of the scroll that lays the floor; the rest holds on the finished mosaic while the offer settles. */
+const LAY_END = 0.82;
 const OFFER_FROM = 0.7;
+const INTRO_MS = 2600;
+/** The roundel in the photograph (x, y as fractions of the image). */
+const ROUNDEL = { ix: 0.478, iy: 0.4 };
 
 const prefersStill = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 
 export function Hero({ onStart }: { onStart: () => void }) {
   const section = useRef<HTMLElement>(null);
-  const video = useRef<HTMLVideoElement>(null);
-  const [still] = useState(prefersStill);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [still, setStill] = useState(prefersStill);
 
   useEffect(() => {
-    const el = section.current, v = video.current;
-    if (still || !el || !v) return;
-    v.muted = true;
-    v.pause();
-    let raf = 0, want = 0, shown = -1;
+    const el = section.current, cv = canvas.current;
+    if (still || !el || !cv) return;
+    let raf = 0, mosaic: Mosaic | null = null, t0 = 0, intro = 0, assemble = 0, shown = -1, cueShown = -1, gone = false;
 
-    const frame = () => {
+    // On a wide screen she sits to the right of the words; on a narrow one, centred above them.
+    const focus = () => window.innerWidth > 900 ? { ...ROUNDEL, x: 0.64, y: 0.5, zoom: 1.22 } : { ...ROUNDEL, x: 0.5, y: 0.47, zoom: 1.1 };
+
+    const frame = (now: number) => {
       raf = 0;
       const range = el.offsetHeight - window.innerHeight;
       const p = range > 0 ? clamp(-el.getBoundingClientRect().top / range) : 1;
-      // Seek towards the target, but don't queue a new seek while one is still running.
-      if (v.duration) {
-        want = clamp(p / FILM_END) * (v.duration - 0.05);
-        if (!v.seeking && Math.abs(v.currentTime - want) > 1 / 48) v.currentTime = want;
+      assemble = clamp(p / LAY_END);
+      if (mosaic) {
+        if (!t0) t0 = now;
+        intro = clamp((now - t0) / INTRO_MS);
+        mosaic.draw(1 - Math.pow(1 - intro, 3), assemble);
+        if (intro < 1) tick();
       }
       const offer = clamp((p - OFFER_FROM) / (1 - OFFER_FROM - 0.06));
-      if (Math.abs(offer - shown) > 0.002) {
+      const cue = clamp(1 - p / 0.06);
+      if (Math.abs(offer - shown) > 0.002 || Math.abs(cue - cueShown) > 0.002) {
         el.style.setProperty('--offer', offer.toFixed(3));
-        el.style.setProperty('--cue', clamp(1 - p / 0.06).toFixed(3));
-        shown = offer;
+        el.style.setProperty('--cue', cue.toFixed(3));
+        shown = offer; cueShown = cue;
       }
     };
     const tick = () => { if (!raf) raf = requestAnimationFrame(frame); };
-    const onSeeked = () => { if (v.duration && Math.abs(v.currentTime - want) > 1 / 48) tick(); };
+
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = IMAGE;
+    img.decode().then(() => {
+      if (gone) return;
+      mosaic = createMosaic(cv, img, focus);
+      if (!mosaic) setStill(true); else tick();
+    }, () => { if (!gone) setStill(true); });
 
     window.addEventListener('scroll', tick, { passive: true });
     window.addEventListener('resize', tick);
-    v.addEventListener('loadedmetadata', tick);
-    v.addEventListener('seeked', onSeeked);
     tick();
     return () => {
+      gone = true;
       cancelAnimationFrame(raf);
       window.removeEventListener('scroll', tick);
       window.removeEventListener('resize', tick);
-      v.removeEventListener('loadedmetadata', tick);
-      v.removeEventListener('seeked', onSeeked);
+      mosaic?.dispose();
     };
   }, [still]);
 
@@ -78,11 +89,9 @@ export function Hero({ onStart }: { onStart: () => void }) {
       <div className="hero-frame">
         <div className="hero-media">
           {still ? (
-            <img src={STILL} width={1280} height={720} alt="" decoding="async" />
+            <img src={IMAGE} width={2400} height={1600} alt="" decoding="async" />
           ) : (
-            <video ref={video} muted playsInline preload="auto" poster={POSTER} width={1280} height={720} aria-hidden="true" tabIndex={-1} disablePictureInPicture>
-              <source src={VIDEO} type="video/mp4" />
-            </video>
+            <canvas ref={canvas} aria-hidden="true" />
           )}
           <div className="hero-falloff" aria-hidden="true" />
         </div>
