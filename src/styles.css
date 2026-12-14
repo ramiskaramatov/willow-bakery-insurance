@@ -744,3 +744,144 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
   .desk-art { display: none !important; }
   .desk-main { padding: 0; min-height: 0; }
 }
+
+/* ---------- Build your cover: the question form (right side of the desk) ---------- */
+.view-questions .desk-main { padding: 32px clamp(24px, 3.6vw, 60px) 24px; }
+/* Room under the footer for the demo controls pill, which sits at the bottom right. */
+@media (min-width: 961px) { .view-questions .desk-main { padding-bottom: 64px; } }
+.view-questions .desk-content { max-width: 780px; }
+.build .step-top { margin-bottom: 22px; }
+.build-head { display: flex; flex-direction: column; gap: 14px; margin-bottom: 22px; }
+.build-title { font-family: var(--serif); font-weight: 500; font-size: clamp(34px, 3.4vw, 44px); line-height: 1; letter-spacing: -.01em; color: var(--ink); }
+.build-rule { width: 44px; height: 3px; border-radius: 2px; background: var(--gold); }
+.build .question { gap: 14px; container-type: inline-size; }
+
+.build-box { display: grid; grid-template-columns: minmax(0, 1fr) 224px; gap: 28px; align-items: start; padding: 28px 30px 30px; border-radius: var(--r-lg); color: var(--ivory);
+  background: linear-gradient(100deg, color-mix(in srgb, var(--limestone) 62%, var(--obsidian)) 0%, color-mix(in srgb, var(--limestone) 30%, var(--obsidian)) 42%, var(--obsidian) 100%); }
+.build-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.build .question h1.build-q { font-family: var(--sans); font-size: 25px; line-height: 1.2; font-weight: 300; letter-spacing: -.005em; color: var(--ivory); }
+.build-q strong { font-weight: 600; }
+.build-q:focus { outline: none; }
+.build-sub { margin-top: -8px; font-size: 15px; line-height: 1.5; color: color-mix(in srgb, var(--ivory) 86%, transparent); }
+.build-box .field { gap: 6px; }
+.build-box .field-label, .build-box legend.field-label { color: var(--ivory); font-size: 15px; }
+.build-box .field-hint { color: color-mix(in srgb, var(--ivory) 78%, transparent); }
+.build-box .field-error { color: color-mix(in srgb, var(--terracotta) 45%, var(--ivory)); }
+.build-box .input { height: 46px; font-size: 16px; color: var(--ink); border-color: transparent; }
+.build-box .input::placeholder { color: color-mix(in srgb, var(--obsidian) 45%, var(--ivory)); }
+.build-box .input-prefix { color: var(--ink-2); }
+.build-box .has-error .input { border-color: color-mix(in srgb, var(--terracotta) 70%, var(--ivory)); }
+.build-box .row > .field { flex: 1 1 160px; max-width: calc(50% - 8px); }
+.build-box .row > .field:only-child { flex-grow: 0; flex-basis: calc(50% - 8px); }
+.build-box .choice-grid { border-color: transparent; margin-top: 2px; }
+.build-box .choice { min-height: 38px; color: var(--ink); padding: 8px 10px; }
+.build-box .choice-label { white-space: nowrap; }
+.build-box .has-error.choices .choice-grid { background: var(--err-bg); }
+.build-box .link-btn { color: var(--ivory); text-decoration-color: color-mix(in srgb, var(--ivory) 50%, transparent); font-weight: 400; }
+.build-box .link-btn:hover { text-decoration-color: var(--ivory); }
+.build-box .f-employees .input-wrap { max-width: 140px; }
+.build-note { font-size: 14px; color: color-mix(in srgb, var(--ivory) 82%, transparent); margin-top: -6px; }
+.build-note strong { color: var(--ivory); font-weight: 600; }
+
+.select-wrap { position: relative; }
+.select { appearance: none; -webkit-appearance: none; padding-right: 40px; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 20 20'%3E%3Cpath fill='none' stroke='%2329251F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='m5 7.5 5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center; }
+
+.build-aside { background: color-mix(in srgb, var(--limestone) 38%, var(--ivory)); color: var(--ink); border-top: 6px solid var(--obsidian); border-radius: 8px; padding: 16px 18px 18px; }
+.build-aside h2 { font-size: 15px; font-weight: 600; line-height: 1.3; }
+.build-aside-rule { display: block; width: 32px; height: 3px; border-radius: 2px; background: var(--gold); margin: 12px 0; }
+.build-aside p { font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+
+/* The activity type-ahead */
+.trade-search { position: relative; }
+.trade-label { display: flex; align-items: center; gap: 8px; position: relative; }
+.info-btn { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 0; background: none; color: var(--ivory); cursor: pointer; }
+.info-btn:hover { background: color-mix(in srgb, var(--ivory) 14%, transparent); }
+.info-pop { position: absolute; z-index: 40; top: calc(100% + 8px); left: 0; width: min(360px, 86vw); padding: 18px 20px; border-radius: var(--r); background: var(--ivory); color: var(--ink); border: 1px solid var(--line-2);
+  box-shadow: 0 12px 32px -8px color-mix(in srgb, var(--obsidian) 40%, transparent); font-size: 14px; line-height: 1.5; display: grid; gap: 10px; }
+.info-title { font-weight: 600; font-size: 15px; padding-right: 24px; }
+.info-pop ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.info-close { position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; display: grid; place-items: center; border: 0; background: none; color: var(--ink-2); cursor: pointer; border-radius: 6px; }
+.info-close:hover { background: var(--wash-2); color: var(--ink); }
+.trade-combo { position: relative; }
+.trade-combo .input { padding-right: 40px; }
+.trade-ok { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--olive, #5E6B3A); display: grid; }
+.trade-list { position: absolute; z-index: 30; top: calc(100% + 4px); left: 0; right: 0; max-height: min(320px, 46dvh); overflow: auto; padding: 6px 0; border-radius: var(--r); background: var(--field); color: var(--ink);
+  border: 1px solid var(--line-2); box-shadow: 0 16px 36px -10px color-mix(in srgb, var(--obsidian) 45%, transparent); }
+.trade-group { padding: 10px 16px 4px; font-size: 13px; color: var(--ink-3); }
+.trade-opt { padding: 9px 16px; font-size: 16px; cursor: pointer; }
+.trade-opt strong { font-weight: 600; }
+.trade-opt.is-active { background: var(--wash-2); }
+.trade-all { align-self: flex-start; font-size: 14px; margin-top: 2px; }
+
+/* Cover choices as two quiet rows */
+.cover-rows { display: grid; gap: 8px; }
+.cover-row { position: relative; display: grid; grid-template-columns: 22px 1fr auto; gap: 12px; align-items: center; min-height: 48px; padding: 0 16px; border-radius: var(--r); background: var(--field); color: var(--ink); cursor: pointer; border: 1px solid transparent; }
+.cover-row input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.cover-row .cover-check { width: 20px; height: 20px; border-radius: 5px; border: 1.5px solid var(--line-3); display: grid; place-items: center; color: transparent; }
+.cover-row.is-on .cover-check { background: var(--obsidian); border-color: var(--obsidian); color: var(--ivory); }
+.cover-row .cover-title { font-weight: 500; }
+.cover-row .cover-limit { font-size: 14px; color: var(--ink-2); font-feature-settings: 'tnum'; }
+.cover-row:has(input:focus-visible) { outline: 2px solid var(--gold); outline-offset: 2px; }
+.has-error .cover-row { border-color: color-mix(in srgb, var(--terracotta) 70%, var(--ivory)); }
+
+/* The check step stays light: it's a list to read, not questions to answer */
+.build-box.is-check { grid-template-columns: minmax(0, 1fr); background: none; color: var(--ink); padding: 0; }
+.build .question .build-box.is-check h1.build-q { color: var(--ink); }
+.build-box.is-check .build-sub { color: var(--ink-2); }
+.build-box.is-check .link-btn { color: var(--ink); text-decoration-color: var(--line-2); font-weight: 500; }
+.build .check-row { padding: 6px 0; font-size: 15px; }
+.build .check-row dt { font-size: 15px; }
+.build .check-section h2 { font-size: 15px; margin-bottom: 4px; }
+.build .check { margin-top: 4px; display: grid; gap: 16px; }
+.build .check-section { margin: 0; padding: 0; }
+.build-box.is-check .build-main { gap: 12px; }
+
+/* Footer: a quiet way back, and a strong Next */
+.build-foot { display: flex; align-items: center; gap: 20px; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line-2); }
+.build-back { font-weight: 500; gap: 4px; }
+.build-foot .demo-fill { margin-left: 8px; }
+.build-next { margin-left: auto; height: 50px; min-width: 168px; padding: 0 20px; justify-content: space-between; }
+.build-next svg { color: var(--gold); }
+
+@container (max-width: 640px) {
+  .build-box { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .build-aside { padding: 12px 16px 14px; border-top-width: 4px; }
+  .build-aside-rule { margin: 8px 0; }
+}
+@media (max-height: 820px) and (min-width: 961px) {
+  .view-questions .desk-main { padding-top: 20px; padding-bottom: 60px; }
+  .build .step-top { margin-bottom: 14px; }
+  .build-head { gap: 10px; margin-bottom: 14px; }
+  .build-title { font-size: 32px; }
+  .build-box { padding: 22px 26px 24px; }
+  .build-main { gap: 12px; }
+  .build-q { font-size: 22px; }
+  .build-foot { margin-top: 14px; padding-top: 14px; }
+}
+@media (max-width: 960px) {
+  .build-head { margin-bottom: 14px; }
+  .build-title { font-size: 30px; }
+  .build-box { padding: 22px 18px 22px; gap: 18px; }
+  .build-foot { position: sticky; bottom: 0; z-index: 10; margin: 20px -20px 0; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); background: var(--bg); }
+  .build-foot { flex-wrap: wrap; row-gap: 8px; }
+  .build-foot .demo-fill { order: 3; margin: 0; width: 100%; justify-content: center; font-size: 13px; }
+  .build-next { min-width: 0; }
+}
+@media (max-width: 560px) {
+  .build-box .row > .field, .build-box .row > .field:only-child { max-width: none; flex-basis: 100%; }
+}
+.build .check dl { margin: 0; }
+/* The review in two columns on wide screens, so it fits one screen too */
+@container (min-width: 640px) {
+  .build .check { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; align-items: start; }
+  .build .check-section:first-child { grid-row: span 2; }
+  .build .check-row { grid-template-columns: 104px minmax(0, 1fr) auto; gap: 10px; font-size: 14px; }
+  .build .check-row dt { font-size: 14px; }
+}
+.build .check-row dd { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 960px) {
+  .build-foot .build-next { width: auto; flex: 0 0 auto; margin-left: auto; }
+}
+.build:has(.trade-list) .question, .build:has(.info-pop) .question { position: relative; z-index: 11; }

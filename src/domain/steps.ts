@@ -3,11 +3,41 @@ import { RATES, TODAY, gbp, longDate } from './fixtures';
 
 export type Errors = Partial<Record<keyof Answers | 'cover', string>>;
 
-export const TRADES = [
-  { value: 'retail-bakery', label: 'Bakery', hint: 'Selling bread, cakes or pastries' },
-  { value: 'cafe', label: 'Café or coffee shop', hint: 'Food and drink to eat in or take away' },
-  { value: 'deli', label: 'Deli or food shop', hint: 'Groceries, cheese, cooked meats' },
-  { value: 'other', label: 'Something else', hint: 'Tell us in your own words below' },
+/**
+ * Business activities for the type-ahead. `value` is what is saved; the first three keep the values
+ * earlier builds saved. `words` are related terms, so "bak" also suggests a patisserie or a cake maker.
+ * Pricing does not read the trade: this demo prices from the supplied rates only.
+ */
+export const TRADES: { value: string; label: string; group: string; words?: string[] }[] = [
+  { value: 'retail-bakery', label: 'Bakery', group: 'Food and drink', words: ['bread', 'cakes', 'pastries', 'sourdough'] },
+  { value: 'wholesale-bakery', label: 'Wholesale bakery', group: 'Food and drink', words: ['bread', 'supplier'] },
+  { value: 'patisserie', label: 'Patisserie', group: 'Food and drink', words: ['bakery', 'cakes', 'pastries'] },
+  { value: 'cake-maker', label: 'Cake maker', group: 'Food and drink', words: ['bakery', 'celebration cakes', 'wedding cakes'] },
+  { value: 'cafe', label: 'Café or coffee shop', group: 'Food and drink', words: ['coffee', 'bakery', 'tea'] },
+  { value: 'tea-room', label: 'Tea room', group: 'Food and drink', words: ['cafe', 'cakes', 'bakery'] },
+  { value: 'sandwich-shop', label: 'Sandwich shop', group: 'Food and drink', words: ['bakery', 'lunch', 'takeaway'] },
+  { value: 'deli', label: 'Deli or food shop', group: 'Food and drink', words: ['cheese', 'cooked meats', 'grocer'] },
+  { value: 'farm-shop', label: 'Farm shop', group: 'Food and drink', words: ['grocer', 'produce'] },
+  { value: 'greengrocer', label: 'Greengrocer', group: 'Food and drink', words: ['fruit', 'vegetables'] },
+  { value: 'butcher', label: 'Butcher', group: 'Food and drink', words: ['meat'] },
+  { value: 'fishmonger', label: 'Fishmonger', group: 'Food and drink', words: ['fish', 'seafood'] },
+  { value: 'cheese-shop', label: 'Cheese shop', group: 'Food and drink', words: ['deli', 'cheesemonger'] },
+  { value: 'chocolatier', label: 'Chocolatier', group: 'Food and drink', words: ['sweets', 'confectionery'] },
+  { value: 'sweet-shop', label: 'Sweet shop', group: 'Food and drink', words: ['confectionery', 'chocolate'] },
+  { value: 'ice-cream', label: 'Ice cream parlour', group: 'Food and drink', words: ['gelato', 'dessert'] },
+  { value: 'juice-bar', label: 'Juice bar', group: 'Food and drink', words: ['smoothies', 'drinks'] },
+  { value: 'restaurant', label: 'Restaurant', group: 'Food and drink', words: ['dining'] },
+  { value: 'takeaway', label: 'Takeaway', group: 'Food and drink', words: ['fast food', 'delivery'] },
+  { value: 'street-food', label: 'Street food or market stall', group: 'Food and drink', words: ['van', 'market', 'bakery stall'] },
+  { value: 'caterer', label: 'Caterer', group: 'Food and drink', words: ['events', 'buffets', 'cakes'] },
+  { value: 'wine-shop', label: 'Wine shop', group: 'Food and drink', words: ['off licence', 'drinks'] },
+  { value: 'bakeware-shop', label: 'Cookware and bakeware shop', group: 'Shops', words: ['kitchen', 'baking'] },
+  { value: 'bakery-supplier', label: 'Baking equipment supplier', group: 'Shops', words: ['ovens', 'mixers'] },
+  { value: 'florist', label: 'Florist', group: 'Shops', words: ['flowers'] },
+  { value: 'gift-shop', label: 'Gift shop', group: 'Shops', words: ['cards', 'gifts'] },
+  { value: 'bookshop', label: 'Bookshop', group: 'Shops', words: ['books'] },
+  { value: 'clothes-shop', label: 'Clothes shop', group: 'Shops', words: ['fashion', 'boutique'] },
+  { value: 'other', label: 'Something else', group: 'Other' },
 ];
 
 export const PREMISES = [
@@ -20,12 +50,13 @@ export const PREMISES = [
 export const tradeLabel = (v: string) => TRADES.find(t => t.value === v)?.label;
 export const premisesLabel = (v: string) => PREMISES.find(t => t.value === v)?.label;
 
-export type StepId = 'business' | 'premises' | 'cover' | 'about' | 'check';
+export type StepId = 'business' | 'premises' | 'team' | 'cover' | 'about' | 'check';
 
-/** Four steps grouped by topic, then a review. `short` names the step in the eyebrow and the Continue button. */
+/** Five short steps, each one screen, then a review. `short` names the step in the eyebrow. */
 export const STEPS: { id: StepId; label: string; short: string }[] = [
   { id: 'business', label: 'Your business', short: 'Your business' },
   { id: 'premises', label: 'Where you trade', short: 'Premises' },
+  { id: 'team', label: 'Your team', short: 'Team' },
   { id: 'cover', label: 'Your cover', short: 'Cover' },
   { id: 'about', label: 'About you', short: 'About you' },
   { id: 'check', label: 'Check your answers', short: 'Review' },
@@ -50,8 +81,7 @@ export function employeeError(raw: string): string | undefined {
 export function validate(id: StepId, a: Answers): Errors {
   const e: Errors = {};
   if (id === 'business') {
-    if (!a.trade) e.trade = 'Choose the option closest to your business.';
-    if (a.sells.trim().length < 3) e.sells = 'Tell us what you sell, in a few words.';
+    if (!a.trade) e.trade = 'Start typing, then choose the activity closest to your business.';
     if (!a.businessName.trim()) e.businessName = 'Enter your business name.';
   }
   if (id === 'premises') {
@@ -62,6 +92,18 @@ export function validate(id: StepId, a: Answers): Errors {
     if (!a.postcode.trim()) e.postcode = 'Enter the postcode.';
     else if (!POSTCODE.test(a.postcode.trim())) e.postcode = 'Enter a UK postcode, like BS1 4QA.';
   }
+  if (id === 'team') {
+    const em = employeeError(a.employees);
+    if (em) e.employees = em;
+    const y = Number(a.tradingSince);
+    if (!a.tradingSince.trim()) e.tradingSince = 'Enter the year you started trading.';
+    else if (!/^\d{4}$/.test(a.tradingSince.trim()) || y < 1900 || y > TODAY.getUTCFullYear()) e.tradingSince = 'Enter a year between 1900 and 2026.';
+    const t = digits(a.turnover);
+    if (!t) e.turnover = 'Enter your yearly turnover.';
+    else if (!/^\d+$/.test(t)) e.turnover = 'Enter an amount in whole pounds, like 180,000.';
+    if (!a.claims) e.claims = 'Tell us if you’ve made any claims.';
+    else if (a.claims === 'some') e.claims = 'We can’t quote online with previous claims in this demo.';
+  }
   if (id === 'cover') {
     if (!a.coverPL || !a.coverEquip) e.cover = 'This demo prices both covers together. Select both to continue.';
     if (a.coverEquip) {
@@ -70,24 +112,14 @@ export function validate(id: StepId, a: Answers): Errors {
       else if (!/^\d+$/.test(v) || Number(v) <= 0) e.equipmentAmount = 'Enter an amount in whole pounds, like 15,000.';
       else if (Number(v) !== 15000) e.equipmentAmount = 'This demo can only price £15,000 of equipment cover.';
     }
+    if (!a.startDate) e.startDate = 'Choose when you want cover to start.';
+    else if (a.startDate < '2026-12-07') e.startDate = 'Cover can start today (7 December 2026) at the earliest.';
+    else if (a.startDate !== '2026-12-07') e.startDate = 'This demo can only start cover on 7 December 2026.';
   }
   if (id === 'about') {
     if (!a.contactName.trim()) e.contactName = 'Enter your full name.';
     if (!a.email.trim()) e.email = 'Enter your email address.';
     else if (!EMAIL.test(a.email.trim())) e.email = 'Enter an email address like name@example.com.';
-    const y = Number(a.tradingSince);
-    if (!a.tradingSince.trim()) e.tradingSince = 'Enter the year you started trading.';
-    else if (!/^\d{4}$/.test(a.tradingSince.trim()) || y < 1900 || y > TODAY.getUTCFullYear()) e.tradingSince = 'Enter a year between 1900 and 2026.';
-    const t = digits(a.turnover);
-    if (!t) e.turnover = 'Enter your yearly turnover.';
-    else if (!/^\d+$/.test(t)) e.turnover = 'Enter an amount in whole pounds, like 180,000.';
-    const em = employeeError(a.employees);
-    if (em) e.employees = em;
-    if (!a.claims) e.claims = 'Tell us if you’ve made any claims.';
-    else if (a.claims === 'some') e.claims = 'We can’t quote online with previous claims in this demo.';
-    if (!a.startDate) e.startDate = 'Choose when you want cover to start.';
-    else if (a.startDate < '2026-12-07') e.startDate = 'Cover can start today (7 December 2026) at the earliest.';
-    else if (a.startDate !== '2026-12-07') e.startDate = 'This demo can only start cover on 7 December 2026.';
   }
   return e;
 }
@@ -109,21 +141,21 @@ export function slipSections(a: Answers): { title: string; lines: Line[] }[] {
       { key: 'businessName', label: 'Name', value: v(a.businessName), step: 'business' },
       { key: 'premises', label: 'Premises', value: a.premises ? `${premisesLabel(a.premises)}${a.equipmentOnSite === 'yes' ? ', equipment on site' : a.equipmentOnSite === 'no' ? ', equipment elsewhere' : ''}` : null, step: 'premises' },
       { key: 'line1', label: 'Address', value: a.line1.trim() ? [a.line1, a.town, a.postcode.toUpperCase()].filter(x => x.trim()).join(', ') : null, step: 'premises' },
+      { key: 'employees', label: 'Employees', value: v(a.employees), step: 'team' },
+      { key: 'tradingSince', label: 'Trading since', value: v(a.tradingSince), step: 'team' },
+      { key: 'turnover', label: 'Turnover', value: a.turnover.trim() ? `${money(a.turnover)} a year` : null, step: 'team' },
+      { key: 'claims', label: 'Past claims', value: a.claims === 'none' ? 'None' : a.claims === 'some' ? 'Yes' : null, step: 'team' },
     ] },
     { title: 'Your cover', lines: [
       { key: 'cover-pl', label: 'Public liability', value: a.coverPL ? 'Up to £1,000,000' : null, step: 'cover' },
       { key: 'cover-eq', label: 'Equipment', value: a.coverEquip ? `${money(a.equipmentAmount) || '£15,000'} of cover` : null, step: 'cover' },
       { key: 'excess', label: 'Excess', value: a.coverEquip ? '£250 per equipment claim' : null, step: 'cover' },
       { key: 'exclusion', label: 'Not covered', value: a.coverEquip ? 'Stock spoilage' : null, step: 'cover' },
+      { key: 'startDate', label: 'Cover starts', value: a.startDate ? longDate(a.startDate) : null, step: 'cover' },
     ] },
     { title: 'About you', lines: [
       { key: 'contactName', label: 'Your name', value: v(a.contactName), step: 'about' },
       { key: 'email', label: 'Email', value: v(a.email), step: 'about' },
-      { key: 'tradingSince', label: 'Trading since', value: v(a.tradingSince), step: 'about' },
-      { key: 'turnover', label: 'Turnover', value: a.turnover.trim() ? `${money(a.turnover)} a year` : null, step: 'about' },
-      { key: 'employees', label: 'Employees', value: v(a.employees), step: 'about' },
-      { key: 'claims', label: 'Past claims', value: a.claims === 'none' ? 'None' : a.claims === 'some' ? 'Yes' : null, step: 'about' },
-      { key: 'startDate', label: 'Cover starts', value: a.startDate ? longDate(a.startDate) : null, step: 'about' },
     ] },
   ];
 }

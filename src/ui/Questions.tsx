@@ -1,24 +1,49 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { setState, exampleAnswers, type Answers, type State } from '../domain/store';
-import { STEPS, TRADES, PREMISES, validate, slipSections, type Errors } from '../domain/steps';
-import { next, back, goStep, generateQuote } from '../domain/actions';
+import { STEPS, TRADES, PREMISES, tradeLabel, validate, slipSections, type Errors, type StepId } from '../domain/steps';
+import { next, back, goStep, generateQuote, goHome } from '../domain/actions';
 import { Field, Choices, ErrorSummary, Icon } from './kit';
 
 const LABELS: Record<string, string> = {
-  trade: 'Type of business', sells: 'What you sell', businessName: 'Business name', premises: 'Premises',
+  trade: 'Business activity', sells: 'What you sell', businessName: 'Business name', premises: 'Premises',
   equipmentOnSite: 'Equipment location', line1: 'Address line 1', town: 'Town or city', postcode: 'Postcode',
   contactName: 'Full name', email: 'Email', cover: 'Cover', equipmentAmount: 'Equipment cover amount',
   tradingSince: 'Trading since', turnover: 'Yearly turnover', employees: 'Employees', claims: 'Previous claims', startDate: 'Start date',
 };
 
-/** One quiet headline per step and how long is left. Help lives under the fields it explains. */
-const TITLES: Record<string, { h: string; left: string }> = {
-  business: { h: 'Tell us about the business', left: 'About 4 minutes' },
-  premises: { h: 'Where you trade', left: 'About 3 minutes left' },
-  cover: { h: 'Choose your cover', left: 'About 2 minutes left' },
-  about: { h: 'A few last details', left: 'About a minute left' },
-  check: { h: 'Check your answers', left: 'Change anything that’s wrong before we price your cover.' },
+/** Each step: the question in the box (a plain part and a bold part), a line under it, and the help card beside it. */
+const STEP_COPY: Record<StepId, { q: [string, string]; sub: string; aside: { h: string; p: string } }> = {
+  business: {
+    q: ['First of all, tell us', 'what you do'],
+    sub: 'Choose the activity that best describes most of your work.',
+    aside: { h: 'Can’t find your trade?', p: 'Pick the closest match, then tell us what you sell in your own words. We’ll check it fits before you pay anything.' },
+  },
+  premises: {
+    q: ['Now, tell us', 'where you trade'],
+    sub: 'We insure your equipment at this address.',
+    aside: { h: 'Equipment kept elsewhere?', p: 'Choose “No” if your ovens or tills live somewhere other than this address, like a unit or a van.' },
+  },
+  team: {
+    q: ['Tell us about', 'your team'],
+    sub: 'Count everyone on your payroll, full or part time, including you.',
+    aside: { h: 'Why the number matters', p: 'Your price depends on how many people you employ. If it changes later, you can update it from your quote.' },
+  },
+  cover: {
+    q: ['Choose', 'your cover'],
+    sub: 'Both covers are priced together for a bakery like yours.',
+    aside: { h: 'What’s not covered', p: 'Stock spoilage. If a fridge breaks, we repair the fridge, but not the food that goes off inside it.' },
+  },
+  about: {
+    q: ['Finally,', 'where should we send it?'],
+    sub: 'Your quote and policy documents go to this email.',
+    aside: { h: 'Your details stay private', p: 'We use your email only to send your quote and policy. Nothing else, and no marketing.' },
+  },
+  check: {
+    q: ['Check', 'your answers'],
+    sub: 'Change anything that’s wrong before we price your cover.',
+    aside: { h: '', p: '' },
+  },
 };
 
 export function Questions({ s }: { s: State }) {
@@ -27,13 +52,9 @@ export function Questions({ s }: { s: State }) {
   const [showSummary, setShowSummary] = useState(false);
   const h1 = useRef<HTMLHeadingElement>(null);
   const reduce = useReducedMotion();
-  const dir = useRef(1);
   const [summaryTick, setSummaryTick] = useState(0);
-  const prevStep = useRef(s.step);
 
   useEffect(() => {
-    dir.current = s.step >= prevStep.current ? 1 : -1;
-    prevStep.current = s.step;
     setErrors({});
     setShowSummary(false);
     h1.current?.focus({ preventScroll: true });
@@ -64,8 +85,9 @@ export function Questions({ s }: { s: State }) {
     const keys: Record<string, (keyof Answers)[]> = {
       business: ['trade', 'sells', 'businessName'],
       premises: ['premises', 'equipmentOnSite', 'line1', 'town', 'postcode'],
-      cover: ['coverPL', 'coverEquip', 'equipmentAmount'],
-      about: ['contactName', 'email', 'tradingSince', 'turnover', 'employees', 'claims', 'startDate'],
+      team: ['employees', 'tradingSince', 'turnover', 'claims'],
+      cover: ['coverPL', 'coverEquip', 'equipmentAmount', 'startDate'],
+      about: ['contactName', 'email'],
     };
     setState(d => { for (const k of keys[step.id] ?? []) (d.answers as Record<string, unknown>)[k] = exampleAnswers[k]; });
     setErrors({});
@@ -74,116 +96,275 @@ export function Questions({ s }: { s: State }) {
 
   const a = s.answers;
   const err = (k: keyof Errors) => errors[k];
-  const t = TITLES[step.id];
+  const copy = STEP_COPY[step.id];
   const total = STEPS.length - 1;
+  const isCheck = step.id === 'check';
 
-  const nextStep = STEPS[s.step + 1];
-  const cta = step.id === 'check'
+  const cta = isCheck
     ? (s.generation.status === 'failed' ? 'Try again' : 'Get my quote')
-    : s.returnToCheck ? 'Save and go back to check' : `Continue to ${nextStep.short.toLowerCase()}`;
+    : s.returnToCheck ? 'Save and go back' : 'Next';
 
   return (
-    <form className="step-form" onSubmit={onContinue} noValidate>
+    <form className="step-form build" onSubmit={onContinue} noValidate>
       <div className="step-top">
-        <p className="eyebrow">{step.id === 'check' ? 'Review' : `Step ${s.step + 1} of ${total}`}<span aria-hidden="true"> · </span><span className="eyebrow-step">{step.id === 'check' ? 'Last step before your price' : step.label}</span></p>
+        <p className="eyebrow">{isCheck ? 'Review' : `Step ${s.step + 1} of ${total}`}<span aria-hidden="true"> · </span><span className="eyebrow-step">{isCheck ? 'Last step before your price' : step.label}</span></p>
         <Progress step={s.step} total={total} answers={a} />
       </div>
 
-      <AnimatePresence mode="wait" initial={false} custom={dir.current}>
+      {!isCheck && <header className="build-head">
+        <p className="build-title" aria-hidden="true">Build your cover</p>
+        <span className="build-rule" aria-hidden="true" />
+      </header>}
+
+      <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={step.id}
-          custom={dir.current}
-          initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
+          initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
-          transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
           className="question"
           onAnimationStart={() => h1.current?.focus({ preventScroll: true })}
         >
-          <header className="step-head">
-            <h1 ref={h1} tabIndex={-1}>{t.h}</h1>
-            <p className="step-left">{t.left}</p>
-          </header>
-
           {showSummary && <ErrorSummary errors={errors} labels={LABELS} />}
 
-          {step.id === 'business' && (
-            <>
-              <Choices legend="What does your business do?" name="trade" value={a.trade} onChange={v => set('trade', v)} options={TRADES} error={err('trade')} columns={2} />
-              <Field id="f-sells" label="What do you sell?" hint="A few words is fine, like ‘sourdough, cakes and coffee’." value={a.sells} onChange={e => set('sells', e.target.value)} error={err('sells')} autoComplete="off" />
-              <Field id="f-businessName" label="Business name" value={a.businessName} onChange={e => set('businessName', e.target.value)} error={err('businessName')} autoComplete="organization" />
-            </>
-          )}
+          <section className={`build-box ${isCheck ? 'is-check' : ''}`}>
+            <div className="build-main">
+              <h1 ref={h1} tabIndex={-1} className="build-q">{copy.q[0]} <strong>{copy.q[1]}</strong></h1>
+              <p className="build-sub">{copy.sub}</p>
 
-          {step.id === 'premises' && (
-            <>
-              <Choices legend="Where do you trade from?" name="premises" value={a.premises} onChange={v => set('premises', v)} options={PREMISES} error={err('premises')} columns={2} />
-              <Choices legend="Is your equipment kept there?" hint="Ovens, mixers, fridges and tills. We insure them where they’re kept." name="equipmentOnSite" value={a.equipmentOnSite} onChange={v => set('equipmentOnSite', v)} options={[{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No, somewhere else' }]} error={err('equipmentOnSite')} columns={2} />
-              <Field id="f-line1" label="Address line 1" value={a.line1} onChange={e => set('line1', e.target.value)} error={err('line1')} autoComplete="address-line1" />
-              <div className="row">
-                <Field id="f-town" label="Town or city" value={a.town} onChange={e => set('town', e.target.value)} error={err('town')} autoComplete="address-level2" />
-                <Field id="f-postcode" label="Postcode" value={a.postcode} onChange={e => set('postcode', e.target.value)} error={err('postcode')} autoComplete="postal-code" className="f-postcode" />
-              </div>
-            </>
-          )}
+              {step.id === 'business' && (
+                <>
+                  <TradeSearch value={a.trade} onChange={v => set('trade', v)} error={err('trade')} />
+                  <div className="row">
+                    <Field id="f-businessName" label="Business name" value={a.businessName} onChange={e => set('businessName', e.target.value)} error={err('businessName')} autoComplete="organization" />
+                    <Field id="f-sells" label="What you sell (optional)" placeholder="Sourdough, cakes, coffee" value={a.sells} onChange={e => set('sells', e.target.value)} autoComplete="off" />
+                  </div>
+                </>
+              )}
 
-          {step.id === 'cover' && <CoverStep a={a} set={set} errors={errors} />}
+              {step.id === 'premises' && (
+                <>
+                  <SelectField id="f-premises" label="Where do you trade from?" value={a.premises} onChange={v => set('premises', v)} options={PREMISES} placeholder="Choose one" error={err('premises')} />
+                  <Choices legend="Is your equipment kept there?" name="equipmentOnSite" value={a.equipmentOnSite} onChange={v => set('equipmentOnSite', v)} options={[{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No, somewhere else' }]} error={err('equipmentOnSite')} columns={2} />
+                  <Field id="f-line1" label="Address line 1" value={a.line1} onChange={e => set('line1', e.target.value)} error={err('line1')} autoComplete="address-line1" />
+                  <div className="row">
+                    <Field id="f-town" label="Town or city" value={a.town} onChange={e => set('town', e.target.value)} error={err('town')} autoComplete="address-level2" />
+                    <Field id="f-postcode" label="Postcode" value={a.postcode} onChange={e => set('postcode', e.target.value)} error={err('postcode')} autoComplete="postal-code" className="f-postcode" />
+                  </div>
+                </>
+              )}
 
-          {step.id === 'about' && (
-            <>
-              <div className="row">
-                <Field id="f-contactName" label="Your full name" value={a.contactName} onChange={e => set('contactName', e.target.value)} error={err('contactName')} autoComplete="name" />
-                <Field id="f-email" label="Email address" type="email" inputMode="email" value={a.email} onChange={e => set('email', e.target.value)} error={err('email')} autoComplete="email" spellCheck={false} />
-              </div>
-              <p className="field-hint step-note">Your quote and policy documents go to this email. We use it for nothing else.</p>
-              <div className="row">
-                <Field id="f-tradingSince" label="Year you started trading" inputMode="numeric" value={a.tradingSince} onChange={e => set('tradingSince', e.target.value)} error={err('tradingSince')} placeholder="YYYY" />
-                <Field id="f-turnover" label="Yearly turnover" prefix="£" inputMode="numeric" value={a.turnover} onChange={e => set('turnover', e.target.value)} error={err('turnover')} />
-              </div>
-              <Field id="f-employees" label="How many employees do you have?" hint="Count everyone on your payroll, full or part time." inputMode="numeric" value={a.employees} onChange={e => set('employees', e.target.value)} error={err('employees')} width="xs" />
-              <Choices legend="Any insurance claims in the last 5 years?" name="claims" value={a.claims} onChange={v => set('claims', v)} options={[{ value: 'none', label: 'No claims' }, { value: 'some', label: 'Yes, I’ve claimed' }]} error={err('claims')} columns={2} />
-              <Field id="f-startDate" label="When should cover start?" hint={<>Today is 7 December 2026. <button type="button" className="link-btn inline" onClick={() => set('startDate', '2026-12-07')}>Start today</button></>} type="date" min="2026-12-07" value={a.startDate} onChange={e => set('startDate', e.target.value)} error={err('startDate')} width="sm" note={a.startDate === '2026-12-07' ? <>Your 12-month policy runs until <strong>6 December 2027</strong>.</> : 'Your policy runs for 12 months from the start date.'} />
-            </>
-          )}
+              {step.id === 'team' && (
+                <>
+                  <Field id="f-employees" label="How many employees do you have?" inputMode="numeric" value={a.employees} onChange={e => set('employees', e.target.value)} error={err('employees')} width="xs" className="f-employees" />
+                  <div className="row">
+                    <Field id="f-tradingSince" label="Year you started trading" inputMode="numeric" value={a.tradingSince} onChange={e => set('tradingSince', e.target.value)} error={err('tradingSince')} placeholder="YYYY" />
+                    <Field id="f-turnover" label="Yearly turnover" prefix="£" inputMode="numeric" value={a.turnover} onChange={e => set('turnover', e.target.value)} error={err('turnover')} />
+                  </div>
+                  <Choices legend="Any insurance claims in the last 5 years?" name="claims" value={a.claims} onChange={v => set('claims', v)} options={[{ value: 'none', label: 'No claims' }, { value: 'some', label: 'Yes, I’ve claimed' }]} error={err('claims')} columns={2} />
+                </>
+              )}
 
-          {step.id === 'check' && <CheckAnswers s={s} />}
+              {step.id === 'cover' && <CoverStep a={a} set={set} errors={errors} />}
 
-          {s.generation.status === 'failed' && step.id === 'check' && (
-            <div className="callout callout-warn" role="alert">
-              <Icon.alert />
-              <div>
-                <p><strong>We couldn’t generate your quote just now.</strong></p>
-                <p>Your answers are saved. Nothing was submitted twice. Try again in a moment.</p>
-              </div>
+              {step.id === 'about' && (
+                <>
+                  <Field id="f-contactName" label="Your full name" value={a.contactName} onChange={e => set('contactName', e.target.value)} error={err('contactName')} autoComplete="name" />
+                  <Field id="f-email" label="Email address" type="email" inputMode="email" value={a.email} onChange={e => set('email', e.target.value)} error={err('email')} autoComplete="email" spellCheck={false} />
+                </>
+              )}
+
+              {isCheck && <CheckAnswers s={s} />}
+
+              {s.generation.status === 'failed' && isCheck && (
+                <div className="callout callout-warn" role="alert">
+                  <Icon.alert />
+                  <div>
+                    <p><strong>We couldn’t generate your quote just now.</strong></p>
+                    <p>Your answers are saved. Nothing was submitted twice. Try again in a moment.</p>
+                  </div>
+                </div>
+              )}
             </div>
-          )}
+
+            {!isCheck && (
+              <aside className="build-aside">
+                <h2>{copy.aside.h}</h2>
+                <span className="build-aside-rule" aria-hidden="true" />
+                <p>{copy.aside.p}</p>
+              </aside>
+            )}
+          </section>
         </motion.div>
       </AnimatePresence>
 
-      <div className="actions step-actions">
+      <footer className="build-foot">
         {s.step > 0 ? (
-          <button type="button" className="link-btn back" onClick={back}><Icon.arrowLeft /> Back</button>
-        ) : null}
-        <button type="submit" className="btn btn-primary btn-block">
-          {cta}
-          <Icon.arrowRight />
-        </button>
-      </div>
-
-      {step.id !== 'check' && (
-        <footer className="step-foot">
+          <button type="button" className="link-btn build-back" onClick={back}><Icon.chevronLeft /> Back</button>
+        ) : (
+          <button type="button" className="link-btn build-back" onClick={goHome}><Icon.chevronLeft /> Not now</button>
+        )}
+        {!isCheck && (
           <button type="button" className="link-btn demo-fill" onClick={fillExample}>
             <span className="demo-chip">Demo</span> Fill with Willow Bakery’s answers
           </button>
-        </footer>
-      )}
+        )}
+        <button type="submit" className="btn btn-primary build-next">
+          {cta}
+          <Icon.arrowRight />
+        </button>
+      </footer>
     </form>
   );
 }
 
+/** A type-ahead for the business activity: Exact and Suggested matches after two letters, or the full list. */
+function TradeSearch({ value, onChange, error }: { value: string; onChange: (v: string) => void; error?: string }) {
+  const [text, setText] = useState(() => (value ? tradeLabel(value) ?? '' : ''));
+  const [open, setOpen] = useState(false);
+  const [all, setAll] = useState(false);
+  const [active, setActive] = useState(0);
+  const [info, setInfo] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const listId = useId();
+  const infoId = useId();
+
+  // The demo fill or a resumed quote sets the value from outside: show its name.
+  useEffect(() => {
+    const label = value ? tradeLabel(value) ?? '' : '';
+    if (value && text !== label) setText(label);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value]);
+
+  const q = text.trim().toLowerCase();
+  const groups = useMemo(() => {
+    if (all) {
+      const by = new Map<string, typeof TRADES>();
+      for (const t of TRADES) by.set(t.group, [...(by.get(t.group) ?? []), t]);
+      return [...by].map(([title, items]) => ({ title, items }));
+    }
+    if (q.length < 2) return [];
+    const exact = TRADES.filter(t => t.value !== 'other' && t.label.toLowerCase().includes(q));
+    const suggested = TRADES.filter(t => t.value !== 'other' && !exact.includes(t) && t.words?.some(w => w.includes(q))).slice(0, 5);
+    return [
+      { title: 'Exact', items: exact },
+      { title: 'Suggested', items: suggested },
+      ...(!exact.length && !suggested.length ? [{ title: 'No match', items: TRADES.filter(t => t.value === 'other') }] : []),
+    ].filter(g => g.items.length);
+  }, [q, all]);
+  const flat = groups.flatMap(g => g.items);
+  const showList = open && flat.length > 0;
+
+  const pick = (v: string) => {
+    onChange(v);
+    setText(tradeLabel(v) ?? '');
+    setOpen(false);
+    setAll(false);
+  };
+
+  const onKey = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(true); setActive(i => Math.min(i + 1, flat.length - 1)); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(i => Math.max(i - 1, 0)); }
+    else if (e.key === 'Enter' && showList) { e.preventDefault(); pick(flat[active].value); }
+    else if (e.key === 'Escape') { setOpen(false); setAll(false); }
+  };
+
+  const mark = (label: string) => {
+    const i = q ? label.toLowerCase().indexOf(q) : -1;
+    if (all || i < 0) return label;
+    return <>{label.slice(0, i)}<strong>{label.slice(i, i + q.length)}</strong>{label.slice(i + q.length)}</>;
+  };
+
+  return (
+    <div className={`field trade-search ${error ? 'has-error' : ''}`}>
+      <div className="trade-label">
+        <label htmlFor="f-trade" className="field-label">Start typing to find your activity</label>
+        <button type="button" className="info-btn" aria-expanded={info} aria-controls={infoId} onClick={() => setInfo(o => !o)}>
+          <Icon.info size={18} /><span className="sr-only">How to choose your activity</span>
+        </button>
+        {info && (
+          <div className="info-pop" id={infoId} role="dialog" aria-label="How to choose your activity" onKeyDown={e => { if (e.key === 'Escape') setInfo(false); }}>
+            <button type="button" className="info-close" onClick={() => setInfo(false)} aria-label="Close"><Icon.cross size={16} /></button>
+            <p className="info-title">How to choose your activity</p>
+            <ol>
+              <li>Type what your business does, like “bakery”.</li>
+              <li>After two letters, matching activities appear.</li>
+              <li>Choose the one that fits most of your work.</li>
+              <li>Select Next.</li>
+            </ol>
+            <p><strong>Can’t find a match?</strong> Choose “Something else” from the full list and tell us what you sell.</p>
+          </div>
+        )}
+      </div>
+      {error && <p id="f-trade-err" className="field-error"><Icon.alert size={16} /> {error}</p>}
+      <div className="trade-combo">
+        <input
+          ref={input}
+          id="f-trade"
+          className="input"
+          role="combobox"
+          aria-expanded={showList}
+          aria-controls={listId}
+          aria-autocomplete="list"
+          aria-activedescendant={showList ? `${listId}-${flat[active]?.value}` : undefined}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? 'f-trade-err' : undefined}
+          placeholder="What does your business do?"
+          autoComplete="off"
+          value={text}
+          onChange={e => { setText(e.target.value); setOpen(true); setAll(false); setActive(0); if (value) onChange(''); }}
+          onFocus={() => { if (q.length >= 2 && !value) setOpen(true); }}
+          onBlur={() => setTimeout(() => { setOpen(false); setAll(false); }, 120)}
+          onKeyDown={onKey}
+        />
+        {value && <span className="trade-ok" aria-hidden="true"><Icon.check size={16} /></span>}
+        {showList && (
+          <div className="trade-list" id={listId} role="listbox" aria-label="Business activities">
+            {groups.map(g => (
+              <div key={g.title} role="group" aria-label={g.title}>
+                <p className="trade-group" aria-hidden="true">{g.title}</p>
+                {g.items.map(t => {
+                  const i = flat.indexOf(t);
+                  return (
+                    <div key={t.value} id={`${listId}-${t.value}`} role="option" aria-selected={i === active}
+                      className={`trade-opt ${i === active ? 'is-active' : ''}`}
+                      onMouseDown={e => e.preventDefault()} onMouseEnter={() => setActive(i)} onClick={() => pick(t.value)}>
+                      {mark(t.label)}
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+      <button type="button" className="link-btn trade-all" onClick={() => { setAll(true); setOpen(true); setActive(0); input.current?.focus(); }}>
+        Or choose from our full list of activities
+      </button>
+    </div>
+  );
+}
+
+function SelectField({ id, label, value, onChange, options, placeholder, error }: {
+  id: string; label: string; value: string; onChange: (v: string) => void; options: { value: string; label: string }[]; placeholder: string; error?: string;
+}) {
+  return (
+    <div className={`field ${error ? 'has-error' : ''}`} id={`fs-${id.replace(/^f-/, '')}`}>
+      <label htmlFor={id} className="field-label">{label}</label>
+      {error && <p id={`${id}-err`} className="field-error"><Icon.alert size={16} /> {error}</p>}
+      <div className="input-wrap select-wrap">
+        <select id={id} className="input select" value={value} onChange={e => onChange(e.target.value)} aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-err` : undefined}>
+          <option value="" disabled>{placeholder}</option>
+          {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+        </select>
+      </div>
+    </div>
+  );
+}
+
 function Progress({ step, total, answers }: { step: number; total: number; answers: Answers }) {
-  // A segment fills as soon as that question's answers are all valid, so the bar
-  // is full once every field is filled in, not only after reaching the check step.
+  // A segment fills as soon as that step's answers are all valid.
   const complete = STEPS.slice(0, total).map(st => Object.keys(validate(st.id, answers)).length === 0);
   const done = complete.filter(Boolean).length;
   return (
@@ -197,32 +378,35 @@ function Progress({ step, total, answers }: { step: number; total: number; answe
 
 function CoverStep({ a, set, errors }: { a: Answers; set: <K extends keyof Answers>(k: K, v: Answers[K]) => void; errors: Errors }) {
   return (
-    <fieldset className={`field ${errors.cover ? 'has-error' : ''}`} id="fs-cover">
-      <legend className="sr-only">Covers</legend>
-      {errors.cover && <p className="field-error"><Icon.alert size={16} /> {errors.cover}</p>}
-      <div className="cover-cards">
-        <label className={`cover-card ${a.coverPL ? 'is-on' : ''}`}>
-          <input type="checkbox" checked={a.coverPL} onChange={e => set('coverPL', e.target.checked)} />
-          <span className="cover-check" aria-hidden="true"><Icon.check size={14} /></span>
-          <span className="cover-body">
-            <span className="cover-title">Public liability <span className="cover-limit mono">up to £1,000,000</span></span>
-            <span className="cover-desc">If a customer slips on a wet floor, or something you sold makes them ill, this pays for legal costs and compensation.</span>
-          </span>
-        </label>
-        <label className={`cover-card ${a.coverEquip ? 'is-on' : ''}`}>
-          <input type="checkbox" checked={a.coverEquip} onChange={e => set('coverEquip', e.target.checked)} />
-          <span className="cover-check" aria-hidden="true"><Icon.check size={14} /></span>
-          <span className="cover-body">
-            <span className="cover-title">Business equipment <span className="cover-limit mono">£15,000</span></span>
-            <span className="cover-desc">Repairs or replaces ovens, mixers, display fridges and tills if they’re damaged or stolen. You pay the first <strong>£250</strong> of each claim.</span>
-            <span className="cover-excl"><Icon.cross size={14} /> <span><strong>Not covered: stock spoilage.</strong> If a fridge breaks, we fix the fridge, but not the food that goes off inside it.</span></span>
-          </span>
-        </label>
+    <>
+      <fieldset className={`field ${errors.cover ? 'has-error' : ''}`} id="fs-cover">
+        <legend className="sr-only">Covers</legend>
+        {errors.cover && <p className="field-error"><Icon.alert size={16} /> {errors.cover}</p>}
+        <div className="cover-rows">
+          <label className={`cover-row ${a.coverPL ? 'is-on' : ''}`}>
+            <input type="checkbox" checked={a.coverPL} onChange={e => set('coverPL', e.target.checked)} />
+            <span className="cover-check" aria-hidden="true"><Icon.check size={14} /></span>
+            <span className="cover-title">Public liability</span>
+            <span className="cover-limit">Up to £1,000,000</span>
+          </label>
+          <label className={`cover-row ${a.coverEquip ? 'is-on' : ''}`}>
+            <input type="checkbox" checked={a.coverEquip} onChange={e => set('coverEquip', e.target.checked)} />
+            <span className="cover-check" aria-hidden="true"><Icon.check size={14} /></span>
+            <span className="cover-title">Business equipment</span>
+            <span className="cover-limit">£15,000, £250 excess</span>
+          </label>
+        </div>
+      </fieldset>
+      <div className="row">
+        {a.coverEquip && <Field id="f-equipmentAmount" label="Cost to replace your equipment" prefix="£" inputMode="numeric" value={a.equipmentAmount} onChange={e => set('equipmentAmount', e.target.value)} error={errors.equipmentAmount} />}
+        <Field id="f-startDate" label="When should cover start?" type="date" min="2026-12-07" value={a.startDate} onChange={e => set('startDate', e.target.value)} error={errors.startDate} />
       </div>
-      {a.coverEquip && (
-        <Field id="f-equipmentAmount" label="How much would it cost to replace all your equipment?" hint="New-for-old value. Willow Bakery’s is £15,000." prefix="£" inputMode="numeric" value={a.equipmentAmount} onChange={e => set('equipmentAmount', e.target.value)} error={errors.equipmentAmount} width="sm" />
-      )}
-    </fieldset>
+      <p className="build-note">
+        {a.startDate === '2026-12-07'
+          ? <>Your 12-month policy runs until <strong>6 December 2027</strong>.</>
+          : <>Today is 7 December 2026. <button type="button" className="link-btn inline" onClick={() => set('startDate', '2026-12-07')}>Start today</button></>}
+      </p>
+    </>
   );
 }
 
@@ -230,29 +414,25 @@ function CheckAnswers({ s }: { s: State }) {
   const sections = slipSections(s.answers);
   return (
     <div className="check">
-      {sections.map(sec => {
-        const stepIndex = STEPS.findIndex(x => x.id === sec.lines[0].step);
-        return (
-          <section key={sec.title} className="check-section">
-            <div className="check-head">
-              <h2>{sec.title}</h2>
-            </div>
-            <dl>
-              {sec.lines.filter(l => l.value).map(l => {
-                const si = STEPS.findIndex(x => x.id === l.step);
-                return (
-                  <div key={l.key} className="check-row">
-                    <dt>{l.label}</dt>
-                    <dd>{l.value}</dd>
-                    <dd className="check-edit"><button type="button" className="link-btn" onClick={() => goStep(si, { fromCheck: true })}>Change<span className="sr-only"> {l.label.toLowerCase()}</span></button></dd>
-                  </div>
-                );
-              })}
-            </dl>
-            {stepIndex < 0 && null}
-          </section>
-        );
-      })}
+      {sections.map(sec => (
+        <section key={sec.title} className="check-section">
+          <div className="check-head">
+            <h2>{sec.title}</h2>
+          </div>
+          <dl>
+            {sec.lines.filter(l => l.value).map(l => {
+              const si = STEPS.findIndex(x => x.id === l.step);
+              return (
+                <div key={l.key} className="check-row">
+                  <dt>{l.label}</dt>
+                  <dd>{l.value}</dd>
+                  <dd className="check-edit"><button type="button" className="link-btn" onClick={() => goStep(si, { fromCheck: true })}>Change<span className="sr-only"> {l.label.toLowerCase()}</span></button></dd>
+                </div>
+              );
+            })}
+          </dl>
+        </section>
+      ))}
     </div>
   );
 }
