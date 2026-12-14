@@ -1269,3 +1269,11 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 }
 .demo-group .demo-quick { border-right: 0; border-left: 1px solid var(--line-2); }
 .demo-group .demo-quick { font-style: italic; }
+
+/* Round 8: the summary card reaches a little higher, over the roundel's pale inner ring; its bottom edge stays put */
+@media (min-width: 961px) {
+  .desk-card { padding-top: 38px; transform: translate(-50%, calc(-50% - 8px)); }
+}
+@media (max-height: 820px) and (min-width: 961px) {
+  .desk-card { padding-top: 32px; }
+}
