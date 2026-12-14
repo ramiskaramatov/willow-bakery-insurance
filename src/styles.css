@@ -555,7 +555,7 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 @keyframes hero-cue { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 70% { transform: translateY(12px); opacity: 0; } 100% { transform: translateY(12px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .hero-cue-dot { animation: none; } }
 
-.hero-about { position: absolute; right: clamp(20px, 5vw, 72px); bottom: 16px; display: flex; align-items: baseline; gap: 12px; font-size: 12px; line-height: 1.5; color: color-mix(in srgb, var(--ivory) 72%, transparent); opacity: var(--offer); text-shadow: 0 1px 12px color-mix(in srgb, var(--obsidian) 70%, transparent); }
+.hero-about { position: absolute; right: 24px; bottom: 16px; text-align: right; display: flex; align-items: baseline; gap: 12px; font-size: 12px; line-height: 1.5; color: color-mix(in srgb, var(--ivory) 72%, transparent); opacity: var(--offer); text-shadow: 0 1px 12px color-mix(in srgb, var(--obsidian) 70%, transparent); }
 .hero-about:focus-within { opacity: 1; }
 
 /* Reduced motion: one still frame, the offer already in place. */
