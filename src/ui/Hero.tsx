@@ -87,7 +87,7 @@ export function Hero({ onStart, onDone }: { onStart: () => void; onDone: () => v
           <p className="hero-time">Get a tailored quote that fits your business’ needs in minutes.</p>
           <button type="button" className="hero-cta" onClick={start} aria-disabled={leaving || undefined}>
             Get a quote
-            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h9.5M7.5 3l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            <svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><path d="M1 7h18.5M15.5 3l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </button>
         </div>
 

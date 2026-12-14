@@ -582,15 +582,17 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 .hero-time { margin-top: 40px; max-width: 54ch; font-size: 14px; line-height: 1.6; color: color-mix(in srgb, var(--limestone) 65%, var(--ivory)); }
 
 /* Get a quote: light and editorial, a thin limestone outline that fills ivory on hover. */
-.hero-cta { margin-top: 36px; display: inline-flex; align-items: center; gap: 12px; padding: 10px 16px 10px 20px; border-radius: 5px;
+.hero-cta { margin-top: 36px; display: inline-flex; align-items: center; gap: 12px; padding: 10px 20px 10px 20px; border-radius: 5px;
   background: transparent; color: var(--ivory); border: 1px solid var(--gold);
   font: inherit; font-size: 14px; font-weight: 400; letter-spacing: .01em; cursor: pointer;
   transition: background-color .25s var(--ease), color .25s var(--ease), border-color .25s var(--ease); }
-.hero-cta svg { color: var(--gold); transition: transform .25s var(--ease), color .25s var(--ease); }
+/* The arrow glides on hover: a longer travel on a soft ease-out, so the move reads clearly. */
+.hero-cta svg { color: var(--gold); transition: transform .45s cubic-bezier(0.23, 1, 0.32, 1), color .25s var(--ease); }
 /* Hover fills with a light gold so the obsidian words keep AA contrast (about 5.5:1). */
 .hero-cta:hover { --cta-fill: color-mix(in srgb, var(--gold) 60%, var(--limestone)); background: var(--cta-fill); color: var(--obsidian); border-color: var(--cta-fill); }
 .hero-cta:hover svg { color: var(--obsidian); }
-.hero-cta:hover svg { transform: translateX(2px); }
+@media (hover: hover) and (pointer: fine) { .hero-cta:hover svg { transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) { .hero-cta:hover svg { transform: none; } }
 .hero-cta:active { transform: translateY(1px); }
 .hero-cta:focus-visible { outline: 2px solid var(--ivory); outline-offset: 3px; }
 .hero-cta[aria-disabled] { cursor: default; }
