@@ -1714,3 +1714,6 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 /* "Not yet priced" beside a changed answer: the same terracotta ⚠ text as the out-of-date warning, no capsule. */
 .stale-flag { display: inline-flex; align-items: center; gap: 5px; margin-left: 10px; color: var(--terracotta-ink); font-size: 13px; font-weight: 500; vertical-align: middle; }
 .stale-flag svg { flex: none; color: var(--err); }
+/* Same look as a field error message: circled ! and terracotta text at regular weight. */
+.stale-flag { font-weight: 400; font-size: 13px; gap: 6px; color: var(--err); }
+.stale-flag svg { color: currentColor; }

@@ -90,7 +90,7 @@ export function QuoteView({ s, onEdit }: { s: State; onEdit: () => void }) {
             <button type="button" className="link-btn qv-change" onClick={onEdit} disabled={status === 'recalculating'}><Icon.pencil /> Change answers</button>
           </div>
           <dl className="flow-terms">
-            <div><dt>Employees</dt><dd>{s.answers.employees}{status === 'stale' && <span className="stale-flag"><Icon.alert size={14} /> not yet priced</span>}</dd></div>
+            <div><dt>Employees</dt><dd>{s.answers.employees}{status === 'stale' && <span className="stale-flag"><Icon.alertCircle size={13} /> Not yet priced</span>}</dd></div>
             <div><dt>Turnover</dt><dd>£{Number(s.answers.turnover.replace(/[,£\s]/g, '')).toLocaleString('en-GB')}</dd></div>
             <div><dt>Premises</dt><dd>{s.answers.line1}, {s.answers.town}</dd></div>
           </dl>
