@@ -144,7 +144,7 @@ export function createGlassMosaic(host: HTMLElement, slabEl: HTMLElement, img: H
   if (!renderer.getContext()) return null;
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   renderer.toneMapping = NeutralToneMapping;
-  renderer.toneMappingExposure = 1.2; // Neutral keeps the tesserae's own colour, where ACES washed them pale
+  renderer.toneMappingExposure = 1.284; // Neutral keeps the tesserae's own colour, where ACES washed them pale
   renderer.outputColorSpace = SRGBColorSpace;
   const canvas = renderer.domElement;
   canvas.setAttribute('aria-hidden', 'true');
