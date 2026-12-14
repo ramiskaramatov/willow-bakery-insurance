@@ -32,7 +32,8 @@ export function DeskPanel({ s, onEdit }: { s: State; onEdit: () => void }) {
   useCentredRoundel(art, img, card);
 
   const title = s.policy ? 'Your policy' : q ? 'Your quote' : 'Your cover so far';
-  const status = s.policy ? 'Active'
+  // The reference sits in the header (not a new row), so the card keeps the same size on every page.
+  const status = s.policy ? `Active · ${POLICY.reference}`
     : voided ? 'Acceptance cancelled'
     : !q ? null
     : s.quoteStatus === 'stale' ? 'Price out of date'
@@ -49,7 +50,6 @@ export function DeskPanel({ s, onEdit }: { s: State; onEdit: () => void }) {
   type Row = { label: string; value: string | null; edit?: boolean };
   const groups: { title: string; rows: Row[] }[] = [
     { title: 'Business', rows: [
-      ...(s.policy ? [{ label: 'Reference', value: POLICY.reference }] : []),
       { label: 'Name', value: business },
       { label: 'Premises', value: premises },
       { label: 'Equipment kept', value: a.equipmentOnSite === 'yes' ? 'On the premises' : a.equipmentOnSite === 'no' ? 'Somewhere else' : null },
