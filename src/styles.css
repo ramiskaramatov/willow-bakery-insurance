@@ -576,16 +576,20 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 .hero-offer { cursor: default; position: absolute; z-index: 2; left: clamp(20px, 5vw, 72px); top: 50%; transform: translateY(-46%); width: min(520px, 36vw); transition: opacity .4s ease; }
 .hero.is-leaving .hero-offer, .hero.is-leaving .hero-about { opacity: 0; }
 .hero-title { font-family: var(--serif); font-weight: 300; font-size: clamp(40px, 4.2vw, 62px); line-height: 1.08; letter-spacing: -.005em; color: var(--ivory); text-wrap: balance; }
-.hero-text { margin-top: 24px; max-width: 54ch; font-size: 16px; line-height: 1.7; color: color-mix(in srgb, var(--ivory) 88%, transparent); text-wrap: pretty; }
+/* The gold rule from the form's 'Why we’re asking' card, as the landing's accent. */
+.hero-title::after { content: ''; display: block; width: 44px; height: 2px; margin-top: 22px; background: var(--gold); border-radius: 1px; }
+.hero-text { margin-top: 24px; max-width: 54ch; font-size: 17.5px; line-height: 1.7; color: color-mix(in srgb, var(--ivory) 88%, transparent); text-wrap: pretty; }
 .hero-time { margin-top: 40px; max-width: 54ch; font-size: 14px; line-height: 1.6; color: var(--limestone); }
 
 /* Get a quote: light and editorial, a thin limestone outline that fills ivory on hover. */
 .hero-cta { margin-top: 36px; display: inline-flex; align-items: center; gap: 12px; padding: 10px 16px 10px 20px; border-radius: 5px;
-  background: transparent; color: var(--ivory); border: 1px solid color-mix(in srgb, var(--limestone) 80%, transparent);
-  font: inherit; font-size: 15px; font-weight: 400; letter-spacing: .01em; cursor: pointer;
+  background: color-mix(in srgb, var(--gold) 14%, transparent); color: var(--ivory); border: 1px solid var(--gold);
+  font: inherit; font-size: 14px; font-weight: 400; letter-spacing: .01em; cursor: pointer;
   transition: background-color .25s var(--ease), color .25s var(--ease), border-color .25s var(--ease); }
-.hero-cta svg { transition: transform .25s var(--ease); }
-.hero-cta:hover { background: var(--ivory); color: var(--obsidian); border-color: var(--ivory); }
+.hero-cta svg { color: var(--gold); transition: transform .25s var(--ease), color .25s var(--ease); }
+/* Hover fills with a light gold so the obsidian words keep AA contrast (about 5.5:1). */
+.hero-cta:hover { --cta-fill: color-mix(in srgb, var(--gold) 60%, var(--limestone)); background: var(--cta-fill); color: var(--obsidian); border-color: var(--cta-fill); }
+.hero-cta:hover svg { color: var(--obsidian); }
 .hero-cta:hover svg { transform: translateX(2px); }
 .hero-cta:active { transform: translateY(1px); }
 .hero-cta:focus-visible { outline: 2px solid var(--ivory); outline-offset: 3px; }
@@ -605,8 +609,10 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 @media (max-width: 600px) {
   .hero-nav, .topbar-inner { padding: 12px 16px; }
   .hero-logo .portrait, .topbar .portrait { width: 28px; height: 28px; }
+  .hero-logo .wordmark, .topbar .wordmark { height: 18px; }
+  .hero-logo .logo-motto, .topbar .logo-motto { font-size: 9px; }
   .hero-title { font-size: 36px; }
-  .hero-text { font-size: 15px; }
+  .hero-text { font-size: 16px; }
   .hero-cta { margin-top: 28px; }
 }
 @media print { .hero { display: none !important; } }

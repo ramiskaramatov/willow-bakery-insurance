@@ -1,5 +1,5 @@
 import {
-  ACESFilmicToneMapping, Color, DirectionalLight, ExtrudeGeometry, Group, Mesh, MeshPhysicalMaterial, PerspectiveCamera,
+  NeutralToneMapping, Color, DirectionalLight, ExtrudeGeometry, Group, Mesh, MeshPhysicalMaterial, PerspectiveCamera,
   Plane, PMREMGenerator, Raycaster, Scene, Shape, SRGBColorSpace, Texture, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -131,8 +131,8 @@ export function createGlassMosaic(host: HTMLElement, slabEl: HTMLElement, img: H
   try { renderer = new WebGLRenderer({ antialias: true, alpha: true }); } catch { return null; }
   if (!renderer.getContext()) return null;
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
-  renderer.toneMapping = ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
+  renderer.toneMapping = NeutralToneMapping;
+  renderer.toneMappingExposure = 1.05; // Neutral keeps the tesserae's own colour, where ACES washed them pale
   renderer.outputColorSpace = SRGBColorSpace;
   const canvas = renderer.domElement;
   canvas.setAttribute('aria-hidden', 'true');
@@ -141,7 +141,7 @@ export function createGlassMosaic(host: HTMLElement, slabEl: HTMLElement, img: H
   const scene = new Scene();
   const pmrem = new PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.42;
+  scene.environmentIntensity = 0.34;
   const key = new DirectionalLight(new Color('#f3efe6'), 1.4);
   key.position.set(-1, 1.2, 1.4);
   scene.add(key);
@@ -157,8 +157,11 @@ export function createGlassMosaic(host: HTMLElement, slabEl: HTMLElement, img: H
 
   // The pointer, in world units on the slab plane; and the glow strength that follows it in and out.
   const glow = { pos: new Vector3(1e5, 1e5, 0), k: 0, want: 0, S: 1 };
-  const injectGlow = (m: MeshPhysicalMaterial) => {
+  const injectGlow = (m: MeshPhysicalMaterial, print = false) => {
+    m.customProgramCacheKey = () => (print ? 'glass-print' : 'glass-side');
     m.onBeforeCompile = sh => {
+      // The old photograph is dusty: lift its colour a little so the ochres and terracottas read.
+      if (print) sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\nfloat lum = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));\ndiffuseColor.rgb = max(mix(vec3(lum), diffuseColor.rgb, 1.2), 0.0) * vec3(1.03, 1.0, 0.97);');
       sh.uniforms.uGlowPos = { value: glow.pos };
       sh.uniforms.uGlow = { value: 0 };
       sh.uniforms.uGlowR = { value: 300 };
@@ -206,7 +209,7 @@ export function createGlassMosaic(host: HTMLElement, slabEl: HTMLElement, img: H
       }
       uv.needsUpdate = true;
       const cap = new MeshPhysicalMaterial({ map: tex, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.08, specularIntensity: 0.8, iridescence: 0.3, iridescenceIOR: 1.3, iridescenceThicknessRange: [250, 650], envMapIntensity: 1, transparent: true });
-      injectGlow(cap);
+      injectGlow(cap, true);
       const mesh = new Mesh(geo, [cap, side]);
       mesh.position.set(cx, cy, 0);
       mesh.userData.i = i;
