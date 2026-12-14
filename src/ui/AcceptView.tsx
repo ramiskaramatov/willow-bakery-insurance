@@ -25,7 +25,6 @@ export function AcceptView({ s, onEdit }: { s: State; onEdit: () => void }) {
   return (
     <div className="stage">
       <div className="question">
-        <button type="button" className="link-btn back" onClick={() => goView('quote')}><Icon.arrowLeft /> Back to quote</button>
         <h1 ref={h1} tabIndex={-1}>Review and accept</h1>
         <p className="lede">Check your cover and payments. You won’t be charged until the next step.</p>
 
@@ -66,11 +65,12 @@ export function AcceptView({ s, onEdit }: { s: State; onEdit: () => void }) {
         </label>
         {nudge && !accepted && <p id="accept-err" className="field-error" role="alert"><Icon.alert size={16} /> Tick the box to accept the quote before paying.</p>}
 
-        <div className="actions">
+        <footer className="page-foot">
+          <button type="button" className="link-btn foot-back" onClick={() => goView('quote')}><Icon.chevronLeft /> Back to quote</button>
           <button className="btn btn-primary" onClick={() => (accepted ? goView('checkout') : setNudge(true))}>
             Continue to payment <Icon.arrowRight />
           </button>
-        </div>
+        </footer>
       </div>
     </div>
   );

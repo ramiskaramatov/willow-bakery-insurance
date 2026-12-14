@@ -84,13 +84,15 @@ export function QuoteView({ s, onEdit }: { s: State; onEdit: () => void }) {
           </dl>
         </section>
 
-        <div className="actions">
+        <p className="fine">Cover would run {longDate(POLICY.start)} to {longDate(POLICY.end)}.</p>
+        <footer className="page-foot">
+          {status !== 'current'
+            ? <p id="buy-blocked" className="foot-note"><Icon.lock /> {status === 'stale' ? 'Available once your price is up to date.' : 'Available once repricing finishes.'}</p>
+            : <span />}
           <button className="btn btn-primary" disabled={status !== 'current'} onClick={() => goView('accept')} aria-describedby={status !== 'current' ? 'buy-blocked' : undefined}>
             Review and accept <Icon.arrowRight />
           </button>
-          {status !== 'current' && <p id="buy-blocked" className="muted small"><Icon.lock /> {status === 'stale' ? 'Available once your price is up to date.' : 'Available once repricing finishes.'}</p>}
-        </div>
-        <p className="fine">Cover would run {longDate(POLICY.start)} to {longDate(POLICY.end)}.</p>
+        </footer>
       </div>
     </div>
   );

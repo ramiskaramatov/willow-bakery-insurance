@@ -54,11 +54,11 @@ export type StepId = 'business' | 'premises' | 'team' | 'cover' | 'about' | 'che
 
 /** Five short steps, each one screen, then a review. `short` names the step in the eyebrow. */
 export const STEPS: { id: StepId; label: string; short: string }[] = [
-  { id: 'business', label: 'Your business', short: 'Your business' },
-  { id: 'premises', label: 'Where you trade', short: 'Premises' },
-  { id: 'team', label: 'Your team', short: 'Team' },
-  { id: 'cover', label: 'Your cover', short: 'Cover' },
-  { id: 'about', label: 'About you', short: 'About you' },
+  { id: 'business', label: 'Business activity', short: 'Your business' },
+  { id: 'premises', label: 'Premises', short: 'Premises' },
+  { id: 'team', label: 'Employees and turnover', short: 'Team' },
+  { id: 'cover', label: 'Cover', short: 'Cover' },
+  { id: 'about', label: 'Contact details', short: 'About you' },
   { id: 'check', label: 'Check your answers', short: 'Review' },
 ];
 

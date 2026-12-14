@@ -22,6 +22,9 @@ export const Icon = {
   pencil: () => (
     <svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" d="m13.5 3.5 3 3L7 16H4v-3l9.5-9.5Z"/></svg>
   ),
+  alertCircle: (p: { size?: number }) => (
+    <svg width={p.size ?? 18} height={p.size ?? 18} viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.2" fill="none" stroke="currentColor" strokeWidth="1.5"/><path fill="currentColor" d="M9.2 5.2h1.6v6.2H9.2zM10 12.9a1.05 1.05 0 1 1 0 2.1 1.05 1.05 0 0 1 0-2.1Z"/></svg>
+  ),
   info: (p: { size?: number }) => (
     <svg width={p.size ?? 18} height={p.size ?? 18} viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.2" fill="none" stroke="currentColor" strokeWidth="1.8"/><path fill="currentColor" d="M9.1 9h1.8v5.5H9.1zM10 5.2a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2Z"/></svg>
   ),
@@ -42,22 +45,21 @@ type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
   note?: ReactNode;
   prefix?: string;
   width?: 'full' | 'md' | 'sm' | 'xs';
-  /** The label sits inside the field and moves to the top left once you focus or type; hint and error go underneath. */
-  float?: boolean;
-  /** With float: shows a × inside the filled field that empties it. */
-  onClear?: () => void;
+  /** The clean style: a small label above, one line underneath, a hint or the error below. */
+  line?: boolean;
 };
 
-export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field({ label, hint, error, note, prefix, width = 'full', id, className, float, onClear, ...rest }, ref) {
+export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field({ label, hint, error, note, prefix, width = 'full', id, className, line, ...rest }, ref) {
   const auto = useId();
   const fid = id ?? auto;
   const hintId = hint ? `${fid}-hint` : undefined;
   const errId = error ? `${fid}-err` : undefined;
-  if (float) {
-    const filled = rest.type === 'date' || String(rest.value ?? '') !== '';
+  if (line) {
+    // A label above, one line underneath, and one message below: a hint, or the error in its place.
     return (
-      <div className={`field ff ${filled ? 'has-value' : ''} ${error ? 'has-error' : ''} ${className ?? ''}`}>
-        <div className={`input-wrap ff-box w-${width}`}>
+      <div className={`field lf ${error ? 'has-error' : ''} ${className ?? ''}`}>
+        <label htmlFor={fid} className="lf-label">{label}</label>
+        <div className={`input-wrap lf-box w-${width}`}>
           {prefix && <span className="input-prefix" aria-hidden="true">{prefix}</span>}
           <input
             ref={ref}
@@ -67,17 +69,10 @@ export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field({ l
             aria-describedby={(error ? errId : hintId) || undefined}
             {...rest}
           />
-          <label htmlFor={fid} className="ff-label">{label}</label>
-          {onClear && rest.type !== 'date' && String(rest.value ?? '') !== '' && (
-            <button type="button" className="ff-clear"
-              onClick={e => { onClear(); (e.currentTarget.parentElement?.querySelector('input') as HTMLInputElement | null)?.focus(); }}>
-              <Icon.cross size={14} /><span className="sr-only">Clear {label.toLowerCase()}</span>
-            </button>
-          )}
         </div>
         {error
-          ? <p id={errId} className="ff-msg is-error">{error}</p>
-          : hint ? <p id={hintId} className="ff-msg">{hint}</p> : null}
+          ? <p id={errId} className="lf-msg is-error"><Icon.alertCircle size={15} /> {error}</p>
+          : hint ? <p id={hintId} className="lf-msg"><Icon.info size={15} /> {hint}</p> : null}
       </div>
     );
   }
@@ -102,16 +97,16 @@ export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field({ l
   );
 });
 
-export function Choices<T extends string>({ legend, hint, name, value, onChange, options, error, columns = 1 }: {
+export function Choices<T extends string>({ legend, hint, name, value, onChange, options, error, columns = 1, line }: {
   legend: string; hint?: string; name: string; value: T | ''; onChange: (v: T) => void;
-  options: { value: T; label: string; hint?: string }[]; error?: string; columns?: 1 | 2;
+  options: { value: T; label: string; hint?: string }[]; error?: string; columns?: 1 | 2; line?: boolean;
 }) {
   const id = useId();
   return (
-    <fieldset className={`field choices ${error ? 'has-error' : ''}`} aria-describedby={[hint && `${id}-h`, error && `${id}-e`].filter(Boolean).join(' ') || undefined} id={`fs-${name}`}>
-      <legend className="field-label">{legend}</legend>
-      {hint && <p id={`${id}-h`} className="field-hint">{hint}</p>}
-      {error && <p id={`${id}-e`} className="field-error"><Icon.alert size={16} /> {error}</p>}
+    <fieldset className={`field choices ${line ? 'lf' : ''} ${error ? 'has-error' : ''}`} aria-describedby={[hint && `${id}-h`, error && `${id}-e`].filter(Boolean).join(' ') || undefined} id={`fs-${name}`}>
+      <legend className={line ? 'lf-label' : 'field-label'}>{legend}</legend>
+      {!line && hint && <p id={`${id}-h`} className="field-hint">{hint}</p>}
+      {!line && error && <p id={`${id}-e`} className="field-error"><Icon.alert size={16} /> {error}</p>}
       <div className={`choice-grid cols-${columns}`}>
         {options.map(o => (
           <label key={o.value} className={`choice ${value === o.value ? 'is-on' : ''}`}>
@@ -124,6 +119,9 @@ export function Choices<T extends string>({ legend, hint, name, value, onChange,
           </label>
         ))}
       </div>
+      {line && (error
+        ? <p id={`${id}-e`} className="lf-msg is-error"><Icon.alertCircle size={15} /> {error}</p>
+        : hint ? <p id={`${id}-h`} className="lf-msg"><Icon.info size={15} /> {hint}</p> : null)}
     </fieldset>
   );
 }

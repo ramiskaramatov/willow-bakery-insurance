@@ -63,21 +63,28 @@ export function Checkout({ s }: { s: State }) {
   return (
     <div className="stage">
       <form className="question" onSubmit={submit} noValidate aria-busy={busy}>
-        <button type="button" className="link-btn back" onClick={() => goView('accept')} disabled={busy}><Icon.arrowLeft /> Back</button>
         <h1 ref={h1} tabIndex={-1}>Pay your first {gbp(q.monthly)}</h1>
         <p className="lede">Then {gbp(q.monthly)} on the 7th of each month. {gbp(q.monthly * 12)} in total, no fees.</p>
 
-        <div className="test-banner" role="note">
-          <span className="test-chip">Test mode</span>
-          <div>
-            <p><strong>No real money moves.</strong> Use a test card:</p>
-            <ul>
-              <li><button type="button" className="link-btn inline mono" onClick={() => applyTestCard(TEST_CARD.success)} disabled={busy}>{TEST_CARD.success}</button> pays successfully</li>
-              <li><button type="button" className="link-btn inline mono" onClick={() => applyTestCard(TEST_CARD.decline)} disabled={busy}>{TEST_CARD.decline}</button> is declined</li>
-            </ul>
-            <p className="small">Any name, expiry {TEST_CARD.expiry}, CVC {TEST_CARD.cvc}.</p>
+        <fieldset className="pay-cards" disabled={busy}>
+          <legend className="lf-label">Choose a test card</legend>
+          <div className="pay-card-grid">
+            {[
+              { num: TEST_CARD.success, title: 'Payment succeeds', last: TEST_CARD.success.slice(-4) },
+              { num: TEST_CARD.decline, title: 'Card is declined', last: TEST_CARD.decline.slice(-4) },
+            ].map(t => {
+              const on = c.number === t.num;
+              return (
+                <button key={t.num} type="button" className={`pay-card ${on ? 'is-on' : ''}`} aria-pressed={on} onClick={() => applyTestCard(t.num)}>
+                  <span className="pay-card-brand" aria-hidden="true">VISA</span>
+                  <span className="pay-card-num mono">•••• {t.last}</span>
+                  <span className="pay-card-title">{t.title}</span>
+                </button>
+              );
+            })}
           </div>
-        </div>
+          <p className="test-note"><span className="test-chip">Test mode</span> No real money moves. Pick a card to fill it in, or type any test number. Expiry {TEST_CARD.expiry}, CVC {TEST_CARD.cvc}.</p>
+        </fieldset>
 
         {s.payment.status === 'failed' && (
           <div className="callout callout-warn" role="alert" tabIndex={-1} ref={alertRef}>
@@ -91,20 +98,25 @@ export function Checkout({ s }: { s: State }) {
 
         <fieldset className="card-fields" disabled={busy}>
           <legend className="sr-only">Card details</legend>
-          <Field id="card-name" label="Name on card" value={c.name} onChange={e => set('name', e.target.value)} error={errors.name} autoComplete="cc-name" />
-          <Field id="card-number" label="Card number" inputMode="numeric" value={c.number} onChange={e => set('number', fmtCard(e.target.value))} error={errors.number} autoComplete="cc-number" className="mono-input" placeholder="1234 1234 1234 1234" />
           <div className="row">
-            <Field id="card-expiry" label="Expiry" placeholder="MM/YY" inputMode="numeric" value={c.expiry} onChange={e => set('expiry', fmtExp(e.target.value))} error={errors.expiry} autoComplete="cc-exp" width="xs" />
-            <Field id="card-cvc" label="CVC" inputMode="numeric" value={c.cvc} onChange={e => set('cvc', e.target.value.replace(/\D/g, '').slice(0, 3))} error={errors.cvc} autoComplete="cc-csc" width="xs" />
+            <Field line id="card-number" label="Card number" hint="The 16 digits on the front" inputMode="numeric" value={c.number} onChange={e => set('number', fmtCard(e.target.value))} error={errors.number} autoComplete="cc-number" className="mono-input" />
+            <Field line id="card-expiry" label="Expiry" hint="MM/YY" inputMode="numeric" value={c.expiry} onChange={e => set('expiry', fmtExp(e.target.value))} error={errors.expiry} autoComplete="cc-exp" />
+          </div>
+          <div className="row">
+            <Field line id="card-name" label="Name on card" hint="As it’s printed on the card" value={c.name} onChange={e => set('name', e.target.value)} error={errors.name} autoComplete="cc-name" />
+            <Field line id="card-cvc" label="CVC" hint="The 3 digits on the back" inputMode="numeric" value={c.cvc} onChange={e => set('cvc', e.target.value.replace(/\D/g, '').slice(0, 3))} error={errors.cvc} autoComplete="cc-csc" />
           </div>
         </fieldset>
 
-        <div className="actions">
-          <button type="submit" className="btn btn-primary btn-pay" disabled={busy} aria-disabled={busy}>
-            {busy ? <><Spinner /> Processing payment…</> : s.payment.status === 'failed' ? <>Try again · pay {gbp(q.monthly)}</> : <><Icon.lock /> Pay {gbp(q.monthly)}</>}
-          </button>
-          <p className="muted small" aria-live="polite">{busy ? 'Don’t close this page. You won’t be charged twice.' : 'Your cover starts as soon as this payment succeeds.'}</p>
-        </div>
+        <footer className="page-foot">
+          <button type="button" className="link-btn foot-back" onClick={() => goView('accept')} disabled={busy}><Icon.chevronLeft /> Back</button>
+          <div className="pay-submit">
+            <p className="pay-due" aria-live="polite">{busy ? 'Don’t close this page. You won’t be charged twice.' : <><span className="mono">{gbp(q.monthly)}</span> due today</>}</p>
+            <button type="submit" className="btn btn-primary btn-pay" disabled={busy} aria-disabled={busy}>
+              {busy ? <><Spinner /> Authorising…</> : s.payment.status === 'failed' ? <>Try again <Icon.arrowRight /></> : <>Authorise payment <Icon.arrowRight /></>}
+            </button>
+          </div>
+        </footer>
       </form>
     </div>
   );
