@@ -5,7 +5,8 @@ import { createGlassMosaic, type GlassMosaic } from './glassMosaic';
 /**
  * The landing mosaic. The real Soteria mosaic stands whole from the start, printed on 30 thick
  * glass pieces. The cursor tilts and shakes it, the piece beneath lifts, and a soft gold glow
- * follows the pointer. Get a quote shatters the glass, then hands over to the first question.
+ * follows the pointer. Get a quote shatters the glass over the first question, already on its
+ * ivory page underneath, so the break itself is the way in.
  *
  * The words and the button are plain page content from the start. Reduced motion, or no WebGL,
  * gets the mosaic as a still photograph and goes straight to the questions.
@@ -19,7 +20,7 @@ const focus = () => window.innerWidth > 900 ? { ...ROUNDEL, x: 0.66, y: 0.5, zoo
 
 const prefersStill = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-export function Hero({ onStart }: { onStart: () => void }) {
+export function Hero({ onStart, onDone }: { onStart: () => void; onDone: () => void }) {
   const frameEl = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const slab = useRef<HTMLDivElement>(null);
@@ -58,13 +59,15 @@ export function Hero({ onStart }: { onStart: () => void }) {
   const start = async () => {
     if (leaving) return;
     setLeaving(true);
-    if (glass.current) await glass.current.shatter();
+    // The first question goes in underneath at once, so the pieces fly away over it.
     window.scrollTo({ top: 0 });
     onStart();
+    if (glass.current) await glass.current.shatter();
+    onDone();
   };
 
   return (
-    <section className={`hero${still ? ' is-still' : ''}${leaving ? ' is-leaving' : ''}`} aria-labelledby="hero-title">
+    <section className={`hero${still ? ' is-still' : ''}${leaving ? ' is-leaving' : ''}`} aria-labelledby="hero-title" inert={leaving || undefined} aria-hidden={leaving || undefined}>
       <div ref={frameEl} className="hero-frame">
         <div ref={host} className="hero-media" />
         <div className="hero-falloff" aria-hidden="true" />

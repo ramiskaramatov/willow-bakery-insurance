@@ -542,8 +542,12 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 .hero { position: relative; background: var(--obsidian); color: var(--ivory); }
 .hero-frame { position: relative; height: 100svh; min-height: 600px; overflow: hidden; isolation: isolate; }
 .hero-media { position: absolute; inset: 0; z-index: 0; }
-.hero-media > canvas { position: absolute; inset: 0; display: block; transition: opacity .35s ease .55s; }
+.hero-media > canvas { position: absolute; inset: 0; display: block; transition: opacity .3s ease .5s; }
 .hero.is-leaving .hero-media > canvas { opacity: 0; }
+/* While the glass breaks, the landing floats over the first question with no background of its own. */
+.hero.is-leaving { position: fixed; inset: 0; z-index: 100; background: transparent; pointer-events: none; }
+.hero.is-leaving .hero-frame { height: 100%; min-height: 0; }
+.hero.is-leaving .hero-nav { visibility: hidden; } /* the page header is already in place underneath */
 /* The glass is drawn on the canvas; this box only says where it goes (and holds the still photo). */
 .hero-slab { position: absolute; z-index: 1; pointer-events: none; inset: 0; }
 .hero-slab > img { width: 100%; height: 100%; object-fit: cover; object-position: 47.8% 40%; display: block; transform: scale(1.4); transform-origin: 66% 50%; }
@@ -551,7 +555,7 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 .hero-falloff { position: absolute; z-index: 1; inset: 0; pointer-events: none;
   background: linear-gradient(90deg, color-mix(in srgb, var(--obsidian) 88%, transparent) 0%, color-mix(in srgb, var(--obsidian) 70%, transparent) 30%, color-mix(in srgb, var(--obsidian) 20%, transparent) 50%, transparent 62%),
     linear-gradient(180deg, color-mix(in srgb, var(--obsidian) 55%, transparent) 0%, transparent 14%, transparent 86%, color-mix(in srgb, var(--obsidian) 55%, transparent) 100%); }
-.hero.is-leaving .hero-falloff { opacity: 0; transition: opacity .5s ease .2s; }
+.hero.is-leaving .hero-falloff { opacity: 0; transition: opacity .3s ease; }
 /* A soft gold light that follows the cursor. */
 .hero-glow { position: absolute; z-index: 0; left: 0; top: 0; width: 560px; height: 560px; margin: -280px 0 0 -280px; pointer-events: none; border-radius: 50%;
   transform: translate(var(--gx, -999px), var(--gy, -999px));
