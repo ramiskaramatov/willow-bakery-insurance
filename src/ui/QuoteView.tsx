@@ -14,7 +14,7 @@ export function QuoteView({ s, onEdit }: { s: State; onEdit: () => void }) {
   const updated = !!prev && status === 'current';
 
   const sub = updated
-    ? <><strong>{q.monthly >= prev!.monthly ? 'Up' : 'Down'} {gbp(Math.abs(q.monthly - prev!.monthly))} a month</strong> because you now have {q.employees} employees, not {prev!.employees}. Your cover, excess and dates stay exactly the same.</>
+    ? <><strong>{q.monthly >= prev!.monthly ? 'Up' : 'Down'} {gbp(Math.abs(q.monthly - prev!.monthly))} a month</strong> because you now have {q.employees} employees, not {prev!.employees}.<br />Your cover, excess and dates stay exactly the same.</>
     : <>For public liability and business equipment cover, starting {longDate(s.answers.startDate)}.</>;
 
   return (

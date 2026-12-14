@@ -1685,3 +1685,11 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 .sheet .sheet-line .tip-pop { left: -14px; bottom: auto; top: calc(100% + 8px); transform: translate(0, -4px); max-width: min(300px, calc(100vw - 80px)); }
 .sheet .sheet-line .tip-pop::after { left: 22px; top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: var(--obsidian); }
 .sheet .sheet-line .tip:hover .tip-pop, .sheet .sheet-line .tip-btn:focus-visible + .tip-pop, .sheet .sheet-line .tip.is-open .tip-pop { transform: translate(0, 0); }
+/* Live card: everything visible with no inner scroll, whatever the price block holds. */
+@media (min-width: 961px) {
+  .desk-card { overflow: visible; max-height: none; padding-top: 26px; padding-bottom: 20px; }
+}
+@media (min-width: 961px) and (max-height: 820px) {
+  .desk-card { padding-top: 20px; padding-bottom: 16px; gap: 9px; }
+  .desk-card .desk-group { gap: 4px; padding-top: 9px; }
+}
