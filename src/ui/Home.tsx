@@ -9,19 +9,28 @@ import { Icon } from './kit';
 export function Home({ s, onRestart }: { s: State; onRestart: () => void }) {
   const h1 = useRef<HTMLHeadingElement>(null);
   const [confirm, setConfirm] = useState(false);
+  const name = s.answers.businessName.trim();
   useEffect(() => { h1.current?.focus({ preventScroll: true }); window.scrollTo({ top: 0 }); }, []);
   // The button row ends where the title's text ends, whatever the business name.
   const titleText = useRef<HTMLSpanElement>(null);
+  const ledeRef = useRef<HTMLParagraphElement>(null);
   const [rowWidth, setRowWidth] = useState<number | undefined>();
   useEffect(() => {
-    const measure = () => setRowWidth(titleText.current && window.innerWidth > 600 ? Math.ceil(titleText.current.getBoundingClientRect().width) : undefined);
+    // The row ends at the rightmost letter of the title or the intro, whichever reaches further.
+    const measure = () => {
+      const t = titleText.current, l = ledeRef.current;
+      if (!t || window.innerWidth <= 600) { setRowWidth(undefined); return; }
+      const left = t.getBoundingClientRect().left;
+      let right = t.getBoundingClientRect().right;
+      if (l) { const r = document.createRange(); r.selectNodeContents(l); for (const box of Array.from(r.getClientRects())) right = Math.max(right, box.right); }
+      setRowWidth(Math.ceil(right - left));
+    };
     measure();
     document.fonts?.ready.then(measure);
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
-  }, []);
+  }, [name]);
 
-  const name = s.answers.businessName.trim();
   const where = s.returnTo?.view ?? 'questions';
   const status = s.policy
     ? <>Your policy <strong className="mono">{s.policy.reference}</strong> is active.</>
@@ -33,7 +42,7 @@ export function Home({ s, onRestart }: { s: State; onRestart: () => void }) {
     <div className="stage">
       <div className="question">
         <h1 ref={h1} tabIndex={-1} className="home-title"><span ref={titleText}>{name ? `Insurance cover for ${name}` : 'Insurance cover for your business'}</span></h1>
-        <p className="lede">You’ve built something worth keeping. We protect it with clear cover and a fair price, so you can get on with running {name || 'your business'}.</p>
+        <p ref={ledeRef} className="lede">You’ve built something worth keeping. We protect it with clear cover and a fair price, so you can get on with running {name || 'your business'}.</p>
 
         <p className="home-status" role="status"><span className="home-saved-icon" aria-hidden="true"><Icon.check size={12} /></span><span>{status}</span></p>
 
