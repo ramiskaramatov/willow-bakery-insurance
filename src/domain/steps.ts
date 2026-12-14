@@ -131,7 +131,7 @@ export function firstIncomplete(a: Answers): number {
 }
 
 /** 7 Dec 2026: short enough to keep a date range on one line. */
-const shortDate = (iso: string) => longDate(iso).replace(/^(\d+ \w{3})\w*/, '$1');
+export const shortDate = (iso: string) => longDate(iso).replace(/^(\d+ \w{3})\w*/, '$1');
 
 export const money = (raw: string) => (raw && /^\d+$/.test(raw.replace(/[,£\s]/g, '')) ? gbp(Number(raw.replace(/[,£\s]/g, ''))) : raw);
 

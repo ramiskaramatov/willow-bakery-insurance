@@ -44,8 +44,8 @@ export async function armFailure(page: Page, label: string) {
 export async function acceptAndGoToCheckout(page: Page) {
   await page.getByRole('button', { name: /Review and accept/ }).click();
   await page.getByRole('checkbox', { name: /accept this quote/ }).check();
-  await page.getByRole('button', { name: /Continue to payment/ }).click();
-  await expect(page.getByRole('heading', { level: 1, name: /Pay your first/ })).toBeVisible();
+  await page.getByRole('button', { name: /Continue to checkout/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Checkout' })).toBeVisible();
 }
 
 export async function fillCard(page: Page, number: string) {

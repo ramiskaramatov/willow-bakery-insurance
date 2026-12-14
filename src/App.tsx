@@ -55,7 +55,8 @@ export default function App() {
 
   const openEdit = () => setSheet(true);
 
-  const restart = () => { if (homeLocked(getState())) return; resetAll(); history.replaceState({ view: 'questions', step: 0 }, '', '#q0'); setSheet(false); };
+  // Starting again goes back to the mosaic homepage, with a fresh quote waiting behind it.
+  const restart = () => { if (homeLocked(getState())) return; resetAll(); history.replaceState({ view: 'questions', step: 0 }, '', '#q0'); setSheet(false); window.scrollTo({ top: 0 }); setLanding('show'); };
 
   const step = STEPS[s.step];
 
@@ -63,7 +64,7 @@ export default function App() {
     <>
     {landing !== 'show' && <MotionConfig reducedMotion="user">
       <a href="#main" className="skip">Skip to main content</a>
-      <main id="main" className={`desk view-${s.view}`}>
+      <main id="main" className={`desk view-${s.view}${s.view !== 'home' ? ' is-flow' : ''}`}>
         <DeskPanel s={s} onEdit={openEdit} />
         <div className="desk-main">
           <div className="desk-content">

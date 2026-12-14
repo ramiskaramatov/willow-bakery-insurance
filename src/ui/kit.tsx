@@ -116,16 +116,19 @@ export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field({ l
       <label htmlFor={fid} className="field-label">{label}</label>
       {hint && <p id={hintId} className="field-hint">{hint}</p>}
       {error && <p id={errId} className="field-error"><Icon.alert size={16} /> {error}</p>}
+      <div className={suffix ? 'input-row' : undefined} style={suffix ? undefined : { display: 'contents' }}>
       <div className={`input-wrap w-${width}`}>
-        {prefix && <span className="input-prefix" aria-hidden="true">{prefix}</span>}
-        <input
-          ref={ref}
-          id={fid}
-          className={`input ${prefix ? 'with-prefix' : ''}`}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={[hintId, note ? `${fid}-note` : undefined, errId].filter(Boolean).join(' ') || undefined}
-          {...rest}
-        />
+          {prefix && <span className="input-prefix" aria-hidden="true">{prefix}</span>}
+          <input
+            ref={ref}
+            id={fid}
+            className={`input ${prefix ? 'with-prefix' : ''}`}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={[hintId, note ? `${fid}-note` : undefined, errId].filter(Boolean).join(' ') || undefined}
+            {...rest}
+          />
+        </div>
+        {suffix}
       </div>
       {note && <p id={`${fid}-note`} className="field-note">{note}</p>}
     </div>
@@ -302,4 +305,32 @@ export function DateField({ id, label, hint, value, min, today, onChange, error 
       {error && <ErrorMsg id={errId}>{error}</ErrorMsg>}
     </div>
   );
+}
+
+/**
+ * The page frame every screen after the questions shares with them: the small gold line at the
+ * top, the serif title and its intro in the same place and size, and the actions on the line at
+ * the bottom.
+ */
+export function FlowPage({ eyebrow, title, sub, h1Ref, foot, children, className = '', onSubmit, busy }: {
+  eyebrow?: ReactNode; title: ReactNode; sub?: ReactNode; h1Ref?: React.Ref<HTMLHeadingElement>;
+  foot?: ReactNode; children?: ReactNode; className?: string;
+  onSubmit?: (e: React.FormEvent) => void; busy?: boolean;
+}) {
+  const inner = (
+    <>
+      <div className="build-top">{eyebrow ? <p className="build-welcome">{eyebrow}</p> : <span />}<span /></div>
+      <div className="question build-page">
+        <header className="build-head">
+          <h1 ref={h1Ref} tabIndex={-1} className="build-title">{title}</h1>
+          {sub && <p className="build-sub">{sub}</p>}
+        </header>
+        <div className="flow-body">{children}</div>
+      </div>
+      {foot && <footer className="page-foot">{foot}</footer>}
+    </>
+  );
+  return onSubmit
+    ? <form className={`build flow ${className}`} onSubmit={onSubmit} noValidate aria-busy={busy}>{inner}</form>
+    : <div className={`build flow ${className}`}>{inner}</div>;
 }

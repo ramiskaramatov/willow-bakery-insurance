@@ -3,7 +3,7 @@ import type { State } from '../domain/store';
 import { employeeError, money } from '../domain/steps';
 import { changeEmployees } from '../domain/actions';
 import { longDate } from '../domain/fixtures';
-import { Field, Icon } from './kit';
+import { Field, Icon, Stepper } from './kit';
 
 export function EditSheet({ s, open, onClose }: { s: State; open: boolean; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -36,6 +36,7 @@ export function EditSheet({ s, open, onClose }: { s: State; open: boolean; onClo
   };
 
   const a = s.answers;
+  const step = (d: 1 | -1) => { const n = Number(value); const v = String(Number.isInteger(n) && n > 0 ? Math.min(999, Math.max(1, n + d)) : 1); setValue(v); if (error) setError(employeeError(v)); };
   const dirty = value.trim() !== s.answers.employees;
 
   return (
@@ -65,6 +66,8 @@ export function EditSheet({ s, open, onClose }: { s: State; open: boolean; onClo
           error={error}
           width="xs"
           autoComplete="off"
+          onKeyDown={e => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); step(e.key === 'ArrowUp' ? 1 : -1); } }}
+          suffix={<Stepper label="employee count" onStep={step} canDown={Number(value) > 1} canUp={Number(value) < 999} />}
         />
 
         <dl className="sheet-list">

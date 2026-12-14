@@ -1,9 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import type { State } from '../domain/store';
 import { generateQuote, cancelGeneration } from '../domain/actions';
-import { Icon, Spinner } from './kit';
+import { FlowPage, Icon } from './kit';
 
-const STAGES = ['Checking your answers', 'Pricing public liability', 'Pricing business equipment', 'Preparing your quote'];
+/** Each check gets its own line, ticked off in turn, so the whole run is visible while the quote is made. */
+const STAGES = [
+  { t: 'Checking your answers', d: 'Your business, cover and details' },
+  { t: 'Pricing public liability', d: 'Up to £1,000,000' },
+  { t: 'Pricing business equipment', d: '£15,000 of cover, £250 excess' },
+  { t: 'Preparing your quote', d: 'Saving your answers and price' },
+];
+/** The whole run lasts about as long as the quote takes (3.2 seconds). */
+const STEP_MS = 750;
 
 export function Generating({ s }: { s: State }) {
   const failed = s.generation.status === 'failed';
@@ -12,38 +20,42 @@ export function Generating({ s }: { s: State }) {
   useEffect(() => {
     if (failed) return;
     setStage(0);
-    const timers = STAGES.map((_, i) => setTimeout(() => setStage(i + 1), 600 * (i + 1)));
+    const timers = STAGES.map((_, i) => setTimeout(() => setStage(i + 1), STEP_MS * (i + 1)));
     return () => timers.forEach(clearTimeout);
   }, [failed, s.generation.requestKey]);
-  useEffect(() => { h1.current?.focus(); }, [failed]);
+  useEffect(() => { h1.current?.focus({ preventScroll: true }); }, [failed]);
 
   if (failed) {
     return (
-      <div className="stage">
-        <div className="question">
-          <h1 ref={h1} tabIndex={-1}>We couldn’t finish your quote</h1>
-          <div className="callout callout-warn" role="alert">
-            <Icon.alert />
-            <div>
-              <p><strong>Something went wrong on our side.</strong> Your answers are saved. Trying again won’t create a second quote.</p>
-            </div>
-          </div>
-          <div className="actions">
-            <button className="btn btn-primary" onClick={() => void generateQuote()}>Try again <Icon.arrowRight /></button>
-            <button className="btn btn-ghost" onClick={cancelGeneration}>Back to my answers</button>
-          </div>
-        </div>
-      </div>
+      <FlowPage h1Ref={h1} eyebrow={s.answers.businessName} title="We couldn’t finish your quote"
+        sub="Something went wrong on our side. Your answers are saved, and trying again won’t create a second quote."
+        foot={<>
+          <button type="button" className="link-btn foot-back" onClick={cancelGeneration}><Icon.chevronLeft /> Back to my answers</button>
+          <button className="btn btn-primary" onClick={() => void generateQuote()}>Try again <Icon.arrowRight /></button>
+        </>}>
+        <p className="note-line" role="alert"><Icon.alert size={16} /> <span>Your quote wasn’t created. Nothing was charged.</span></p>
+      </FlowPage>
     );
   }
 
+  const done = Math.min(stage, STAGES.length);
   return (
-    <div className="stage">
-      <div className="question">
-        <h1 ref={h1} tabIndex={-1}>Preparing your quote</h1>
-        <p className="quote-busy" aria-live="polite"><Spinner /> <span>{STAGES[Math.min(stage, STAGES.length - 1)]}…</span></p>
-        <p className="muted small">This takes a few seconds. Please keep this page open.</p>
+    <FlowPage h1Ref={h1} eyebrow={s.answers.businessName} title="Preparing your quote" sub="This takes a few seconds. Please keep this page open.">
+      <div className="gen">
+        <div className="gen-bar" aria-hidden="true"><span style={{ animationDuration: `${STEP_MS * STAGES.length}ms` }} /></div>
+        <ol className="gen-list" aria-live="polite">
+          {STAGES.map((x, i) => {
+            const st = i < done ? 'is-done' : i === done ? 'is-now' : '';
+            return (
+              <li key={x.t} className={st}>
+                <span className="gen-mark" aria-hidden="true">{i < done ? <Icon.check size={12} /> : i === done ? <span className="gen-spin" /> : null}</span>
+                <span className="gen-text"><span className="gen-t">{x.t}</span><span className="gen-d">{x.d}</span></span>
+                <span className="sr-only">{i < done ? ', done' : i === done ? ', in progress' : ', waiting'}</span>
+              </li>
+            );
+          })}
+        </ol>
       </div>
-    </div>
+    </FlowPage>
   );
 }

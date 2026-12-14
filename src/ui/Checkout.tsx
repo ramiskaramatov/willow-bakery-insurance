@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { getState, setState, type State } from '../domain/store';
 import { goView, pay } from '../domain/actions';
 import { gbp, TEST_CARD } from '../domain/fixtures';
-import { Field, Icon, Spinner } from './kit';
+import { Field, FlowPage, Icon, Spinner } from './kit';
 
 const luhn = (n: string) => {
   let sum = 0, alt = false;
@@ -61,13 +61,26 @@ export function Checkout({ s }: { s: State }) {
   };
 
   return (
-    <div className="stage">
-      <form className="question" onSubmit={submit} noValidate aria-busy={busy}>
-        <h1 ref={h1} tabIndex={-1}>Pay your first {gbp(q.monthly)}</h1>
-        <p className="lede">Then {gbp(q.monthly)} on the 7th of each month. {gbp(q.monthly * 12)} in total, no fees.</p>
-
+    <FlowPage
+      onSubmit={submit}
+      busy={busy}
+      h1Ref={h1}
+      eyebrow={s.answers.businessName}
+      title="Checkout"
+      sub={<>Pay your first {gbp(q.monthly)} today, then {gbp(q.monthly)} on the 7th of each month. {gbp(q.monthly * 12)} in total. <span className="sub-small">No fees.</span></>}
+      className="flow-checkout"
+      foot={<>
+        <button type="button" className="link-btn foot-back" onClick={() => goView('accept')} disabled={busy}><Icon.chevronLeft /> Back to review</button>
+        <div className="pay-submit">
+          <p className="pay-due" aria-live="polite">{busy ? 'Don’t close this page. You won’t be charged twice.' : <><span className="mono">{gbp(q.monthly)}</span> due today</>}</p>
+          <button type="submit" className="btn btn-primary btn-pay" disabled={busy} aria-disabled={busy}>
+            {busy ? <><Spinner /> Authorising…</> : s.payment.status === 'failed' ? <>Try again <Icon.arrowRight /></> : <>Authorise payment <Icon.arrowRight /></>}
+          </button>
+        </div>
+      </>}
+    >
         <fieldset className="pay-cards" disabled={busy}>
-          <legend className="lf-label">Choose a test card</legend>
+          <legend className="lf-label">Choose a payment method</legend>
           <div className="pay-card-grid">
             {[
               { num: TEST_CARD.success, title: 'Payment succeeds', last: TEST_CARD.success.slice(-4) },
@@ -87,12 +100,9 @@ export function Checkout({ s }: { s: State }) {
         </fieldset>
 
         {s.payment.status === 'failed' && (
-          <div className="callout callout-warn" role="alert" tabIndex={-1} ref={alertRef}>
-            <Icon.alert />
-            <div>
-              <p><strong>Payment didn’t go through.</strong> {s.payment.error}</p>
-              <p>Your accepted quote of {gbp(q.monthly)} a month and your card details are kept.</p>
-            </div>
+          <div className="pay-error" role="alert" tabIndex={-1} ref={alertRef}>
+            <Icon.alert size={16} />
+            <p><strong>Payment didn’t go through.</strong> {s.payment.error} Your quote and card details are kept.</p>
           </div>
         )}
 
@@ -108,16 +118,6 @@ export function Checkout({ s }: { s: State }) {
           </div>
         </fieldset>
 
-        <footer className="page-foot">
-          <button type="button" className="link-btn foot-back" onClick={() => goView('accept')} disabled={busy}><Icon.chevronLeft /> Back</button>
-          <div className="pay-submit">
-            <p className="pay-due" aria-live="polite">{busy ? 'Don’t close this page. You won’t be charged twice.' : <><span className="mono">{gbp(q.monthly)}</span> due today</>}</p>
-            <button type="submit" className="btn btn-primary btn-pay" disabled={busy} aria-disabled={busy}>
-              {busy ? <><Spinner /> Authorising…</> : s.payment.status === 'failed' ? <>Try again <Icon.arrowRight /></> : <>Authorise payment <Icon.arrowRight /></>}
-            </button>
-          </div>
-        </footer>
-      </form>
-    </div>
+    </FlowPage>
   );
 }
