@@ -636,14 +636,19 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 .desk-art .portrait { width: 37px; height: 37px; }
 .desk-art .wordmark { height: 21.5px; }
 .desk-art :focus-visible { outline-color: var(--ivory); }
-.desk-card { width: 100%; max-width: 420px; align-self: center; display: flex; flex-direction: column; gap: 14px; padding: 20px 22px 22px; border-radius: var(--r-lg);
+.desk-card { /* centred on the mosaic's roundel, which the image script keeps at the panel's centre */
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(calc(100% - 2 * clamp(28px, 4vw, 56px)), 480px); max-height: calc(100% - 168px); overflow: auto;
+  display: flex; flex-direction: column; gap: 16px; padding: 22px 26px 24px; border-radius: var(--r-lg);
   background: color-mix(in srgb, var(--obsidian) 84%, transparent); border: 1px solid color-mix(in srgb, var(--limestone) 20%, transparent);
   -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 .desk-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .desk-card-head h2 { font-size: 14px; font-weight: 500; color: var(--limestone); }
 .desk-status { font-size: 13px; color: var(--limestone); }
 .desk-status.is-warn { color: color-mix(in srgb, var(--gold) 55%, var(--ivory)); }
-.desk-rows { margin: 0; display: grid; gap: 8px; }
+.desk-rows { margin: 0; display: grid; gap: 7px; }
+.desk-group { display: grid; gap: 8px; padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--limestone) 16%, transparent); }
+.desk-group h3 { font-size: 12px; font-weight: 500; letter-spacing: .02em; color: color-mix(in srgb, var(--gold) 70%, var(--limestone)); }
 .desk-row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; font-size: 15px; }
 .desk-row dt { color: color-mix(in srgb, var(--limestone) 78%, var(--obsidian)); flex: none; }
 .desk-row dd { margin: 0; text-align: right; color: var(--ivory); min-width: 0; overflow-wrap: anywhere; font-feature-settings: 'tnum'; }
@@ -652,6 +657,14 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 .desk-edit svg { color: var(--limestone); }
 .desk-price { border-top: 1px solid color-mix(in srgb, var(--limestone) 20%, transparent); padding-top: 14px; }
 .desk-price .price { gap: 2px; }
+@media (max-height: 820px) {
+  .desk-card { gap: 10px; padding: 16px 22px 18px; }
+  .desk-group { gap: 5px; padding-top: 10px; }
+  .desk-rows { gap: 3px; }
+  .desk-row { font-size: 14px; }
+  .desk-price { padding-top: 10px; }
+  .desk-price .price-amount, .desk-price .price-placeholder { font-size: 28px; }
+}
 .desk-price .price-label { color: color-mix(in srgb, var(--limestone) 78%, var(--obsidian)); font-weight: 400; font-size: 14px; }
 .desk-price .mono { font-family: var(--sans); font-feature-settings: 'tnum'; }
 .desk-price .price-amount { color: var(--ivory); font-size: 34px; }

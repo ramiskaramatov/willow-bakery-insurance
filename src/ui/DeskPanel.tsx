@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { State } from '../domain/store';
 import { goHome, homeLocked } from '../domain/actions';
 import { premisesLabel, tradeLabel } from '../domain/steps';
-import { POLICY, longDate } from '../domain/fixtures';
+import { COVER, POLICY, gbp, longDate, policyEnd } from '../domain/fixtures';
 import { Logo } from './Logo';
 import { PriceBlock } from './Slip';
 import { Icon } from './kit';
@@ -34,23 +34,30 @@ export function DeskPanel({ s, onEdit }: { s: State; onEdit: () => void }) {
 
   const business = a.businessName.trim() ? `${a.businessName.trim()}${a.trade && a.trade !== 'other' ? ` · ${tradeLabel(a.trade)?.toLowerCase()}` : ''}` : null;
   const premises = a.premises ? `${premisesLabel(a.premises)}${a.town.trim() ? `, ${a.town.trim()}` : ''}` : null;
-  const cover = a.coverPL && a.coverEquip ? 'Liability and equipment' : a.coverPL ? 'Public liability' : a.coverEquip ? 'Equipment' : null;
+  const chose = a.coverPL || a.coverEquip;
   const canEditEmployees = !!q && !s.policy && (s.view === 'quote' || s.view === 'accept') && s.quoteStatus !== 'recalculating';
+  const start = s.policy ? POLICY.start : a.startDate;
+  const end = s.policy ? POLICY.end : a.startDate ? policyEnd(a.startDate) : '';
 
-  const rows: { label: string; value: string | null; edit?: boolean }[] = s.policy
-    ? [
-      { label: 'Reference', value: POLICY.reference },
-      { label: 'Business', value: business },
-      { label: 'Cover', value: cover },
-      { label: 'Runs', value: `${longDate(POLICY.start)} to ${longDate(POLICY.end)}` },
-    ]
-    : [
-      { label: 'Business', value: business },
+  type Row = { label: string; value: string | null; edit?: boolean };
+  const groups: { title: string; rows: Row[] }[] = [
+    { title: 'Business', rows: [
+      ...(s.policy ? [{ label: 'Reference', value: POLICY.reference }] : []),
+      { label: 'Name', value: business },
       { label: 'Premises', value: premises },
-      { label: 'Cover', value: cover },
+      { label: 'Equipment kept', value: a.equipmentOnSite === 'yes' ? 'On the premises' : a.equipmentOnSite === 'no' ? 'Somewhere else' : null },
+    ] },
+    { title: 'Cover', rows: [
+      { label: 'Public liability', value: a.coverPL ? `Up to ${gbp(COVER.publicLiabilityLimit)}` : chose ? 'Not included' : null },
+      { label: 'Equipment', value: a.coverEquip ? `${gbp(COVER.equipmentCover)}, ${gbp(COVER.equipmentExcess)} excess` : chose ? 'Not included' : null },
+      { label: 'Not covered', value: chose ? COVER.exclusions.join(', ') : null },
+    ] },
+    { title: 'Policy', rows: [
       { label: 'Employees', value: a.employees.trim() || null, edit: canEditEmployees },
-      { label: 'Starts', value: a.startDate ? longDate(a.startDate) : null },
-    ];
+      { label: 'Starts', value: start ? longDate(start) : null },
+      { label: 'Ends', value: end ? longDate(end) : null },
+    ] },
+  ];
 
   return (
     <aside ref={art} className="desk-art" aria-label="Your cover summary">
@@ -67,18 +74,23 @@ export function DeskPanel({ s, onEdit }: { s: State; onEdit: () => void }) {
           <h2 id="desk-card-title">{title}</h2>
           {status && <span className={`desk-status ${voided || s.quoteStatus === 'stale' ? 'is-warn' : ''}`}>{status}</span>}
         </div>
-        <dl className="desk-rows">
-          {rows.map(r => (
-            <div key={r.label} className="desk-row">
-              <dt>{r.label}</dt>
-              <dd className={r.value ? '' : 'is-empty'}>
-                {r.edit ? (
-                  <button type="button" className="desk-edit" onClick={onEdit}>{r.value}<Icon.pencil /><span className="sr-only"> Change employees</span></button>
-                ) : r.value ?? 'Not yet'}
-              </dd>
-            </div>
-          ))}
-        </dl>
+        {groups.map(g => (
+          <div key={g.title} className="desk-group">
+            <h3>{g.title}</h3>
+            <dl className="desk-rows">
+              {g.rows.map(r => (
+                <div key={r.label} className="desk-row">
+                  <dt>{r.label}</dt>
+                  <dd className={r.value ? '' : 'is-empty'}>
+                    {r.edit ? (
+                      <button type="button" className="desk-edit" onClick={onEdit}>{r.value}<Icon.pencil /><span className="sr-only"> Change employees</span></button>
+                    ) : r.value ?? 'Not yet'}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        ))}
         <div className="desk-price"><PriceBlock s={s} /></div>
       </section>
     </aside>
