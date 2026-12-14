@@ -6,7 +6,7 @@ test('landing: only the film until Get a quote, which opens step 1', async ({ pa
   await expect(page.getByRole('heading', { level: 1, name: 'Business insurance' })).toBeAttached();
   await expect(page.getByText('Step 1 of 5')).toHaveCount(0);
   await page.getByRole('button', { name: /Get a quote/ }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'First of all, tell us what you do' })).toBeFocused();
+  await expect(page.getByRole('heading', { level: 1, name: 'First, what does your business do?' })).toBeFocused();
 });
 
 const main = (page: import('@playwright/test').Page) => page.locator('.layout-main, main').first();

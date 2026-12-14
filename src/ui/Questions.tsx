@@ -15,7 +15,7 @@ const LABELS: Record<string, string> = {
 /** Each step: the question in the box (a plain part and a bold part), a line under it, and the help card beside it. */
 const STEP_COPY: Record<StepId, { q: [string, string]; sub: string; aside: { h: string; p: string } }> = {
   business: {
-    q: ['First of all, tell us', 'what you do'],
+    q: ['First,', 'what does your business do?'],
     sub: 'Choose the activity that best describes most of your work.',
     aside: { h: 'Can’t find your trade?', p: 'Pick the closest match, then tell us what you sell in your own words. We’ll check it fits before you pay anything.' },
   },
@@ -112,8 +112,14 @@ export function Questions({ s }: { s: State }) {
       </div>
 
       {!isCheck && <header className="build-head">
-        <p className="build-title" aria-hidden="true">Build your cover</p>
-        <span className="build-rule" aria-hidden="true" />
+        <div className="build-head-text">
+          <p className="build-title">{s.step === 0 ? 'Let’s get you covered' : 'Build your cover'}</p>
+          {s.step === 0 && <p className="build-lede">Tell us about the business</p>}
+          <span className="build-rule" aria-hidden="true" />
+        </div>
+        <button type="button" className="demo-fill build-demo" onClick={fillExample}>
+          <span className="demo-chip">Demo</span> Fill with Willow Bakery’s answers
+        </button>
       </header>}
 
       <AnimatePresence mode="wait" initial={false}>
@@ -203,12 +209,7 @@ export function Questions({ s }: { s: State }) {
         {s.step > 0 ? (
           <button type="button" className="link-btn build-back" onClick={back}><Icon.chevronLeft /> Back</button>
         ) : (
-          <button type="button" className="link-btn build-back" onClick={goHome}><Icon.chevronLeft /> Not now</button>
-        )}
-        {!isCheck && (
-          <button type="button" className="link-btn demo-fill" onClick={fillExample}>
-            <span className="demo-chip">Demo</span> Fill with Willow Bakery’s answers
-          </button>
+          <button type="button" className="link-btn build-back" onClick={goHome}><Icon.chevronLeft /> Back to home</button>
         )}
         <button type="submit" className="btn btn-primary build-next">
           {cta}

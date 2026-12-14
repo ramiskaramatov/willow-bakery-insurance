@@ -885,3 +885,27 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 }
 .build:has(.trade-list) .question, .build:has(.info-pop) .question { position: relative; z-index: 11; }
 .build-box .input::placeholder { font-size: 14px; color: color-mix(in srgb, var(--obsidian) 32%, var(--ivory)); }
+
+/* Round 2: a welcome on step 1, more air under the step line, lighter actions, demo fill tucked by the title */
+.build .step-top { margin-bottom: 40px; }
+.build-head { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 26px; }
+.build-head-text { display: flex; flex-direction: column; gap: 10px; }
+.build-head-text .build-rule { margin-top: 4px; }
+.build-lede { font-size: 17px; color: var(--ink-2); line-height: 1.4; }
+.build-demo { display: inline-flex; align-items: center; gap: 8px; flex: none; background: none; border: 0; padding: 4px 0; cursor: pointer; font-size: 13px; color: var(--ink-3); text-decoration: none; }
+.build-demo .demo-chip { font-size: 11px; padding: 0 7px; line-height: 18px; }
+.build-demo:hover { color: var(--ink); }
+.build-next { height: 44px; min-width: 0; padding: 0 18px 0 20px; gap: 10px; font-size: 15px; font-weight: 500; justify-content: center; border-radius: var(--r); }
+.build-next svg { color: currentColor; opacity: .75; }
+.build-back { font-size: 15px; color: var(--ink-2); text-decoration: none; }
+.build-back:hover { color: var(--ink); }
+@media (max-height: 820px) and (min-width: 961px) {
+  .build .step-top { margin-bottom: 26px; }
+  .build-head { margin-bottom: 16px; }
+  .build-head-text { gap: 6px; }
+  .build-lede { font-size: 15px; }
+}
+@media (max-width: 960px) {
+  .build .step-top { margin-bottom: 24px; }
+  .build-head { flex-direction: column; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
+}
