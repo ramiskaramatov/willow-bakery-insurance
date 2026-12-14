@@ -1135,3 +1135,17 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
   .build.is-check .check-item { padding: 6px 0; }
   .build.is-check .page-foot { margin-top: 20px; }
 }
+.cover-row { min-height: 64px; padding: 10px 0; }
+.cover-row .cover-title { display: flex; flex-direction: column; gap: 3px; }
+.cover-row .cover-desc { font-size: 13px; color: var(--ink-2); line-height: 1.35; }
+.start-today { align-self: start; padding-top: 30px; }
+.start-today .build-today { margin: 0; }
+@media (max-height: 820px) and (min-width: 961px) {
+  .lf .input { height: 34px; }
+  .lf-msg { margin-top: 5px; }
+  .lf .choice-grid, .lf .choice-grid.cols-2 { padding: 6px 0 7px; }
+  .build .build-head { margin-bottom: 20px; }
+  .build-main { gap: 16px; }
+  .build-main .row { row-gap: 16px; }
+  .start-today { padding-top: 24px; }
+}

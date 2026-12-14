@@ -50,15 +50,14 @@ export const PREMISES = [
 export const tradeLabel = (v: string) => TRADES.find(t => t.value === v)?.label;
 export const premisesLabel = (v: string) => PREMISES.find(t => t.value === v)?.label;
 
-export type StepId = 'business' | 'premises' | 'team' | 'cover' | 'about' | 'check';
+export type StepId = 'business' | 'details' | 'cover' | 'more' | 'check';
 
-/** Five short steps, each one screen, then a review. `short` names the step in the eyebrow. */
+/** The assignment's pages, in its order: four short steps, then a review. */
 export const STEPS: { id: StepId; label: string; short: string }[] = [
-  { id: 'business', label: 'Business activity', short: 'Your business' },
-  { id: 'premises', label: 'Premises', short: 'Premises' },
-  { id: 'team', label: 'Employees and turnover', short: 'Team' },
-  { id: 'cover', label: 'Cover', short: 'Cover' },
-  { id: 'about', label: 'Contact details', short: 'About you' },
+  { id: 'business', label: 'What your business does', short: 'Activity' },
+  { id: 'details', label: 'About your business', short: 'Business' },
+  { id: 'cover', label: 'Your cover', short: 'Cover' },
+  { id: 'more', label: 'A few more details', short: 'Details' },
   { id: 'check', label: 'Check your answers', short: 'Review' },
 ];
 
@@ -82,27 +81,16 @@ export function validate(id: StepId, a: Answers): Errors {
   const e: Errors = {};
   if (id === 'business') {
     if (!a.trade) e.trade = 'Start typing, then choose the activity closest to your business.';
-    if (!a.businessName.trim()) e.businessName = 'Enter your business name.';
   }
-  if (id === 'premises') {
-    if (!a.premises) e.premises = 'Choose where you work from.';
-    if (!a.equipmentOnSite) e.equipmentOnSite = 'Tell us where your equipment is kept.';
+  if (id === 'details') {
+    if (!a.businessName.trim()) e.businessName = 'Enter your business name.';
     if (!a.line1.trim()) e.line1 = 'Enter the first line of the address.';
     if (!a.town.trim()) e.town = 'Enter the town or city.';
     if (!a.postcode.trim()) e.postcode = 'Enter the postcode.';
     else if (!POSTCODE.test(a.postcode.trim())) e.postcode = 'Enter a UK postcode, like BS1 4QA.';
-  }
-  if (id === 'team') {
-    const em = employeeError(a.employees);
-    if (em) e.employees = em;
-    const y = Number(a.tradingSince);
-    if (!a.tradingSince.trim()) e.tradingSince = 'Enter the year you started trading.';
-    else if (!/^\d{4}$/.test(a.tradingSince.trim()) || y < 1900 || y > TODAY.getUTCFullYear()) e.tradingSince = 'Enter a year between 1900 and 2026.';
-    const t = digits(a.turnover);
-    if (!t) e.turnover = 'Enter your yearly turnover.';
-    else if (!/^\d+$/.test(t)) e.turnover = 'Enter an amount in whole pounds, like 180,000.';
-    if (!a.claims) e.claims = 'Tell us if you’ve made any claims.';
-    else if (a.claims === 'some') e.claims = 'We can’t quote online with previous claims in this demo.';
+    if (!a.contactName.trim()) e.contactName = 'Enter your full name.';
+    if (!a.email.trim()) e.email = 'Enter your email address.';
+    else if (!EMAIL.test(a.email.trim())) e.email = 'Enter an email address like name@example.com.';
   }
   if (id === 'cover') {
     if (!a.coverPL || !a.coverEquip) e.cover = 'This demo prices both covers together. Select both to continue.';
@@ -112,14 +100,23 @@ export function validate(id: StepId, a: Answers): Errors {
       else if (!/^\d+$/.test(v) || Number(v) <= 0) e.equipmentAmount = 'Enter an amount in whole pounds, like 15,000.';
       else if (Number(v) !== 15000) e.equipmentAmount = 'This demo can only price £15,000 of equipment cover.';
     }
+  }
+  if (id === 'more') {
+    if (!a.premises) e.premises = 'Choose where you work from.';
+    if (!a.equipmentOnSite) e.equipmentOnSite = 'Tell us where your equipment is kept.';
+    const y = Number(a.tradingSince);
+    if (!a.tradingSince.trim()) e.tradingSince = 'Enter the year you started trading.';
+    else if (!/^\d{4}$/.test(a.tradingSince.trim()) || y < 1900 || y > TODAY.getUTCFullYear()) e.tradingSince = 'Enter a year between 1900 and 2026.';
+    const t = digits(a.turnover);
+    if (!t) e.turnover = 'Enter your yearly turnover.';
+    else if (!/^\d+$/.test(t)) e.turnover = 'Enter an amount in whole pounds, like 180,000.';
+    const em = employeeError(a.employees);
+    if (em) e.employees = em;
+    if (!a.claims) e.claims = 'Tell us if you’ve made any claims.';
+    else if (a.claims === 'some') e.claims = 'We can’t quote online with previous claims in this demo.';
     if (!a.startDate) e.startDate = 'Choose when you want cover to start.';
     else if (a.startDate < '2026-12-07') e.startDate = 'Cover can start today (7 December 2026) at the earliest.';
     else if (a.startDate !== '2026-12-07') e.startDate = 'This demo can only start cover on 7 December 2026.';
-  }
-  if (id === 'about') {
-    if (!a.contactName.trim()) e.contactName = 'Enter your full name.';
-    if (!a.email.trim()) e.email = 'Enter your email address.';
-    else if (!EMAIL.test(a.email.trim())) e.email = 'Enter an email address like name@example.com.';
   }
   return e;
 }
@@ -138,24 +135,24 @@ export function slipSections(a: Answers): { title: string; lines: Line[] }[] {
   return [
     { title: 'Your business', lines: [
       { key: 'trade', label: 'Activity', value: a.trade ? `${a.trade === 'other' ? 'Other' : tradeLabel(a.trade)}${a.sells.trim() ? ` · ${a.sells.trim()}` : ''}` : null, step: 'business' },
-      { key: 'businessName', label: 'Name', value: v(a.businessName), step: 'business' },
-      { key: 'premises', label: 'Premises', value: a.premises ? `${premisesLabel(a.premises)}${a.equipmentOnSite === 'yes' ? ', equipment on site' : a.equipmentOnSite === 'no' ? ', equipment elsewhere' : ''}` : null, step: 'premises' },
-      { key: 'line1', label: 'Address', value: a.line1.trim() ? [a.line1, a.town, a.postcode.toUpperCase()].filter(x => x.trim()).join(', ') : null, step: 'premises' },
-      { key: 'employees', label: 'Employees', value: v(a.employees), step: 'team' },
-      { key: 'tradingSince', label: 'Trading since', value: v(a.tradingSince), step: 'team' },
-      { key: 'turnover', label: 'Turnover', value: a.turnover.trim() ? `${money(a.turnover)} a year` : null, step: 'team' },
-      { key: 'claims', label: 'Past claims', value: a.claims === 'none' ? 'None' : a.claims === 'some' ? 'Yes' : null, step: 'team' },
+      { key: 'businessName', label: 'Name', value: v(a.businessName), step: 'details' },
+      { key: 'premises', label: 'Premises', value: a.premises ? `${premisesLabel(a.premises)}${a.equipmentOnSite === 'yes' ? ', equipment on site' : a.equipmentOnSite === 'no' ? ', equipment elsewhere' : ''}` : null, step: 'more' },
+      { key: 'line1', label: 'Address', value: a.line1.trim() ? [a.line1, a.town, a.postcode.toUpperCase()].filter(x => x.trim()).join(', ') : null, step: 'details' },
+      { key: 'employees', label: 'Employees', value: v(a.employees), step: 'more' },
+      { key: 'tradingSince', label: 'Trading since', value: v(a.tradingSince), step: 'more' },
+      { key: 'turnover', label: 'Turnover', value: a.turnover.trim() ? `${money(a.turnover)} a year` : null, step: 'more' },
+      { key: 'claims', label: 'Past claims', value: a.claims === 'none' ? 'None' : a.claims === 'some' ? 'Yes' : null, step: 'more' },
     ] },
     { title: 'Your cover', lines: [
       { key: 'cover-pl', label: 'Public liability', value: a.coverPL ? 'Up to £1,000,000' : null, step: 'cover' },
       { key: 'cover-eq', label: 'Equipment', value: a.coverEquip ? `${money(a.equipmentAmount) || '£15,000'} of cover` : null, step: 'cover' },
       { key: 'excess', label: 'Excess', value: a.coverEquip ? '£250 per equipment claim' : null, step: 'cover' },
       { key: 'exclusion', label: 'Not covered', value: a.coverEquip ? 'Stock spoilage' : null, step: 'cover' },
-      { key: 'startDate', label: 'Cover starts', value: a.startDate ? longDate(a.startDate) : null, step: 'cover' },
+      { key: 'startDate', label: 'Cover starts', value: a.startDate ? longDate(a.startDate) : null, step: 'more' },
     ] },
     { title: 'About you', lines: [
-      { key: 'contactName', label: 'Your name', value: v(a.contactName), step: 'about' },
-      { key: 'email', label: 'Email', value: v(a.email), step: 'about' },
+      { key: 'contactName', label: 'Your name', value: v(a.contactName), step: 'details' },
+      { key: 'email', label: 'Email', value: v(a.email), step: 'details' },
     ] },
   ];
 }

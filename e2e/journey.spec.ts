@@ -4,9 +4,9 @@ import { STORAGE_KEY, acceptAndGoToCheckout, armFailure, changeEmployees, fillCa
 test('landing: only the film until Get a quote, which opens step 1', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1, name: 'Business insurance' })).toBeAttached();
-  await expect(page.getByRole('progressbar', { name: 'Step 1 of 6' })).toHaveCount(0);
+  await expect(page.getByRole('progressbar', { name: 'Step 1 of 5' })).toHaveCount(0);
   await page.getByRole('button', { name: /Get a quote/ }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Business activity' })).toBeFocused();
+  await expect(page.getByRole('heading', { level: 1, name: 'What does your business do?' })).toBeFocused();
 });
 
 const main = (page: import('@playwright/test').Page) => page.locator('.layout-main, main').first();
@@ -41,9 +41,9 @@ test('happy path: quote at 2, correct to 4, accept, pay, get the policy', async 
 test('validation: an empty step lists what needs fixing', async ({ page }) => {
   await openQuote(page);
   await page.getByRole('button', { name: /^Continue/ }).click();
-  await expect(page.getByText('Required field.')).toHaveCount(2);
+  await expect(page.getByText('Required field.')).toHaveCount(1);
   await expect(page.locator('#f-trade')).toBeFocused();
-  await expect(page.getByRole('progressbar', { name: 'Step 1 of 6' })).toBeVisible();
+  await expect(page.getByRole('progressbar', { name: 'Step 1 of 5' })).toBeVisible();
 });
 
 test('edit sheet rejects invalid employee counts and Cancel keeps the quote', async ({ page }) => {
@@ -65,7 +65,7 @@ test('edit sheet rejects invalid employee counts and Cancel keeps the quote', as
 test('quote failure: answers are kept and retry creates one quote', async ({ page }) => {
   await openQuote(page);
   await armFailure(page, 'Fail the next quote');
-  for (let i = 1; i <= 5; i++) {
+  for (let i = 1; i <= 4; i++) {
     await page.getByRole('button', { name: /Fill with Willow Bakery/ }).click();
     await page.getByRole('button', { name: /^Continue/ }).click();
   }
@@ -114,9 +114,9 @@ test('resume: a reload returns to the next unfinished step', async ({ page }) =>
     await page.getByRole('button', { name: /Fill with Willow Bakery/ }).click();
     await page.getByRole('button', { name: /^Continue/ }).click();
   }
-  await expect(page.getByRole('progressbar', { name: 'Step 3 of 6' })).toBeVisible();
+  await expect(page.getByRole('progressbar', { name: 'Step 3 of 5' })).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('progressbar', { name: 'Step 3 of 6' })).toBeVisible();
+  await expect(page.getByRole('progressbar', { name: 'Step 3 of 5' })).toBeVisible();
   await page.getByRole('button', { name: /Back/ }).first().click();
   await expect(page.getByLabel('Address line 1')).toHaveValue('24 Willow Lane');
 });
@@ -125,9 +125,9 @@ test('browser Back on the first step never shows a blank page', async ({ page })
   await openQuote(page);
   await page.getByRole('button', { name: /Fill with Willow Bakery/ }).click();
   await page.getByRole('button', { name: /^Continue/ }).click();
-  await expect(page.getByRole('progressbar', { name: 'Step 2 of 6' })).toBeVisible();
+  await expect(page.getByRole('progressbar', { name: 'Step 2 of 5' })).toBeVisible();
   await page.goBack();
-  await expect(page.getByRole('progressbar', { name: 'Step 1 of 6' })).toBeVisible();
+  await expect(page.getByRole('progressbar', { name: 'Step 1 of 5' })).toBeVisible();
   // One more Back either leaves the app (the entry before it) or shows a real screen, never a blank app page.
   await page.goBack();
   if (page.url().startsWith('http://localhost')) {
@@ -141,11 +141,11 @@ test('a corrupt or outdated saved state starts fresh instead of a blank page', a
   await page.reload();
   // Starting fresh means the landing film again, then step 1.
   await page.getByRole('button', { name: /Get a quote/ }).click();
-  await expect(page.getByRole('progressbar', { name: 'Step 1 of 6' })).toBeVisible();
+  await expect(page.getByRole('progressbar', { name: 'Step 1 of 5' })).toBeVisible();
   await page.evaluate(k => localStorage.setItem(k, '{not json'), STORAGE_KEY);
   await page.reload();
   await page.getByRole('button', { name: /Get a quote/ }).click();
-  await expect(page.getByRole('progressbar', { name: 'Step 1 of 6' })).toBeVisible();
+  await expect(page.getByRole('progressbar', { name: 'Step 1 of 5' })).toBeVisible();
 });
 
 test('employees must be a plain number (0x2 and 2e0 are rejected)', async ({ page }) => {
@@ -168,15 +168,13 @@ test('activity search: typing shows exact and suggested matches, and a pick move
   await expect(list.getByRole('group', { name: 'Suggested' }).getByRole('option', { name: 'Patisserie' })).toBeVisible();
   await search.press('Enter');
   await expect(search).toHaveValue('Bakery');
-  await page.getByLabel('Business name').fill('Willow Bakery');
   await page.getByRole('button', { name: /^Continue/ }).click();
-  await expect(page.getByRole('progressbar', { name: 'Step 2 of 6' })).toBeVisible();
+  await expect(page.getByRole('progressbar', { name: 'Step 2 of 5' })).toBeVisible();
 });
 
 test('a field left empty shows its error when you click away, and clears when you go back to a field', async ({ page }) => {
   await openQuote(page);
-  const name = page.getByLabel('Business name');
-  await name.click();
+  await page.getByRole('combobox', { name: 'Business activity' }).click();
   await page.locator('.build-head').click({ position: { x: 5, y: 5 } });
   await expect(page.getByText('Required field.')).toBeVisible();
   await page.getByLabel('What you sell').click();
@@ -185,14 +183,14 @@ test('a field left empty shows its error when you click away, and clears when yo
 
 test('Not now on the first question returns to the landing mosaic and keeps what was typed; later steps say Back', async ({ page }) => {
   await openQuote(page);
-  await page.getByLabel('Business name').fill('Willow Bakery');
+  await page.getByLabel('What you sell').fill('Sourdough');
   await page.getByRole('button', { name: 'Not now' }).click();
   await page.getByRole('button', { name: /Get a quote/ }).first().click();
-  await expect(page.getByRole('progressbar', { name: 'Step 1 of 6' })).toBeVisible();
-  await expect(page.getByLabel('Business name')).toHaveValue('Willow Bakery');
+  await expect(page.getByRole('progressbar', { name: 'Step 1 of 5' })).toBeVisible();
+  await expect(page.getByLabel('What you sell')).toHaveValue('Sourdough');
   await page.getByRole('button', { name: /Fill with Willow Bakery/ }).click();
   await page.getByRole('button', { name: /^Continue/ }).click();
-  await expect(page.getByRole('progressbar', { name: 'Step 2 of 6' })).toBeVisible();
+  await expect(page.getByRole('progressbar', { name: 'Step 2 of 5' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Not now' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Back', exact: true })).toBeVisible();
 });
@@ -203,8 +201,8 @@ test('the progress bar follows the page you are on, going back too', async ({ pa
     await page.getByRole('button', { name: /Fill with Willow Bakery/ }).click();
     await page.getByRole('button', { name: /^Continue/ }).click();
   }
-  await expect(page.getByRole('progressbar', { name: 'Step 3 of 6' })).toBeVisible();
+  await expect(page.getByRole('progressbar', { name: 'Step 3 of 5' })).toBeVisible();
   await page.getByRole('button', { name: 'Back', exact: true }).click();
-  await expect(page.getByRole('progressbar', { name: 'Step 2 of 6' })).toBeVisible();
-  await expect(page.getByText('2/6')).toBeVisible();
+  await expect(page.getByRole('progressbar', { name: 'Step 2 of 5' })).toBeVisible();
+  await expect(page.getByText('2/5')).toBeVisible();
 });

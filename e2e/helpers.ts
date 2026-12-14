@@ -6,14 +6,14 @@ export const STORAGE_KEY = 'willow-quote:v1';
 export async function openQuote(page: Page) {
   await page.goto('/');
   await page.getByRole('button', { name: /Get a quote/ }).click();
-  await expect(page.getByRole('progressbar', { name: 'Step 1 of 6' })).toBeVisible();
+  await expect(page.getByRole('progressbar', { name: 'Step 1 of 5' })).toBeVisible();
 }
 
 /** Fill every step with the demo answers and get the first quote (2 employees, £65). */
 export async function getFirstQuote(page: Page) {
   await openQuote(page);
-  for (let i = 1; i <= 5; i++) {
-    await expect(page.getByRole('progressbar', { name: `Step ${i} of 6` })).toBeVisible();
+  for (let i = 1; i <= 4; i++) {
+    await expect(page.getByRole('progressbar', { name: `Step ${i} of 5` })).toBeVisible();
     await page.getByRole('button', { name: /Fill with Willow Bakery/ }).click();
     await page.getByRole('button', { name: /^Continue/ }).click();
   }

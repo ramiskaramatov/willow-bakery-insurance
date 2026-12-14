@@ -8,33 +8,27 @@ import { Field, Choices, Icon } from './kit';
 /** Each page: its name (the page title), a line on what it asks and why, and a note beside the fields. */
 const PAGES: Record<StepId, { title: string; sub: string; aside?: { h: string; p: string } }> = {
   business: {
-    title: 'Business activity',
-    sub: 'Tell us what your business does and what it’s called. We use this to check our cover fits your trade.',
+    title: 'What does your business do?',
+    sub: 'Start with the activity that best describes your work. It describes what you do, not your business name.',
     aside: { h: 'Can’t find your trade?', p: 'Pick the closest match, then describe what you sell in your own words. We’ll check it fits before you pay anything.' },
   },
-  premises: {
-    title: 'Premises',
-    sub: 'Where you trade and where your equipment is kept. This address goes on your policy.',
-    aside: { h: 'Equipment kept elsewhere?', p: 'Choose “No, somewhere else” if your ovens or tills live in another place, like a unit or a van.' },
-  },
-  team: {
-    title: 'Employees and turnover',
-    sub: 'How many people you employ, how long you’ve traded and what you turn over. Together they set your price.',
-    aside: { h: 'Why the number matters', p: 'Your price depends on how many people you employ. If it changes later, you can update it from your quote.' },
+  details: {
+    title: 'Tell us about your business',
+    sub: 'Your business name and address go on your policy. We send your quote and documents to the contact below.',
+    aside: { h: 'Your details stay private', p: 'We use your email only to send your quote and policy. Nothing else, and no marketing.' },
   },
   cover: {
-    title: 'Cover',
-    sub: 'Choose the cover you need and the day it starts. Both covers are priced together for a bakery like yours.',
-    aside: { h: 'What’s not covered', p: 'Stock spoilage. If a fridge breaks, we repair the fridge, but not the food that goes off inside it.' },
+    title: 'Choose your cover',
+    sub: 'Select the cover you need and check the important details. Both covers are priced together for a bakery like yours.',
+    aside: { h: 'Important exclusion', p: 'Stock spoilage is not covered. If a fridge breaks, we repair the fridge, but not the food that goes off inside it.' },
   },
-  about: {
-    title: 'Contact details',
-    sub: 'Who we should send your quote and policy documents to.',
-    aside: { h: 'Your details stay private', p: 'We use your email only to send your quote and policy. Nothing else, and no marketing.' },
+  more: {
+    title: 'A few more details',
+    sub: 'These answers help us understand your business and set your price. If your team size changes later, you can update it from your quote.',
   },
   check: {
     title: 'Check your answers',
-    sub: 'Change anything that’s wrong before we price your cover.',
+    sub: 'Make sure everything is correct before getting your quote.',
   },
 };
 
@@ -82,11 +76,10 @@ export function Questions({ s }: { s: State }) {
 
   const fillExample = () => {
     const keys: Record<string, (keyof Answers)[]> = {
-      business: ['trade', 'sells', 'businessName'],
-      premises: ['premises', 'equipmentOnSite', 'line1', 'town', 'postcode'],
-      team: ['employees', 'tradingSince', 'turnover', 'claims'],
-      cover: ['coverPL', 'coverEquip', 'equipmentAmount', 'startDate'],
-      about: ['contactName', 'email'],
+      business: ['trade', 'sells'],
+      details: ['businessName', 'line1', 'town', 'postcode', 'contactName', 'email'],
+      cover: ['coverPL', 'coverEquip', 'equipmentAmount'],
+      more: ['premises', 'equipmentOnSite', 'tradingSince', 'turnover', 'employees', 'claims', 'startDate'],
     };
     setState(d => { for (const k of keys[step.id] ?? []) (d.answers as Record<string, unknown>)[k] = exampleAnswers[k]; });
     setErrors({});
@@ -145,47 +138,46 @@ export function Questions({ s }: { s: State }) {
               {step.id === 'business' && (
                 <>
                   <TradeSearch value={a.trade} onChange={v => set('trade', v)} error={err('trade')} />
-                  <div className="row">
-                    <Field line id="f-businessName" label="Business name" hint="As it appears on your sign or invoices" value={a.businessName} onChange={e => set('businessName', e.target.value)} error={err('businessName')} autoComplete="organization" />
-                    <Field line id="f-sells" label="What you sell (optional)" hint="For example: bread, cakes and coffee" value={a.sells} onChange={e => set('sells', e.target.value)} autoComplete="off" />
-                  </div>
+                  <Field line id="f-sells" label="What you sell (optional)" hint="In your own words, for example: bread, cakes and pastries" value={a.sells} onChange={e => set('sells', e.target.value)} autoComplete="off" />
                 </>
               )}
 
-              {step.id === 'premises' && (
+              {step.id === 'details' && (
                 <>
-                  <div className="row">
-                    <SelectField id="f-premises" label="Where you trade from" hint="The place your customers visit" value={a.premises} onChange={v => set('premises', v)} options={PREMISES} error={err('premises')} />
-                    <Choices line legend="Equipment kept there?" hint="Ovens, mixers, fridges and tills" name="equipmentOnSite" value={a.equipmentOnSite} onChange={v => set('equipmentOnSite', v)} options={[{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No, somewhere else' }]} error={err('equipmentOnSite')} columns={2} />
-                  </div>
+                  <Field line id="f-businessName" label="Business name" hint="As it appears on your sign or invoices" value={a.businessName} onChange={e => set('businessName', e.target.value)} error={err('businessName')} autoComplete="organization" />
                   <Field line id="f-line1" label="Address line 1" hint="The address you want on your policy" value={a.line1} onChange={e => set('line1', e.target.value)} error={err('line1')} autoComplete="address-line1" />
                   <div className="row">
                     <Field line id="f-town" label="Town or city" value={a.town} onChange={e => set('town', e.target.value)} error={err('town')} autoComplete="address-level2" />
                     <Field line id="f-postcode" label="Postcode" value={a.postcode} onChange={e => set('postcode', e.target.value)} error={err('postcode')} autoComplete="postal-code" />
                   </div>
-                </>
-              )}
-
-              {step.id === 'team' && (
-                <>
                   <div className="row">
-                    <Field line id="f-employees" label="Number of employees" hint="Everyone on your payroll, including you" inputMode="numeric" value={a.employees} onChange={e => set('employees', e.target.value)} error={err('employees')} />
-                    <Field line id="f-tradingSince" label="Year you started trading" hint="For example: 2023" inputMode="numeric" value={a.tradingSince} onChange={e => set('tradingSince', e.target.value)} error={err('tradingSince')} />
-                  </div>
-                  <div className="row">
-                    <Field line id="f-turnover" label="Yearly turnover" hint="Your sales before costs, roughly" prefix="£" inputMode="numeric" value={a.turnover} onChange={e => set('turnover', e.target.value)} error={err('turnover')} />
-                    <Choices line legend="Claims in the last 5 years?" hint="Any insurance claim by the business" name="claims" value={a.claims} onChange={v => set('claims', v)} options={[{ value: 'none', label: 'No claims' }, { value: 'some', label: 'Yes' }]} error={err('claims')} columns={2} />
+                    <Field line id="f-contactName" label="Contact name" hint="Who we’ll contact about this policy" value={a.contactName} onChange={e => set('contactName', e.target.value)} error={err('contactName')} autoComplete="name" />
+                    <Field line id="f-email" label="Email address" hint="Your quote and policy go here" type="email" inputMode="email" value={a.email} onChange={e => set('email', e.target.value)} error={err('email')} autoComplete="email" spellCheck={false} />
                   </div>
                 </>
               )}
 
               {step.id === 'cover' && <CoverStep a={a} set={set} err={err} />}
 
-              {step.id === 'about' && (
-                <div className="row">
-                  <Field line id="f-contactName" label="Your full name" hint="The person we’ll contact about this policy" value={a.contactName} onChange={e => set('contactName', e.target.value)} error={err('contactName')} autoComplete="name" />
-                  <Field line id="f-email" label="Email address" hint="Your quote and policy go here" type="email" inputMode="email" value={a.email} onChange={e => set('email', e.target.value)} error={err('email')} autoComplete="email" spellCheck={false} />
-                </div>
+              {step.id === 'more' && (
+                <>
+                  <div className="row">
+                    <SelectField id="f-premises" label="Premises" hint="Where your customers visit you" value={a.premises} onChange={v => set('premises', v)} options={PREMISES} error={err('premises')} />
+                    <Choices line legend="Equipment kept there?" hint="Ovens, mixers, fridges and tills" name="equipmentOnSite" value={a.equipmentOnSite} onChange={v => set('equipmentOnSite', v)} options={[{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No, elsewhere' }]} error={err('equipmentOnSite')} columns={2} />
+                  </div>
+                  <div className="row">
+                    <Field line id="f-tradingSince" label="Trading since" hint="For example: 2023" inputMode="numeric" value={a.tradingSince} onChange={e => set('tradingSince', e.target.value)} error={err('tradingSince')} />
+                    <Field line id="f-turnover" label="Annual turnover" hint="Your sales before costs, roughly" prefix="£" inputMode="numeric" value={a.turnover} onChange={e => set('turnover', e.target.value)} error={err('turnover')} />
+                  </div>
+                  <div className="row">
+                    <Field line id="f-employees" label="Number of employees" hint="Everyone on the payroll, you too" inputMode="numeric" value={a.employees} onChange={e => set('employees', e.target.value)} error={err('employees')} />
+                    <Choices line legend="Previous insurance claims" hint="In the last 5 years" name="claims" value={a.claims} onChange={v => set('claims', v)} options={[{ value: 'none', label: 'None' }, { value: 'some', label: 'Yes' }]} error={err('claims')} columns={2} />
+                  </div>
+                  <div className="row">
+                    <Field line id="f-startDate" label="Cover start date" hint={a.startDate === '2026-12-07' ? 'Your policy runs until 6 December 2027' : 'Today is 7 December 2026'} type="date" min="2026-12-07" value={a.startDate} onChange={e => set('startDate', e.target.value)} error={err('startDate')} />
+                    {a.startDate !== '2026-12-07' && <div className="start-today"><button type="button" className="link-btn build-today" onClick={() => set('startDate', '2026-12-07')}>Start today</button></div>}
+                  </div>
+                </>
               )}
 
               {isCheck && <CheckAnswers s={s} />}
@@ -395,26 +387,24 @@ function CoverStep({ a, set, err }: { a: Answers; set: <K extends keyof Answers>
           <label className={`cover-row ${a.coverPL ? 'is-on' : ''}`}>
             <input type="checkbox" checked={a.coverPL} onChange={e => set('coverPL', e.target.checked)} />
             <span className="cover-check" aria-hidden="true"><Icon.check size={12} /></span>
-            <span className="cover-title">Public liability</span>
+            <span className="cover-title">Public liability<span className="cover-desc">Claims for injury or damage to other people or their property</span></span>
             <span className="cover-limit">Up to £1,000,000</span>
           </label>
           <label className={`cover-row ${a.coverEquip ? 'is-on' : ''}`}>
             <input type="checkbox" checked={a.coverEquip} onChange={e => set('coverEquip', e.target.checked)} />
             <span className="cover-check" aria-hidden="true"><Icon.check size={12} /></span>
-            <span className="cover-title">Business equipment</span>
-            <span className="cover-limit">£15,000, £250 excess</span>
+            <span className="cover-title">Business equipment<span className="cover-desc">Equipment kept at your premises · £250 excess per claim</span></span>
+            <span className="cover-limit">£15,000</span>
           </label>
         </div>
         {err('cover')
           ? <p className="lf-msg is-error"><Icon.alertCircle size={15} /> {err('cover')}</p>
-          : <p className="lf-msg"><Icon.info size={15} /> Public liability covers injury or illness to customers. Equipment covers repairs and replacement.</p>}
+          : <p className="lf-msg"><Icon.info size={15} /> Stock spoilage is not covered</p>}
       </fieldset>
-      <div className="row">
-        {a.coverEquip && <Field line id="f-equipmentAmount" label="Equipment value" hint="What it would cost to replace it all" prefix="£" inputMode="numeric" value={a.equipmentAmount} onChange={e => set('equipmentAmount', e.target.value)} error={err('equipmentAmount')} />}
-        <Field line id="f-startDate" label="Cover starts" hint={a.startDate === '2026-12-07' ? 'Your 12-month policy runs until 6 December 2027' : 'Today is 7 December 2026'} type="date" min="2026-12-07" value={a.startDate} onChange={e => set('startDate', e.target.value)} error={err('startDate')} />
-      </div>
-      {a.startDate !== '2026-12-07' && (
-        <button type="button" className="link-btn build-today" onClick={() => set('startDate', '2026-12-07')}>Start today</button>
+      {a.coverEquip && (
+        <div className="row">
+          <Field line id="f-equipmentAmount" label="Equipment cover amount" hint="What it would cost to replace it all" prefix="£" inputMode="numeric" value={a.equipmentAmount} onChange={e => set('equipmentAmount', e.target.value)} error={err('equipmentAmount')} />
+        </div>
       )}
     </>
   );
