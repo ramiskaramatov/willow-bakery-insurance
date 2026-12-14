@@ -1442,3 +1442,20 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
   .check-item .check-edit .link-btn { text-decoration: none; padding: 0; }
   .check-item .check-edit .link-btn:hover .ce-icon { color: var(--gold-ink); }
 }
+
+/* Round 18: both review columns share one grid, so labels, values and the bottom line all match */
+@media (min-width: 961px) {
+  .build .check { grid-template-columns: max-content minmax(0, auto) max-content 0px max-content minmax(0, auto) max-content; column-gap: 9px; align-items: stretch; }
+  .build .check-section { display: grid; grid-template-columns: subgrid; grid-template-rows: auto 1fr; align-content: start; }
+  .build .check-section:first-child { grid-column: 1 / 4; grid-row: 1 / span 2; }
+  .build .check-section:not(:first-child) { grid-column: 5 / 8; }
+  .build .check-section > h2 { grid-column: 1 / -1; }
+  .build .check-section .check-grid { grid-column: 1 / -1; grid-template-columns: subgrid; }
+  .build .check-section:first-child .check-grid { grid-auto-rows: 1fr; }
+  .check-item .check-edit { justify-self: end; }
+}
+/* More air between review rows; the left list stretches to end on the right list's line */
+.build.is-check .check-item { padding-top: 12px; padding-bottom: 12px; }
+@media (max-height: 820px) and (min-width: 961px) { .build.is-check .check-item { padding-top: 9px; padding-bottom: 9px; } }
+@media (max-height: 760px) and (min-width: 961px) { .build.is-check .check-item { padding-top: 7px; padding-bottom: 7px; } }
+@media (max-width: 1320px) and (min-width: 961px) { .check-item dd:not(.check-edit) { font-size: 13px; } }
