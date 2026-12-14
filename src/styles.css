@@ -1346,7 +1346,7 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 /* Round 14: website, with a "no website yet" tick (ticked by default) */
 .site-field { display: flex; flex-direction: column; gap: 10px; }
 .lf .input:disabled { background: transparent; cursor: not-allowed; }
-.site-field .lf:has(.input:disabled) .lf-box { border-bottom-style: dashed; opacity: .6; }
+.site-field .lf:has(.input:disabled) .lf-box { opacity: .55; }
 .lf-check { position: relative; display: inline-flex; align-items: center; gap: 10px; align-self: flex-start; font-size: 13px; color: var(--ink-2); cursor: pointer; }
 .lf-check input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
 .lf-check .cover-check { width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid var(--line-3); margin: 0; background: transparent; color: transparent; }
