@@ -57,6 +57,8 @@ export function EditSheet({ s, open, onClose }: { s: State; open: boolean; onClo
         </dl>
 
         <Field
+          line
+          className="sheet-line"
           id="edit-employees"
           label="Employees"
           hint={`Saved as ${saved}. Count everyone on your payroll.`}
@@ -64,7 +66,11 @@ export function EditSheet({ s, open, onClose }: { s: State; open: boolean; onClo
           value={value}
           onChange={e => { setValue(e.target.value); if (error) setError(employeeError(e.target.value)); }}
           error={error}
-          width="xs"
+          maxLength={3}
+          role="spinbutton"
+          aria-valuemin={1}
+          aria-valuemax={999}
+          aria-valuenow={Number(value) || undefined}
           autoComplete="off"
           onKeyDown={e => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); step(e.key === 'ArrowUp' ? 1 : -1); } }}
           suffix={<Stepper label="employee count" onStep={step} canDown={Number(value) > 1} canUp={Number(value) < 999} />}

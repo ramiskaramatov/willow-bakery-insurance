@@ -53,7 +53,7 @@ test('edit sheet rejects invalid employee counts and Cancel keeps the quote', as
   for (const bad of ['', '-1', '2.5']) {
     await sheet.getByLabel('Employees').fill(bad);
     await sheet.getByRole('button', { name: 'Update my quote' }).click();
-    await expect(sheet.locator('.field-error')).toBeVisible();
+    await expect(sheet.locator('.lf-msg.is-error')).toBeVisible();
   }
   await sheet.getByLabel('Employees').fill('4');
   await page.keyboard.press('Escape');
@@ -155,7 +155,7 @@ test('employees must be a plain number (0x2 and 2e0 are rejected)', async ({ pag
   for (const bad of ['0x2', '2e0']) {
     await sheet.getByLabel('Employees').fill(bad);
     await sheet.getByRole('button', { name: 'Update my quote' }).click();
-    await expect(sheet.locator('.field-error')).toBeVisible();
+    await expect(sheet.locator('.lf-msg.is-error')).toBeVisible();
   }
 });
 
