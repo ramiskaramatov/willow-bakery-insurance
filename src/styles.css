@@ -583,7 +583,7 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 
 /* Get a quote: light and editorial, a thin limestone outline that fills ivory on hover. */
 .hero-cta { margin-top: 36px; display: inline-flex; align-items: center; gap: 12px; padding: 10px 16px 10px 20px; border-radius: 5px;
-  background: color-mix(in srgb, var(--gold) 14%, transparent); color: var(--ivory); border: 1px solid var(--gold);
+  background: transparent; color: var(--ivory); border: 1px solid var(--gold);
   font: inherit; font-size: 14px; font-weight: 400; letter-spacing: .01em; cursor: pointer;
   transition: background-color .25s var(--ease), color .25s var(--ease), border-color .25s var(--ease); }
 .hero-cta svg { color: var(--gold); transition: transform .25s var(--ease), color .25s var(--ease); }
