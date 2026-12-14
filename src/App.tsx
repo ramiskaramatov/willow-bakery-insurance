@@ -159,10 +159,10 @@ export default function App() {
 function SaveStatus() {
   useStore(); // re-render on every save so a new savedAt is seen
   const savedAt = getSavedAt();
-  const [shown, setShown] = useState(true);
+  const [hiddenFor, setHiddenFor] = useState(-1); // the save whose words have already folded away
+  const shown = hiddenFor !== savedAt;
   useEffect(() => {
-    setShown(true);
-    const t = window.setTimeout(() => setShown(false), 2500);
+    const t = window.setTimeout(() => setHiddenFor(savedAt), 2500);
     return () => window.clearTimeout(t);
   }, [savedAt]);
   return (

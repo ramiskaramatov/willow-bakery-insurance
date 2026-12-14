@@ -95,10 +95,12 @@ h1:focus, h1:focus-visible { box-shadow: none; outline: none; }
 .topbar-save { margin-left: auto; font-size: 14px; color: var(--limestone); display: inline-flex; align-items: center; position: relative; }
 .topbar-save svg { color: var(--limestone); }
 /* The words sit to the left of the check and fold away into it; the check never moves. */
-.topbar-save-text { position: absolute; right: calc(100% + 6px); white-space: nowrap; opacity: 0; transform: translateX(6px); clip-path: inset(0 0 0 100%); transition: opacity .2s var(--ease), transform .2s var(--ease), clip-path .2s var(--ease); }
-.topbar-save[data-shown] .topbar-save-text { opacity: 1; transform: none; clip-path: inset(0); transition-duration: .15s; }
-@media (hover: hover) and (pointer: fine) { .topbar-save:hover .topbar-save-text { opacity: 1; transform: none; clip-path: inset(0); transition-duration: .15s; } }
-@media (prefers-reduced-motion: reduce) { .topbar-save-text { transform: none; clip-path: none; transition-property: opacity; } }
+.topbar-save-text { position: absolute; right: calc(100% + 6px); white-space: nowrap; opacity: 0; filter: blur(3px); transform: translateX(8px); clip-path: inset(0 0 0 100%);
+  /* Folding away is slow and soft: the words fade and blur first, and the clip that tucks them into the check trails behind. */
+  transition: opacity 1.2s ease-in-out, filter 1.2s ease-in-out, transform 1.2s ease-in-out, clip-path 1s ease-in-out .25s; }
+.topbar-save[data-shown] .topbar-save-text { opacity: 1; filter: none; transform: none; clip-path: inset(0); transition: opacity .2s ease, filter .2s ease, transform .2s var(--ease), clip-path .2s var(--ease); }
+@media (hover: hover) and (pointer: fine) { .topbar-save:hover .topbar-save-text { opacity: 1; filter: none; transform: none; clip-path: inset(0); transition: opacity .2s ease, filter .2s ease, transform .2s var(--ease), clip-path .2s var(--ease); } }
+@media (prefers-reduced-motion: reduce) { .topbar-save-text, .topbar-save[data-shown] .topbar-save-text { filter: none; transform: none; clip-path: none; transition: opacity .8s ease; } }
 
 .resume { background: var(--wash); color: var(--ink); border-bottom: 1px solid var(--line-2); }
 .resume-inner { max-width: 1180px; margin: 0 auto; padding: 10px 24px; display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; font-size: 14px; }
