@@ -102,8 +102,8 @@ export function Hero({ onStart }: { onStart: () => void }) {
           <p className="hero-text">Every business has its own story. Whether you’re running a creative studio, owning a bakery shop or working independently, the right insurance can help protect your business against unexpected costs, leaving you free to focus on what you do best.</p>
           <p className="hero-time">Get a tailored quote that fits your business’ needs in minutes.</p>
           <button type="button" className="hero-cta" onClick={start}>
-            <span className="hero-cta-glow" aria-hidden="true" />
-            <span className="hero-cta-label">Get a quote</span>
+            Get a quote
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h9.5M7.5 3l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </button>
         </div>
 
@@ -112,7 +112,7 @@ export function Hero({ onStart }: { onStart: () => void }) {
         )}
 
         <div className="hero-about">
-          <p>Soteria (Σωτηρία) was the ancient Greek spirit of safety, deliverance and preservation. Our mark is her portrait from a 5th-century mosaic found at Daphne, near Antioch.</p>
+          <p>Soteria was the ancient Greek spirit of safety, deliverance and preservation.</p>
           <details className="hero-credits">
             <summary>Image credits</summary>
             <p>Portrait: the Soteria mosaic, Hatay Archaeology Museum, from a photo by{' '}
