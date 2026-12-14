@@ -1700,3 +1700,14 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 /* Selected radio circles in the theme gold, lighter than ink (matches the ticked accept box). */
 .choice.is-on .choice-dot, .lf .choice.is-on .choice-dot { border-color: var(--gold); }
 .choice.is-on .choice-dot::after, .lf .choice.is-on .choice-dot::after { background: var(--gold); }
+/* Price out of date: a terracotta warning panel. */
+.qv-stale { background: var(--err-bg); border: 1px solid var(--err-line); border-left: 3px solid var(--terracotta); border-radius: 10px; padding: 12px 16px; color: var(--terracotta-ink); }
+.qv-stale strong { color: var(--terracotta-ink); }
+/* Demo panel: anchored to the pill's left edge, so arming a failure (which widens the pill) never moves it. */
+@media (min-width: 961px) { .demo-panel { left: 0; right: auto; } }
+/* Out-of-date warning: compact so the quote page still fits a short screen. */
+.qv-stale { gap: 8px; padding: 10px 14px; font-size: 13.5px; line-height: 1.45; }
+.qv-stale .btn-sm { height: 32px; }
+/* When the warning panel shows, it replaces the price band's rules and padding (no box inside a box). */
+.qv-price:has(.qv-stale) { padding: 0; border: 0; min-height: 0; display: block; }
+.qv-stale p { margin: 0; }
