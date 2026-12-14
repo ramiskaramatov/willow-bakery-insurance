@@ -1412,3 +1412,15 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 .cal-day.is-on.is-today::after { background: var(--obsidian); }
 .cal-foot { display: flex; justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line-2); font-size: 13px; }
 @media (prefers-reduced-motion: reduce) { .cal { animation: cal-fade .15s linear both; } @keyframes cal-fade { from { opacity: 0; } } }
+
+/* Round 16: Welcome back floats beside Demo instead of pushing the page down */
+.resume-note { position: fixed; bottom: 6px; right: 16px; z-index: 40; display: inline-flex; align-items: center; gap: 10px; height: 35px; padding: 0 6px 0 14px; border: 1px solid var(--line-2); border-radius: 99px; background: var(--field);
+  box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--obsidian) 25%, transparent); font-size: 12.5px; color: var(--ink-2); white-space: nowrap; }
+.resume-note em { font-style: normal; color: var(--ink); }
+.resume-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold-ink); flex: none; }
+.resume-link { padding: 0; border: 0; background: none; font: inherit; color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; cursor: pointer; transition: color .15s ease, text-decoration-color .15s ease; }
+.resume-link:hover { color: var(--gold-ink); text-decoration-color: currentColor; }
+.resume-x { width: 24px; height: 24px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink-3); cursor: pointer; transition: background-color .15s ease, color .15s ease; }
+.resume-x:hover { background: color-mix(in srgb, var(--limestone) 40%, transparent); color: var(--ink); }
+@media (max-width: 960px) { .resume-note { left: 16px; right: 16px !important; bottom: 64px; white-space: normal; height: auto; padding: 8px 6px 8px 14px; } }
+@media print { .resume-note { display: none !important; } }

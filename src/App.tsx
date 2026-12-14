@@ -66,15 +66,6 @@ export default function App() {
       <main id="main" className={`desk view-${s.view}`}>
         <DeskPanel s={s} onEdit={openEdit} />
         <div className="desk-main">
-          {s.resumed && s.view !== 'done' && s.view !== 'home' && (
-            <div className="resume" role="status">
-              <p><strong>Welcome back.</strong> We kept everything you entered{s.view === 'questions' ? <>, so you’re picking up at <em>{step.label.toLowerCase()}</em></> : ''}.</p>
-              <div className="resume-actions">
-                <button className="link-btn" onClick={() => setState(d => { d.resumed = false; })}>Got it</button>
-                <button className="link-btn" onClick={restart}>Start a new quote</button>
-              </div>
-            </div>
-          )}
           <div className="desk-content">
             {s.view === 'home' && <Home s={s} onRestart={restart} />}
             {s.view === 'questions' && <Questions s={s} />}
@@ -86,6 +77,10 @@ export default function App() {
           </div>
         </div>
       </main>
+
+      <AnimatePresence>
+        {s.resumed && s.view !== 'done' && s.view !== 'home' && <ResumeNote key="resume" onRestart={restart} />}
+      </AnimatePresence>
 
       <EditSheet s={s} open={sheet} onClose={() => setSheet(false)} />
 
@@ -108,3 +103,30 @@ export default function App() {
   );
 }
 
+
+/** "Welcome back" floats in the free corner beside Demo, so the header and the form never move. It leaves on its own after a few seconds. */
+function ResumeNote({ onRestart }: { onRestart: () => void }) {
+  const [right, setRight] = useState<number>();
+  const [hold, setHold] = useState(false);
+  useEffect(() => {
+    // Line its right edge up with the form's right edge.
+    const place = () => { const c = document.querySelector('.desk-content'); if (c && window.innerWidth > 960) setRight(Math.round(window.innerWidth - c.getBoundingClientRect().right)); else setRight(undefined); };
+    place(); window.addEventListener('resize', place);
+    return () => window.removeEventListener('resize', place);
+  }, []);
+  useEffect(() => {
+    if (hold) return;
+    const t = setTimeout(() => setState(d => { d.resumed = false; }), 8000);
+    return () => clearTimeout(t);
+  }, [hold]);
+  return (
+    <motion.div className="resume-note" role="status" style={{ right }}
+      onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} onFocus={() => setHold(true)} onBlur={() => setHold(false)}
+      initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0, transition: { duration: 0.2, ease: [0.23, 1, 0.32, 1] } }} exit={{ opacity: 0, transition: { duration: 0.15 } }}>
+      <span className="resume-dot" aria-hidden="true" />
+      <span>Welcome back. Your answers are saved.</span>
+      <button type="button" className="resume-link" onClick={onRestart}>Start again</button>
+      <button type="button" className="resume-x" aria-label="Dismiss" onClick={() => setState(d => { d.resumed = false; })}><Icon.cross size={12} /></button>
+    </motion.div>
+  );
+}
