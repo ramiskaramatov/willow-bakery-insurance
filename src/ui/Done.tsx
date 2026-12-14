@@ -28,7 +28,7 @@ export function Done({ s, onRestart }: { s: State; onRestart: () => void }) {
       h1Ref={h1}
       eyebrow="Policy active"
       title={`You’re covered, ${first}.`}
-      sub={`${s.answers.businessName} is insured from ${longDate(POLICY.start)}. Save or print your policy below.`}
+      sub={<>{s.answers.businessName} is insured from {longDate(POLICY.start)}.<br />Save or print your policy below.</>}
       className="flow-done"
       foot={<>
         <button type="button" className="link-btn foot-back done-new" onClick={onRestart}>Start a new demo</button>

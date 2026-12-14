@@ -1644,3 +1644,26 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 /* Accept box: ticked state in the theme gold, not black. */
 .accept-box.is-on { border-color: var(--gold); }
 .accept-box.is-on .cover-check { background: var(--gold); border-color: var(--gold); color: var(--ivory); }
+@media (max-height: 820px) and (min-width: 961px) { .done-grid .flow-terms > div { padding: 4px 0; } .flow-done .flow-body { gap: 14px; } }
+/* The Active tag sits on the heading's centre line, not on the rule. */
+.flow section > .flow-h2-row:has(.tag) { align-items: flex-end; }
+.flow-h2-row .tag { align-self: flex-end; box-sizing: border-box; height: 20px; line-height: 18px; padding: 0 8px; margin-bottom: -4px; transform: none; }
+/* Printed policy: one A4 page. Two columns side by side, compact rows, no forced page height. */
+@page { size: A4; margin: 14mm; }
+@media print {
+  .view-done .flow { min-height: 0 !important; }
+  .flow.flow-done .ra-grid.done-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) !important; gap: 22px !important; }
+  .done-grid .flow-terms > div { padding: 5px 0 !important; font-size: 11.5px; }
+  .done-grid .flow-terms dt, .done-grid .flow-terms dd { font-size: 11.5px; }
+  .done-grid section:first-child .flow-terms > div { grid-template-columns: 100px minmax(0, 1fr) !important; }
+  .done-grid section:last-child .flow-terms > div { grid-template-columns: 74px minmax(0, 1fr) !important; }
+  .done-grid dd { white-space: normal !important; }
+  .flow .print-title h2 { font-size: 26px; }
+  .flow-body { gap: 16px !important; }
+  .done-grid section { break-inside: avoid; }
+}
+@media print {
+  .desk, .desk-main, .desk-content, .flow, .flow .build-page, .flow .question { min-height: 0 !important; height: auto !important; }
+  .desk-main, .desk-content { padding-top: 0 !important; padding-bottom: 0 !important; }
+  .flow .build-page { flex: none !important; }
+}
