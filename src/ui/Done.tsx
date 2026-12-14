@@ -1,12 +1,9 @@
 import { useEffect, useRef } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
 import type { State } from '../domain/store';
 import { gbp, longDate, POLICY } from '../domain/fixtures';
 import { Icon } from './kit';
 import { Logo } from './Logo';
-import roundel from '../assets/brand/roundel.jpg';
 import inscription from '../assets/brand/inscription.jpg';
-import closingScene from '../assets/scenes/daphne-courtyard.jpg';
 
 /** Print with a sensible file name for "Save as PDF", then restore the tab title. */
 function printPolicy(title: string) {
@@ -21,7 +18,6 @@ export function Done({ s, onRestart }: { s: State; onRestart: () => void }) {
   const q = s.quote!;
   const p = s.policy!;
   const h1 = useRef<HTMLHeadingElement>(null);
-  const reduce = useReducedMotion();
   useEffect(() => { h1.current?.focus({ preventScroll: true }); window.scrollTo({ top: 0 }); }, []);
   const first = s.answers.contactName.split(' ')[0];
 
@@ -29,19 +25,6 @@ export function Done({ s, onRestart }: { s: State; onRestart: () => void }) {
     <div className="stage">
       <div className="question">
         <div className="print-head" aria-hidden="true"><Logo className="print-logo" /><span>Policy schedule · {p.reference}</span></div>
-        <div className="scene scene-done" aria-hidden="true">
-          <img src={closingScene} width={1376} height={625} alt="" decoding="async" />
-        </div>
-        <motion.img
-          className="done-roundel"
-          src={roundel}
-          width={112}
-          height={112}
-          alt="The Soteria seal: the woman from the 5th-century Soteria mosaic"
-          initial={reduce ? false : { opacity: 0, scale: 1.08 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ type: 'spring', stiffness: 420, damping: 32, delay: 0.1 }}
-        />
         <div className="screen-only">
           <p className="eyebrow">Policy active</p>
           <h1 ref={h1} tabIndex={-1}>You’re covered, {first}.</h1>

@@ -458,6 +458,7 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
   body { padding: 16mm 18mm; }
   .screen-only { display: none !important; }
   .print-only { display: block; }
+  .print-title { margin-top: 12px; }
   .print-title h1 { font-size: 30px; letter-spacing: -0.04em; font-weight: 500; }
   .print-title p { color: var(--ink-2); margin-top: 6px; }
   body { padding: 14mm 18mm; font-size: 14px; }
@@ -489,9 +490,6 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 .scene { margin: -36px -44px 28px; border-radius: var(--r-lg) var(--r-lg) 0 0; overflow: hidden; background: var(--limestone); aspect-ratio: 2.2 / 1; }
 .scene img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .scene-open img { object-position: 70% 45%; }
-.scene-done { margin-bottom: 0; }
-.done-roundel { width: 112px; height: 112px; border-radius: 50%; object-fit: cover; margin: -56px 0 0 0; position: relative; box-shadow: 0 0 0 3px var(--surface), 0 0 0 4.5px var(--gold), 0 12px 24px -12px color-mix(in srgb, var(--obsidian) 50%, transparent); }
-.question:has(> .done-roundel) { gap: 22px; }
 .print-colophon { border-top: 1px solid var(--line-2); padding-top: 14px; }
 .print-colophon img { width: 42%; height: auto; display: block; margin-bottom: 8px; border-radius: 4px; }
 .print-colophon p { font-size: 11px; color: var(--ink-2); }
@@ -501,13 +499,11 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 .credits a { color: inherit; text-decoration-color: var(--gold); text-underline-offset: 3px; }
 @media (max-width: 960px) {
   .scene { margin: -24px -20px 20px; aspect-ratio: 16 / 10; }
-  .scene-done { margin-bottom: 0; }
-  .credits-inner { grid-template-columns: minmax(0, 1fr); padding: 20px 16px 120px; gap: 8px; }
+    .credits-inner { grid-template-columns: minmax(0, 1fr); padding: 20px 16px 120px; gap: 8px; }
 }
 @media print {
   .scene, .credits { display: none !important; }
-  .done-roundel { margin: 0; width: 72px; height: 72px; box-shadow: 0 0 0 1.5px var(--gold); }
-  .print-colophon { display: block; break-inside: avoid; }
+    .print-colophon { display: block; break-inside: avoid; }
 }
 
 /* Hallmark audit (hero): 6a fixed (svh); waived 44b (the client asked for the offer to arrive at the end of the scroll); 56 not applicable (the topbar is not rendered on the landing). */

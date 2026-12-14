@@ -11,7 +11,7 @@ const page = await ctx.newPage();
 const shot = (name, full = true) => page.screenshot({ path: `${out}/${name}.png`, fullPage: full });
 const fill = async (n) => { for (let i = 0; i < n; i++) { await page.getByRole('button', { name: /Fill with Willow Bakery/ }).click(); await page.getByRole('button', { name: /^Continue/ }).click(); } };
 const controls = async (label) => { await page.getByRole('button', { name: /Controls/ }).click(); await page.getByRole('switch', { name: new RegExp(label) }).check(); await page.getByRole('button', { name: /Controls/ }).click(); };
-const fresh = async () => { await page.goto(BASE); await page.evaluate(() => localStorage.clear()); await page.goto(BASE); await page.waitForTimeout(300); };
+const fresh = async () => { await page.goto(BASE); await page.evaluate(() => localStorage.clear()); await page.goto(BASE); await page.getByRole('button', { name: /Get a quote/ }).click(); await page.waitForTimeout(300); };
 
 await fresh();
 await shot('00-question-1');
