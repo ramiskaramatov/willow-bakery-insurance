@@ -6,118 +6,140 @@ An interactive prototype of a business insurance journey for Willow Bakery, from
 
 **Also on Vercel: https://willow-bakery-insurance.vercel.app/**
 
-**Scope: the full journey.** Quote questions → answer check → quote → correcting the employee count (2 → 4) → review and accept → demo checkout → confirmation.
+**Scope: the full journey.** Quote questions → answer check → quote → correcting the employee count (2 → 4) → review and accept → demo checkout → confirmation and printed policy.
 
-## The idea: a living policy slip
+<img src="docs/screenshots/08-quote-65.jpg" alt="The quote at £65 a month, with the live cover card on the left and the quote on the right" width="900">
 
-Next to every question sits a receipt-style **policy slip**. Each answer prints onto it as you go, so you can always see what you've told us, what's left and what it adds up to. The slip is the single source of truth for every screen:
+## The idea: one live cover card
 
-- **Enter once, reuse everywhere.** The questionnaire, answer check, quote, acceptance, checkout and confirmation all read from the same answers.
-- **Edit in context.** Tap a printed line to go back and change it. After the quote, tap *Employees* to correct it without leaving the quote.
-- **Changes are visible.** When the count goes from 2 to 4, the slip reprints with `2 → 4` highlighted, £65 struck through, £82 and *+£17 for 4 employees (was 2)*.
-- **Acceptance is a stamp.** Accepting stamps the slip. Any later edit voids the stamp, and you have to accept the new price again.
-- **The receipt becomes the policy.** After payment the slip turns into the policy schedule, with reference `DEMO-WB-001` and a PAID stamp.
+On desktop the screen is split in two. On the left, over the Soteria mosaic, sits a **cover card**. On the right is the page you're working on. Every answer appears on the card as you give it, so you can always see what you've told us, what's still missing and, once it's priced, what it costs. The card is the one summary that every page shares:
 
-On phones the slip sits behind a bar at the bottom that shows how many lines have printed and the live price. Tapping it opens the full slip.
+- **Enter once, reuse everywhere.** The questions, answer check, quote, acceptance, checkout and confirmation all read from the same answers.
+- **It always says where you are.** Its title moves from *Your cover so far* to *Your quote* to *Your policy*, and a status beside it reads *Quoted*, *Repricing*, *Price out of date*, *Accepted* or *Active · DEMO-WB-001*.
+- **Edit in context.** After the quote, the *Employees* line on the card has a pencil. Tap it, or **Change answers** on the page, to correct the count without leaving the quote.
+- **Changes are visible.** When the count goes from 2 to 4, the card shows £65 struck through, £82 and *+£17 for 4 employees (was 2)*. The page says why the price went up.
+- **It never moves.** The card keeps the same size and position on every page, from the first question to the policy, so it reads as one constant object rather than a panel that redraws.
+
+On phones the card would crowd the form, so the mosaic becomes a short header with the logo, and each page shows its own summary instead (the quote lists your answers, review lists your cover and payments).
 
 ## Replay instructions
 
-Open the [live prototype](https://ramiskaramatov.github.io/willow-bakery-insurance/). A new visitor lands on the Soteria mosaic homepage, and **Get a quote** opens the first question.
+Open the [live prototype](https://ramiskaramatov.github.io/willow-bakery-insurance/). A new visitor lands on the Soteria mosaic, and **Get a quote** breaks the glass and opens the first question.
 
 | To… | Do this |
 |---|---|
-| Move quickly | Every question has a **Fill with answers** button (also in **Demo → Fill with Willow Bakery’s answers**). |
-| See validation | Press **Continue** on an empty step. For employees, try blank, `-1` or `2.5`. |
+| Move quickly | On each question, press **Fill with answers** next to the **Demo** pill, then **Continue**. |
+| See validation | Press **Continue** on an empty step. Each field shows its own message. For employees, try blank, `-1` or `2.5`. |
 | Leave and resume | Reload or close the tab mid-way. You return to the next unfinished step with your answers kept. |
-| Get the first quote | Enter **2** employees and finish. The quote comes back at **£65/month**. |
-| Correct the quote | On the quote, tap **Change answers** (or the *Employees* line on the slip), set **4**, then **Update my quote**. The price goes to **£82/month**. |
-| Cancel an edit | Open **Change answers**, type 4, then press **Cancel** or Esc. The quote stays at 2 / £65. |
-| Void an acceptance | Accept the quote, then change your answers. The acceptance is cleared and the card shows *Acceptance cancelled*. |
-| Pay | Card **4242 4242 4242 4242**, any name, expiry **12/28**, CVC **123**. Pick it under **Choose a payment method** to fill it in. |
-| Payment failure | Card **4000 0000 0000 0002** is always declined. Switch to 4242 and pay again. |
-| Other failures | Open **Demo** (below the form on desktop, top right on mobile) and turn on *Fail the next quote*, *Fail the next reprice* or *Fail the next payment*. The next attempt fails once, and retrying works. |
+| Get the first quote | Enter **2** employees and finish. The quote comes back at **£65 a month**. |
+| Correct the quote | On the quote, tap **Change answers** (or the pencil next to *Employees* on the card), set **4**, then **Update**. The price goes to **£82 a month**. |
+| Cancel an edit | Open **Change answers**, type 4, then close it with the **×**, Esc or a click outside. The quote stays at 2 / £65. |
+| Undo an acceptance | Accept the quote, then change your answers. The acceptance is cleared and the card shows *Acceptance cancelled*. |
+| Pay | Under **Choose a payment method**, pick the **•••• 4242** card (*Payment succeeds*). It fills in 4242 4242 4242 4242, expiry 12/28, CVC 123. Add any name. |
+| Payment failure | Pick **•••• 0002** (*Card is declined*). Then pick 4242 and **Try again**. |
+| Other failures | Open **Demo** (below the form on desktop, in the header on mobile) and turn on *Fail the next quote*, *Fail the next reprice* or *Fail the next payment*. The next attempt fails once, and retrying works. |
 | Check for duplicates | **Demo** counts quotes created, payments taken and policies issued. Retries and double clicks never add extra ones. |
-| Leave mid-quote | Tap the **Soteria logo**. The start screen shows what's saved, with **Continue your quote** or **Start a new quote**. It's locked while a quote or payment is in progress. |
-| Save the policy | On the confirmation, **Save or print policy** prints a one-page policy schedule (or saves it as a PDF). |
-| Reset | **Demo → Reset demo**, or **Start a new demo** on the confirmation. Both clear everything and return to the homepage. |
+| Leave mid-quote | Tap the **Soteria logo**. The start page shows what's saved, with **Continue your quote** or **Start a new quote**. It's locked while a quote or payment is in progress. |
+| Save the policy | On the confirmation, **Save or print policy** prints a one-page A4 policy schedule (or saves it as a PDF). |
+| Reset | **Demo → Reset demo**, or **Start a new demo** on the confirmation. Both clear everything and return to the mosaic. |
 
 Everything is simulated in the browser. Rating uses only the two supplied responses (2 employees = £65, 4 = £82). Answers are saved in `localStorage` under `willow-quote:v1`. Card number, expiry and CVC are never saved: they stay in memory so a failed payment can be retried.
 
 ## Screenshots
 
-The opening hero, desktop and mobile.
+All screenshots are of the current build, taken at 1440×900 and on an iPhone 13. To retake them, run `npm run dev` and then `node docs/screenshots/capture.cjs`.
 
-<img src="docs/screenshots/00-landing.jpg" alt="Soteria landing at the end of the scroll: her open hand, the headline Business insurance and a light Get a quote button" width="720"> <img src="docs/screenshots/00-landing-mobile.jpg" alt="The landing on a phone, the film above and the offer beneath" width="200">
+### 1. The landing
 
-The journey in order, from the first visit to the printed policy.
+The real Soteria mosaic, printed on thick glass pieces that tilt toward the cursor. **Get a quote** shatters the glass over the first question.
 
-### 1. Start and resume
-
-Tapping the Soteria logo opens the start screen. It shows what's saved and offers **Continue your quote** or **Start a new quote**.
-
-<img src="docs/screenshots/01-start-screen.png" alt="Start screen with continue and start new options" width="720">
+<img src="docs/screenshots/00-landing.jpg" alt="The Soteria mosaic landing with the headline Business insurance and a Get a quote button" width="720"> <img src="docs/screenshots/m1-landing.jpg" alt="The landing on a phone" width="180">
 
 ### 2. Questions and validation
 
-Each answer prints onto the slip as you go. The slip marks the lines the current question will fill.
+Four short question pages, then a check. Pressing **Continue** with a required field empty shows the message on the field itself.
 
-<img src="docs/screenshots/02-question-business.png" alt="Question 2 of 5 with the slip filling in" width="720">
+<img src="docs/screenshots/03-validation.jpg" alt="Question 1 with a required field error" width="720">
 
-Pressing **Continue** with missing answers shows a summary that links to each field, plus a message on the field itself.
+The card fills in as you answer. By *A few more details*, it holds the business, the cover and the policy dates, with the price still to come.
 
-<img src="docs/screenshots/03-validation-summary.png" alt="Error summary on question 1" width="720">
-<img src="docs/screenshots/04-validation-inline.png" alt="Inline errors on the details step" width="420">
+<img src="docs/screenshots/05-question-details.jpg" alt="A few more details, with steppers for the year and employees and the card filled in" width="720">
 
-### 3. Getting the quote
+The last step lists every answer with a **Change** link next to each.
 
-While the quote is priced, the steps tick off and the slip waits for the price. If pricing fails, your answers are kept and you can try again.
+<img src="docs/screenshots/06-check-answers.jpg" alt="Check your answers" width="720">
 
-<img src="docs/screenshots/05-pricing.png" alt="Pricing in progress" width="720">
-<img src="docs/screenshots/06-pricing-failed.png" alt="Pricing failed with a retry option" width="520">
+### 3. Start and resume
 
-The first quote, for 2 employees, comes back at **£65 a month**.
+Tapping the Soteria logo opens a start page that says what's saved and where you are.
 
-<img src="docs/screenshots/07-quote-2-employees.png" alt="Quote at £65 a month for 2 employees" width="720">
+<img src="docs/screenshots/01-start-screen.jpg" alt="Start page with Continue your quote and Start a new quote" width="720">
 
-### 4. Correcting the employee count (2 → 4)
+### 4. Getting the quote
 
-**Change answers** opens an edit sheet over the quote. The count is checked before it reprices.
+While the quote is priced, the steps tick off and the card says *Calculating*. If pricing fails, the answers are kept and you can try again.
 
-<img src="docs/screenshots/08-edit-employees.png" alt="Edit sheet with an invalid employee count" width="420">
+<img src="docs/screenshots/07-generating.jpg" alt="Preparing your quote, with the steps ticking off" width="720">
 
-The quote reprices to **£82 a month**, and the slip shows `2 → 4` with the old price struck through.
+The first quote, for 2 employees, comes back at **£65 a month**, shown on the page and on the card.
 
-<img src="docs/screenshots/09-quote-repriced-4-employees.png" alt="Quote repriced to £82 for 4 employees" width="720">
+<img src="docs/screenshots/08-quote-65.jpg" alt="Quote at £65 a month for 2 employees" width="720">
 
-### 5. When repricing fails
+### 5. Correcting the employee count (2 → 4)
 
-If the reprice fails, the £65 price is marked out of date and **Review and accept** is locked, so the old price can't be bought by mistake. You can try again or undo the change.
+**Change answers** opens a small window over the quote. The count is checked before it reprices.
 
-<img src="docs/screenshots/10-reprice-failed.png" alt="Reprice failed, quote marked out of date" width="720">
+<img src="docs/screenshots/09-edit-employees.jpg" alt="The About your business window with an invalid employee count" width="720">
 
-### 6. Accept and pay
+The quote reprices to **£82 a month**. The page says *Up £17 a month because you now have 4 employees, not 2*, and the card strikes through £65.
 
-Accepting stamps the slip, and checkout takes the first month. A declined card says what went wrong and keeps everything else, so you can switch card and try again.
+<img src="docs/screenshots/10-quote-82.jpg" alt="Quote updated to £82 for 4 employees" width="720">
 
-<img src="docs/screenshots/11-payment-declined.png" alt="Checkout with a declined card" width="720">
+### 6. When repricing fails
 
-### 7. Confirmation and printed policy
+If the reprice fails, the old price is marked out of date on the page and on the card, and **Review and accept** is locked, so the wrong price can't be bought. You can try again or undo the change.
 
-After payment, the slip becomes the policy, reference `DEMO-WB-001`, running from 7 December 2026 to 6 December 2027.
+<img src="docs/screenshots/11-reprice-failed.jpg" alt="Reprice failed: price out of date, Review and accept locked" width="720">
 
-<img src="docs/screenshots/12-confirmation.png" alt="Confirmation screen" width="620">
+### 7. Accept and pay
 
-**Save or print policy** prints a clean one-page policy schedule.
+Review shows the cover and all 12 payments before anything is charged. Accepting is one clear checkbox.
 
-<img src="docs/screenshots/13-printed-policy.png" alt="Printed policy schedule" width="520">
+<img src="docs/screenshots/12-accept.jpg" alt="Review and accept with the acceptance checkbox ticked" width="720">
+
+A declined card says what happened and that no money was taken, and keeps everything else, so you can switch card and try again.
+
+<img src="docs/screenshots/13-payment-declined.jpg" alt="Checkout with a declined card" width="720">
+
+### 8. Confirmation and printed policy
+
+After payment the card becomes the policy, reference `DEMO-WB-001`, running from 7 December 2026 to 6 December 2027. The page fits without scrolling.
+
+<img src="docs/screenshots/14-confirmation.jpg" alt="You're covered, Alex, with the policy and the payment receipt" width="720">
+
+**Save or print policy** prints a one-page A4 policy schedule.
+
+<img src="docs/screenshots/16-printed-policy.jpg" alt="Printed policy schedule" width="480">
+
+### 9. On a phone
+
+The same journey, one column, with the mosaic as a header.
+
+<img src="docs/screenshots/m2-question.jpg" alt="Question 1 on a phone" width="240"> <img src="docs/screenshots/m3-quote.jpg" alt="The quote on a phone" width="240">
+
+### 10. Demo controls
+
+The **Demo** pill is for reviewers, not customers. It fills the questions, arms a one-off failure and counts the records created. The page behind it is blurred while it's open.
+
+<img src="docs/screenshots/15-demo-panel.jpg" alt="Demo controls with Fail the next reprice armed" width="720">
 
 ## Design decision and trade-off
 
-**Decision: a living policy slip.** Most insurance forms keep your answers hidden until the end. I took a different approach: every answer appears on a receipt-style slip alongside the questions, which gradually becomes the quote, the accepted quote and finally the policy. This gives customers one place to review what they've entered and see how much their cover costs. They can also correct mistakes without having to go back through the entire form.
+**Decision: one live cover card beside every step.** Most insurance forms hide your answers until the end. Here, every answer appears straight away on a card beside the questions, and that same card becomes the quote, the accepted quote and finally the policy. Customers always have one place to check what they've entered and what it costs, and they can fix a mistake where they see it instead of going back through the form.
 
-For example, tapping the Employees line allows the customer to change the number from 2 to 4 and see the price update immediately, with £65 struck through next to the new £82 price. The change is reflected throughout the quote, rather than requiring the customer to restart the process.
+For example, on the quote the customer can change the employee count from 2 to 4 and see the price update at once: £65 struck through, £82 beside it, and a line saying why. Nothing else they entered changes, and they never restart.
 
-**Trade-off: transparency over simplicity.** The policy slip takes up considerable screen space and makes the interface denser than a conventional step-by-step form. I accepted this on desktop because the additional information provides reassurance and keeps the quote visible throughout the process. On mobile, the full slip collapses into a bottom bar showing the live price, which customers can tap to open. This keeps the form usable on smaller screens, although mobile users see less of the living policy slip by default.
+**Trade-off: transparency over simplicity.** The card takes almost half the screen on desktop and makes the layout denser than a plain step-by-step form. I accepted that because seeing the cover and the price throughout is reassuring, and it keeps the quote honest when something changes. On phones there isn't room for it, so it's left out and each page carries its own summary instead. Phone users see less of the running picture, but the form stays easy to use on a small screen.
 
 **Left out on purpose:**
 - Real rating. Prices come only from the two supplied responses.
@@ -128,20 +150,20 @@ For example, tapping the Employees line allows the customer to change the number
 **With more time I would:**
 - Put the simulated calls behind a real API.
 - Add server-side idempotency keys.
-- Test the slip with real customers on mobile.
+- Test the flow with real customers on mobile.
 - Run an accessibility pass with a screen reader user.
 
 ## The brand: Soteria
 
-Soteria (Σωτηρία) is the Greek personification of safety, deliverance and preservation. The brand is built on a real object: the 5th-century Soteria mosaic from the Bath of Apolausis at Daphne, near Antioch, now in the Hatay Archaeology Museum.
+Soteria (Σωτηρία) is the Greek personification of safety, deliverance and preservation. The brand is built on a real object: the Soteria mosaic from the Bath of Apolausis at Daphne, near Antioch (late 4th to 5th century AD), now in the Hatay Archaeology Museum.
 
-- **Logo.** The portrait is the woman from the mosaic itself, cropped from a 2019 photograph along the original circular ring of tesserae. Nothing is redrawn or framed.
-- **Wordmark.** *Soteria* in Marcellus, outlined to SVG. Uppercase only for document lock-ups such as the printed policy.
-- **Greek.** The Greek mark is the original tesserae lettering (the printed policy shows it), not a typeset copy. GFS Didot is reserved for any Greek that has to be typed.
-- **Type.** Geist for the interface, Cormorant Garamond for the question headings and editorial lines.
-- **Colour.** Obsidian, Limestone, Antique Gold, Olive, Terracotta and Warm Ivory, with darker gold, olive and terracotta steps for small text so it clears WCAG AA on ivory.
-- **Landing film.** A visit opens on a 10-second film of Soteria, and nothing from the quote renders until **Get a quote**. Scrolling plays the film: down brings her arm out until her palm is open, up takes it back (the file is encoded with a keyframe every quarter second so it scrubs smoothly). Once her hand is out, the offer appears just above it, set straight onto the film over a soft left falloff, with a light outlined **Get a quote** button. The lock-up carries the line *Protect. Preserve. Prosper.*, and one line says who Soteria was. Full image credits are in CREDITS.md. The film is framed so her hand is never cropped. The words and button are in the page from the start for keyboard and screen-reader users. Reduced motion shows the last frame as a still with the offer in place. Anyone with saved answers goes straight back to their quote. **Get a quote** opens the existing first question; no new route or flow.
-- **Scenes.** Only one: the landing film, a generated illustration, not a historical record.
+- **Logo.** The portrait is the woman from the mosaic itself, cropped from a 2019 photograph along the original circular ring of tesserae. Nothing is redrawn.
+- **Wordmark.** *Soteria* in Marcellus, with the line *Protect. Preserve. Prosper.*
+- **Greek.** The Greek mark on the printed policy is the original tesserae lettering, not a typeset copy.
+- **Type.** Geist for the interface and figures, Cormorant Garamond for page headings.
+- **Colour.** Obsidian, Limestone, Antique Gold, Olive, Terracotta and Warm Ivory, with darker steps for small text so it clears WCAG AA on ivory. Terracotta is kept for warnings and errors, gold for selected and primary states.
+- **Landing.** The whole mosaic is drawn with three.js as about 30 thick pieces of glass. They tilt toward the cursor, and a soft gold glow follows it. **Get a quote** shatters the glass over the first question, which is already in place underneath, so the break itself is the way in. The words and the button are ordinary page content for keyboard and screen-reader users. Reduced motion, or no WebGL, shows the mosaic as a still photograph.
+- **Everywhere else.** The mosaic stays as a blurred ground behind the cover card on desktop and as the header on phones, so the brand is present without competing with the form.
 
 Image credits and licences are in [CREDITS.md](CREDITS.md).
 
@@ -153,8 +175,8 @@ I built this with AI as part of the team, not as autocomplete. I set the directi
 - **Polish:** [ECC](https://github.com/affaan-m/ECC) skills for a design-engineering pass (*make-interfaces-feel-better*, *motion*) and a *click-path audit* that traced every button through its state changes. That audit found a payment race: a quote edited mid-payment could be charged at the old price.
 - **Review:** ECC's *react-reviewer* and *typescript-reviewer* agents ran in parallel. Their findings were fixed and then locked in with tests.
 - **Tests:** A Playwright suite was generated for the key paths and checked against the real app (`npm run test:e2e`).
-- **Rebrand:** the Soteria pass used the *unslop* and *Hallmark* skills for the visual audit, Emil Kowalski's motion skills for the seal and price animations, and Gemini (via the *banana* skill) for the landing film's source frames.
-- **Docs:** the screenshots section and a [CodeTour](#how-its-built) walkthrough of the code.
+- **Rebrand:** the Soteria pass used the *unslop* and *Hallmark* skills for the visual audit, and Emil Kowalski's motion skills for the price changes and the glass landing.
+- **Docs:** the screenshots (taken by a script, `docs/screenshots/capture.cjs`) and a [CodeTour](#how-its-built) walkthrough of the code.
 
 What I brought:
 - **Testing as a customer.** I caught bugs the tools didn't: the browser back button on the first question gave a blank page, the confirmation heading overlapped, and the printed policy kept on-screen wording.
@@ -189,8 +211,8 @@ For a guided walkthrough, open the repo in VS Code with the [CodeTour](https://m
 
 - Every screen moves focus to its heading, so keyboard and screen-reader users start at the top.
 - Validation shows an error summary that links to each field, with messages tied to the inputs (`aria-describedby`, `aria-invalid`).
-- Radio groups use fieldsets and legends. Slip lines are real buttons with descriptive labels.
-- The edit sheet and the mobile slip are native `<dialog>` elements, so focus trapping and Esc work without custom code.
+- Radio groups use fieldsets and legends. The pencil on the card's *Employees* line is a real button with a descriptive label.
+- The **Change answers** window and the payment dates list are native `<dialog>` elements, so focus trapping and Esc work without custom code.
 - The animated price change is hidden from screen readers. They hear only the final price.
 - All motion respects `prefers-reduced-motion`.
 
@@ -209,8 +231,8 @@ SINGLE=1 npx vite build   # one self-contained HTML file in dist-single/
 npm run test:e2e     # Playwright, uses your installed Chrome
 ```
 
-Fifteen end-to-end tests in `e2e/` cover the key paths: the landing (only the film until Get a quote), the full journey (2 → 4 correction, accept, pay, policy), validation, the edit sheet and Cancel, quote and reprice failures, a declined card then retry, resume after reload, browser Back, and a corrupt saved state. They also check that card details never reach `localStorage` and that retries don't create extra quotes, charges or policies.
+Fifteen end-to-end tests in `e2e/` cover the key paths: the landing (only the mosaic until Get a quote), the full journey (2 → 4 correction, accept, pay, policy), validation, the edit window and cancelling it, quote and reprice failures, a declined card then retry, resume after reload, browser Back, and a corrupt saved state. They also check that card details never reach `localStorage` and that retries don't create extra quotes, charges or policies.
 
-Built with React, TypeScript and Vite, using Geist, Marcellus, Cormorant Garamond and Framer Motion. The motion respects `prefers-reduced-motion`.
+Built with React, TypeScript and Vite, using three.js, Framer Motion, Geist, Marcellus and Cormorant Garamond. The motion respects `prefers-reduced-motion`.
 
 All business details, prices, dates and references are fictional exercise data from the brief.

@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { STORAGE_KEY, acceptAndGoToCheckout, armFailure, changeEmployees, fillCard, getFirstQuote, ledger, openQuote, fillDemo } from './helpers';
 
-test('landing: only the film until Get a quote, which opens step 1', async ({ page }) => {
+test('landing: only the mosaic until Get a quote, which opens step 1', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1, name: 'Business insurance' })).toBeAttached();
   await expect(page.getByRole('progressbar', { name: 'Step 1 of 5' })).toHaveCount(0);
@@ -46,7 +46,7 @@ test('validation: an empty step lists what needs fixing', async ({ page }) => {
   await expect(page.getByRole('progressbar', { name: 'Step 1 of 5' })).toBeVisible();
 });
 
-test('edit sheet rejects invalid employee counts and Cancel keeps the quote', async ({ page }) => {
+test('edit sheet rejects invalid employee counts and Esc keeps the quote', async ({ page }) => {
   await getFirstQuote(page);
   await page.getByRole('button', { name: 'Change answers' }).click();
   const sheet = page.getByRole('dialog');
