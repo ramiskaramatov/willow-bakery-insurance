@@ -1341,3 +1341,4 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
   50% { transform: translateY(3px); box-shadow: 0 0 12px 2px color-mix(in srgb, var(--gold) 45%, transparent); }
 }
 @media (prefers-reduced-motion: reduce) { .trade-more { animation: none; box-shadow: 0 0 10px 1px color-mix(in srgb, var(--gold) 35%, transparent); } }
+.trade-group { color: var(--gold-ink); }
