@@ -8,8 +8,9 @@ import { PriceBlock } from './Slip';
 import { Icon } from './kit';
 
 const IMAGE = `${import.meta.env.BASE_URL}mosaic/soteria-mosaic.jpg`;
-/** The roundel in the photograph (x, y as fractions of the image), the same point the landing centres on. */
-const ROUNDEL = { ix: 0.478, iy: 0.4 };
+/** The roundel in the photograph: the centre of the checkered ring (x, y as fractions of the image)
+ *  and the ring's outer radius as a fraction of the image width, measured on the 2400×1600 file. */
+const ROUNDEL = { ix: 0.485, iy: 0.458, r: 0.25 };
 
 /**
  * The left half of the desk: the Soteria mosaic, the mark, and a short summary of the cover
@@ -22,7 +23,8 @@ export function DeskPanel({ s, onEdit }: { s: State; onEdit: () => void }) {
   const voided = useVoided(s);
   const art = useRef<HTMLElement>(null);
   const img = useRef<HTMLImageElement>(null);
-  useCentredRoundel(art, img);
+  const card = useRef<HTMLElement>(null);
+  useCentredRoundel(art, img, card);
 
   const title = s.policy ? 'Your policy' : q ? 'Your quote' : 'Your cover so far';
   const status = s.policy ? 'Active'
@@ -69,7 +71,7 @@ export function DeskPanel({ s, onEdit }: { s: State; onEdit: () => void }) {
         <SaveStatus />
       </div>
 
-      <section className="desk-card" aria-labelledby="desk-card-title">
+      <section ref={card} className="desk-card" aria-labelledby="desk-card-title">
         <div className="desk-card-head">
           <h2 id="desk-card-title">{title}</h2>
           {status && <span className={`desk-status ${voided || s.quoteStatus === 'stale' ? 'is-warn' : ''}`}>{status}</span>}
@@ -126,16 +128,22 @@ function SaveStatus() {
   );
 }
 
-/** Cover the panel with the photograph, scaled just enough that the roundel sits in its exact centre. */
-function useCentredRoundel(box: React.RefObject<HTMLElement | null>, image: React.RefObject<HTMLImageElement | null>) {
+/**
+ * Cover the panel with the photograph so the roundel's centre is the panel's centre (where the card is
+ * centred too), scaled up when needed so the whole card, corners included, sits inside the checkered ring.
+ */
+function useCentredRoundel(box: React.RefObject<HTMLElement | null>, image: React.RefObject<HTMLImageElement | null>, card: React.RefObject<HTMLElement | null>) {
   useLayoutEffect(() => {
-    const el = box.current, im = image.current;
+    const el = box.current, im = image.current, cd = card.current;
     if (!el || !im) return;
     const place = () => {
       const nw = im.naturalWidth, nh = im.naturalHeight, cw = el.clientWidth, ch = el.clientHeight;
       if (!nw || !nh || !cw || !ch) return;
-      const { ix, iy } = ROUNDEL;
-      const w = Math.max(cw, ch * nw / nh, cw / (2 * ix), cw / (2 * (1 - ix)), (ch / (2 * iy)) * nw / nh, (ch / (2 * (1 - iy))) * nw / nh);
+      const { ix, iy, r } = ROUNDEL;
+      const cover = Math.max(cw / (2 * ix), cw / (2 * (1 - ix)), (ch / (2 * iy)) * nw / nh, (ch / (2 * (1 - iy))) * nw / nh);
+      // The card's half-diagonal, plus a small margin of tesserae, must fit within the ring's radius.
+      const fit = cd && cd.offsetWidth ? (Math.hypot(cd.offsetWidth / 2, cd.offsetHeight / 2) + 14) / r : 0;
+      const w = Math.max(cover, fit);
       const h = w * nh / nw;
       Object.assign(im.style, { width: `${w}px`, height: `${h}px`, left: `${cw / 2 - w * ix}px`, top: `${ch / 2 - h * iy}px` });
     };
@@ -143,6 +151,7 @@ function useCentredRoundel(box: React.RefObject<HTMLElement | null>, image: Reac
     im.addEventListener('load', place);
     const ro = new ResizeObserver(place);
     ro.observe(el);
+    if (cd) ro.observe(cd);
     return () => { im.removeEventListener('load', place); ro.disconnect(); };
-  }, [box, image]);
+  }, [box, image, card]);
 }
