@@ -19,9 +19,21 @@ export function DemoPanel({ s, onReset }: { s: State; onReset: () => void }) {
   const toggle = (k: keyof State['demo']) => setState(d => { d.demo[k] = !d.demo[k]; });
   const armed = Object.values(s.demo).filter(Boolean).length;
   const canFill = s.view === 'questions' && s.step < 4;
+  // On wide screens the pill lines up with the left edge of the page's content (the column the h1 starts in).
+  const [left, setLeft] = useState<number | null>(null);
+  useEffect(() => {
+    const place = () => {
+      const h = window.innerWidth > 960 ? document.querySelector('.desk-main h1') : null;
+      setLeft(h ? Math.round(h.getBoundingClientRect().left) : null);
+    };
+    place();
+    const t = window.setTimeout(place, 400);
+    window.addEventListener('resize', place);
+    return () => { window.clearTimeout(t); window.removeEventListener('resize', place); };
+  }, [s.view, s.step]);
 
   return (
-    <div className="demo">
+    <div className="demo" style={left != null ? { left, right: 'auto' } : undefined}>
       <div className="demo-group">
       {canFill && (
         <button type="button" className="demo-quick" onClick={() => window.dispatchEvent(new Event('soteria:demo-fill'))}>

@@ -10,6 +10,16 @@ export function Home({ s, onRestart }: { s: State; onRestart: () => void }) {
   const h1 = useRef<HTMLHeadingElement>(null);
   const [confirm, setConfirm] = useState(false);
   useEffect(() => { h1.current?.focus({ preventScroll: true }); window.scrollTo({ top: 0 }); }, []);
+  // The button row ends where the title's text ends, whatever the business name.
+  const titleText = useRef<HTMLSpanElement>(null);
+  const [rowWidth, setRowWidth] = useState<number | undefined>();
+  useEffect(() => {
+    const measure = () => setRowWidth(titleText.current && window.innerWidth > 600 ? Math.ceil(titleText.current.getBoundingClientRect().width) : undefined);
+    measure();
+    document.fonts?.ready.then(measure);
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, []);
 
   const name = s.answers.businessName.trim();
   const where = s.returnTo?.view ?? 'questions';
@@ -22,20 +32,20 @@ export function Home({ s, onRestart }: { s: State; onRestart: () => void }) {
   return (
     <div className="stage">
       <div className="question">
-        <h1 ref={h1} tabIndex={-1}>{name ? `Insurance cover for ${name}` : 'Insurance cover for your business'}</h1>
+        <h1 ref={h1} tabIndex={-1} className="home-title"><span ref={titleText}>{name ? `Insurance cover for ${name}` : 'Insurance cover for your business'}</span></h1>
         <p className="lede">You’ve built something worth keeping. We protect it with clear cover and a fair price, so you can get on with running {name || 'your business'}.</p>
 
         <p className="home-status" role="status"><span className="home-saved-icon" aria-hidden="true"><Icon.check size={12} /></span><span>{status}</span></p>
 
         {!confirm ? (
-          <div className="home-actions home-main-actions">
+          <div className="home-actions home-main-actions" style={{ maxWidth: rowWidth }}>
             <button type="button" className="link-btn home-new" onClick={() => setConfirm(true)}>Start a new quote</button>
             <button className="btn btn-primary btn-next is-ready" onClick={continueQuote}>
               {s.policy ? 'View your policy' : 'Continue your quote'} <Icon.arrowRight />
             </button>
           </div>
         ) : (
-          <div className="home-confirm" role="alert">
+          <div className="home-confirm" role="alert" style={{ maxWidth: rowWidth }}>
             <p className="home-confirm-q">Start again?</p>
             <p className="home-confirm-note">This clears {s.policy ? 'the policy and answers' : 'your answers and quote'} saved in this browser.</p>
             <div className="home-actions">

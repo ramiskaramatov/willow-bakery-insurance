@@ -1243,3 +1243,17 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 .home-new { font-size: 13px; font-weight: 400; color: var(--ink-3); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
 .home-new:hover { color: var(--ink-2); }
 @media (max-width: 600px) { .home-main-actions .btn { flex: 0 0 auto; } }
+
+/* Round 6 */
+.foot-back:hover:not(:disabled) { background: transparent; color: var(--obsidian); }
+.foot-back:focus:not(:focus-visible) { outline: none; background: transparent; }
+.foot-back:focus-visible { background: transparent; outline: none; color: var(--obsidian); text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 4px; }
+.home-title > span { display: inline; }
+.view-home .question h1.home-title { font-family: var(--serif); font-weight: 500; font-size: clamp(36px, 3.4vw, 46px); line-height: 1; letter-spacing: -.01em; color: var(--ink); }
+.view-home .question h1.home-title:focus { outline: none; }
+.view-home .lede { margin-top: 14px; max-width: 54ch; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+@media (max-height: 820px) and (min-width: 961px) {
+  .view-home .question h1.home-title { font-size: 36px; }
+  .view-home .lede { margin-top: 10px; }
+}
+.view-home .question > .lede { margin-top: calc(14px - var(--q-gap, 22px)); }
