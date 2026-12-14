@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { setState, exampleAnswers, type Answers, type State } from '../domain/store';
 import { STEPS, TRADES, PREMISES, tradeLabel, validate, slipSections, type Errors, type StepId } from '../domain/steps';
-import { next, back, goStep, generateQuote, goHome } from '../domain/actions';
+import { next, back, goStep, generateQuote, goHome, hasProgress } from '../domain/actions';
 import { Field, Choices, ErrorSummary, Icon } from './kit';
 
 const LABELS: Record<string, string> = {
@@ -221,8 +221,11 @@ export function Questions({ s }: { s: State }) {
       <footer className="build-foot">
         {s.step > 0 ? (
           <button type="button" className="link-btn build-back" onClick={back}><Icon.chevronLeft /> Back</button>
+        ) : hasProgress(s) ? (
+          <button type="button" className="link-btn build-back" onClick={goHome}><Icon.chevronLeft /> Back</button>
         ) : (
-          <button type="button" className="link-btn build-back" onClick={goHome}><Icon.chevronLeft /> Back to home</button>
+          // Nothing typed yet: leave for the mosaic landing page.
+          <button type="button" className="link-btn build-back" onClick={() => window.dispatchEvent(new Event('soteria:landing'))}><Icon.chevronLeft /> Not now</button>
         )}
         <button type="submit" className="btn btn-primary build-next">
           {cta}

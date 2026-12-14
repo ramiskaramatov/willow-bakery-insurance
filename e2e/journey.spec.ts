@@ -181,3 +181,14 @@ test('a field left empty shows its error when you click away, and clears when yo
   await page.getByLabel('What you sell').click();
   await expect(page.getByText('Enter your business name.')).toHaveCount(0);
 });
+
+test('Not now before typing returns to the landing mosaic; once something is typed it reads Back', async ({ page }) => {
+  await openQuote(page);
+  await page.getByRole('button', { name: 'Not now' }).click();
+  await expect(page.getByRole('button', { name: /Get a quote/ }).first()).toBeVisible();
+  await page.getByRole('button', { name: /Get a quote/ }).first().click();
+  await expect(page.getByText('Step 1 of 5')).toBeVisible();
+  await page.getByLabel('Business name').fill('Willow Bakery');
+  await expect(page.getByRole('button', { name: 'Not now' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Back', exact: true })).toBeVisible();
+});

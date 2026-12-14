@@ -39,6 +39,13 @@ export default function App() {
 
   useEffect(() => { repairView(); }, [s.view, s.quote, s.policy]);
 
+  // "Not now" on the first question, before anything is typed, goes back to the landing mosaic.
+  useEffect(() => {
+    const show = () => { window.scrollTo({ top: 0 }); setLanding('show'); };
+    window.addEventListener('soteria:landing', show);
+    return () => window.removeEventListener('soteria:landing', show);
+  }, []);
+
   useEffect(() => {
     // Warnings ask the user to act, so they stay until dismissed.
     if (!s.notice || s.notice.tone === 'warn') return;
