@@ -1361,3 +1361,13 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 /* Saved-quote buttons: outlined at rest, gold only on hover */
 .home-cta:hover:not(:disabled) { --cta-fill: color-mix(in srgb, var(--gold) 60%, var(--limestone)); background: var(--cta-fill); border-color: var(--cta-fill); color: var(--obsidian); }
 .home-cta:hover:not(:disabled) svg { color: var(--obsidian); }
+.tip-pop:has(.tip-para) { max-width: 300px; padding: 12px 14px; }
+.tip-para { display: block; }
+.tip-para + .tip-para { margin-top: 10px; }
+.tip-para strong { display: block; margin-bottom: 2px; font-weight: 500; color: color-mix(in srgb, var(--gold) 55%, var(--ivory)); }
+/* The two-paragraph cover tip opens to the right of its icon, over the form */
+.tip-pop:has(.tip-para) { left: -14px; transform: translate(0, 4px); }
+.tip-pop:has(.tip-para)::after { left: 22px; }
+.tip:hover .tip-pop:has(.tip-para), .tip-btn:focus-visible + .tip-pop:has(.tip-para), .tip.is-open .tip-pop:has(.tip-para) { transform: translate(0, 0); }
+@media (prefers-reduced-motion: reduce) { .tip-pop:has(.tip-para) { transform: translate(0, 0); } }
+.tip-para { text-wrap: pretty; }
