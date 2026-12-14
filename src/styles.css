@@ -618,3 +618,113 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
   .hero-cta { margin-top: 28px; }
 }
 @media print { .hero { display: none !important; } }
+
+/* ---------- the desk: the mosaic and a short summary on the left, one plain form on the right ---------- */
+.desk { display: grid; grid-template-columns: minmax(360px, 42%) minmax(0, 1fr); min-height: 100dvh; align-items: start; }
+.desk-art { position: sticky; top: 0; height: 100dvh; overflow: hidden; isolation: isolate; background: var(--obsidian); color: var(--ivory);
+  display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding: 22.5px clamp(24px, 3.4vw, 48px) clamp(24px, 3.4vw, 44px); }
+.desk-art-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 36%; z-index: -2; }
+/* Shade only where the mark and the summary sit, so the mosaic stays bright in the middle. */
+.desk-art::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--obsidian) 68%, transparent) 0%, transparent 18%, transparent 50%, color-mix(in srgb, var(--obsidian) 72%, transparent) 100%); }
+.desk-art-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.desk-art .logo { color: var(--ivory); }
+.desk-art .logo-motto { color: var(--limestone); font-size: 10.5px; }
+.desk-art .portrait { width: 37px; height: 37px; }
+.desk-art .wordmark { height: 21.5px; }
+.desk-art :focus-visible { outline-color: var(--ivory); }
+.desk-card { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 14px; padding: 20px 22px 22px; border-radius: var(--r-lg);
+  background: color-mix(in srgb, var(--obsidian) 84%, transparent); border: 1px solid color-mix(in srgb, var(--limestone) 20%, transparent);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.desk-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.desk-card-head h2 { font-size: 14px; font-weight: 500; color: var(--limestone); }
+.desk-status { font-size: 13px; color: var(--limestone); }
+.desk-status.is-warn { color: color-mix(in srgb, var(--gold) 55%, var(--ivory)); }
+.desk-rows { margin: 0; display: grid; gap: 8px; }
+.desk-row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; font-size: 15px; }
+.desk-row dt { color: color-mix(in srgb, var(--limestone) 78%, var(--obsidian)); flex: none; }
+.desk-row dd { margin: 0; text-align: right; color: var(--ivory); min-width: 0; overflow-wrap: anywhere; font-feature-settings: 'tnum'; }
+.desk-row dd.is-empty { color: color-mix(in srgb, var(--limestone) 55%, var(--obsidian)); }
+.desk-edit { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 4px; }
+.desk-edit svg { color: var(--limestone); }
+.desk-price { border-top: 1px solid color-mix(in srgb, var(--limestone) 20%, transparent); padding-top: 14px; }
+.desk-price .price { gap: 2px; }
+.desk-price .price-label { color: color-mix(in srgb, var(--limestone) 78%, var(--obsidian)); font-weight: 400; font-size: 14px; }
+.desk-price .mono { font-family: var(--sans); font-feature-settings: 'tnum'; }
+.desk-price .price-amount { color: var(--ivory); font-size: 34px; }
+.desk-price .price-placeholder { color: color-mix(in srgb, var(--limestone) 50%, var(--obsidian)); font-size: 34px; }
+.desk-price .price-per, .desk-price .price-note { color: color-mix(in srgb, var(--limestone) 85%, var(--obsidian)); }
+.desk-price .price-prev, .desk-price .price-amount.is-dim, .desk-price .price-calc { color: color-mix(in srgb, var(--limestone) 60%, var(--obsidian)); }
+.desk-price .price-delta { background: color-mix(in srgb, var(--gold) 26%, var(--obsidian)); color: var(--ivory); margin-top: 6px; }
+.desk-price .tag-warn { background: transparent; color: color-mix(in srgb, var(--gold) 55%, var(--ivory)); border-color: color-mix(in srgb, var(--gold) 50%, transparent); margin: 4px 0; }
+
+.desk-main { min-width: 0; min-height: 100dvh; display: flex; flex-direction: column; padding: 40px clamp(24px, 6vw, 104px) 32px; }
+.desk-content { width: 100%; max-width: 600px; margin: 0 auto; flex: 1; display: flex; flex-direction: column; }
+.desk .stage { background: none; border: 0; box-shadow: none; padding: 0; }
+.desk .resume { width: 100%; max-width: 600px; margin: 0 auto 28px; border: 1px solid var(--line-2); border-radius: var(--r); padding: 12px 16px; display: flex; gap: 8px 16px; flex-wrap: wrap; justify-content: space-between; align-items: center; font-size: 14px; }
+
+/* The demo controls sit at the form's bottom right, clear of the summary on the mosaic. */
+@media (min-width: 961px) {
+  .demo { left: auto; right: 16px; }
+  .demo-panel { left: auto; right: 0; }
+}
+/* Pages after the form use the same full-width primary button. */
+.desk .question > .actions .btn-primary { height: 52px; padding: 0 22px; }
+
+/* one step */
+.step-form { flex: 1; display: flex; flex-direction: column; }
+.step-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 64px; }
+.step-top .progress { flex: 0 0 132px; }
+.eyebrow-step { color: var(--ink-2); }
+.step-form .question { gap: 26px; }
+.step-head h1 { font-size: clamp(38px, 4.2vw, 50px); }
+.step-left { margin-top: 10px; font-size: 17px; color: var(--ink-3); }
+.step-note { margin-top: -14px; }
+.step-actions { flex-wrap: nowrap; gap: 24px; margin: 40px 0 0; }
+.step-actions .back { flex: none; }
+.btn-block { flex: 1; height: 52px; font-size: 16px; }
+.step-foot { margin-top: auto; padding-top: 56px; }
+.step-foot .demo-fill { padding-top: 18px; border-top: 1px solid var(--line); width: 100%; }
+.f-postcode { flex: 0 1 200px !important; }
+
+/* choices read as one segmented control, not a grid of cards */
+.choice-grid { gap: 4px; padding: 4px; margin-top: 6px; border: 1px solid var(--line-2); border-radius: var(--r); background: var(--field); }
+.choice { border: 0; border-radius: calc(var(--r) - 4px); min-height: 46px; padding: 10px 14px; align-items: center; justify-content: center; text-align: center; background: transparent; transition: background-color .15s ease, color .15s ease; }
+.choice:hover { background: var(--wash-2); }
+.choice.is-on, .has-error .choice.is-on { background: var(--obsidian); color: var(--ivory); }
+.choice-dot, .choice-hint { display: none; }
+.choice-text { align-items: center; }
+.choice-label { font-weight: 400; }
+.choice.is-on .choice-label { font-weight: 500; }
+.choice:has(input:focus-visible) { box-shadow: none; outline: 2px solid var(--gold-ink); outline-offset: 2px; }
+.has-error.choices .choice-grid { border-color: var(--err); background: var(--err-bg); }
+
+/* cover: two plain rows with hairlines, no cards */
+.cover-cards { gap: 0; border-top: 1px solid var(--line-2); }
+.cover-card, .cover-card.is-on { border: 0; border-bottom: 1px solid var(--line-2); border-radius: 0; padding: 20px 0; background: none; }
+.cover-card:hover { border-color: var(--line-2); }
+.cover-card:has(input:focus-visible) { box-shadow: none; border-color: var(--line-2); }
+.cover-card:has(input:focus-visible) .cover-check { border-color: var(--accent-ink); box-shadow: 0 0 0 3px var(--halo); }
+.has-error > .cover-cards .cover-card { border-color: var(--err-line); }
+
+@media (max-width: 960px) {
+  .desk { grid-template-columns: minmax(0, 1fr); }
+  .desk-art { position: relative; height: 172px; padding: 14px 20px; justify-content: flex-start; }
+  .desk-art-img { object-position: 50% 30%; }
+  .desk-art::after { background: linear-gradient(180deg, color-mix(in srgb, var(--obsidian) 60%, transparent) 0%, transparent 55%); }
+  .desk-card, .desk-art .topbar-save { display: none; }
+  .desk-main { min-height: 0; padding: 28px 20px 28px; }
+  .step-top { margin-bottom: 32px; }
+  .step-actions { position: sticky; bottom: 0; z-index: 10; margin: 32px -20px 0; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); flex-direction: row; align-items: center; }
+  .step-actions .btn { width: auto; }
+  .step-foot { padding-top: 32px; }
+}
+@media (max-width: 560px) {
+  .choice-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .step-head h1 { font-size: 36px; }
+}
+@media print {
+  .desk { display: block; }
+  .desk-art { display: none !important; }
+  .desk-main { padding: 0; min-height: 0; }
+}

@@ -166,7 +166,7 @@ export function Slip({ s, onLine, id }: { s: State; onLine?: (l: Line) => void; 
   );
 }
 
-function PriceBlock({ s }: { s: State }) {
+export function PriceBlock({ s }: { s: State }) {
   const q = s.quote;
   if (s.view === 'generating' && s.generation.status === 'failed') {
     return (
@@ -190,7 +190,7 @@ function PriceBlock({ s }: { s: State }) {
       <div className="price is-empty">
         <span className="price-label">Monthly price</span>
         <span className="price-placeholder mono">£ ––</span>
-        <span className="price-note">Prints here when you finish the questions.</span>
+        <span className="price-note">Shown after the last step.</span>
       </div>
     );
   }
