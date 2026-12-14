@@ -161,7 +161,7 @@ export function createGlassMosaic(host: HTMLElement, slabEl: HTMLElement, img: H
     m.customProgramCacheKey = () => (print ? 'glass-print' : 'glass-side');
     m.onBeforeCompile = sh => {
       // The old photograph is dusty: lift its colour a little so the ochres and terracottas read.
-      if (print) sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\nfloat lum = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));\ndiffuseColor.rgb = max(mix(vec3(lum), diffuseColor.rgb, 1.2), 0.0) * vec3(1.03, 1.0, 0.97);');
+      if (print) sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\nfloat lum = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));\ndiffuseColor.rgb = max(mix(vec3(lum), diffuseColor.rgb, 1.1), 0.0) * vec3(1.02, 0.99, 1.0);');
       sh.uniforms.uGlowPos = { value: glow.pos };
       sh.uniforms.uGlow = { value: 0 };
       sh.uniforms.uGlowR = { value: 300 };
