@@ -70,7 +70,8 @@ h1:focus, h1:focus-visible { box-shadow: none; outline: none; }
 /* ---------- top bar ---------- */
 /* The bar is Obsidian so the lock-up wears the landing's exact colours: Ivory wordmark, Limestone motto. */
 .topbar { background: var(--obsidian); border-bottom: 1px solid color-mix(in srgb, var(--limestone) 18%, var(--obsidian)); position: sticky; top: 0; z-index: 20; }
-.topbar-inner { max-width: 1180px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; gap: 14px; }
+/* Same inset as the landing's .hero-nav, so the lock-up does not move between pages. */
+.topbar-inner { padding: 24px clamp(20px, 5vw, 72px); display: flex; align-items: center; gap: 14px; }
 .logo { display: inline-flex; align-items: center; gap: 12px; color: var(--ink); }
 .portrait { display: block; flex: none; border-radius: 50%; object-fit: cover; }
 .wordmark { display: inline-flex; color: inherit; }
@@ -432,7 +433,6 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
   .topbar-title, .topbar-sep { display: none; }
   .slip-bar-paper.is-printing { animation: feed .5s var(--ease); }
   .toasts { top: 64px; }
-  .topbar-inner { padding: 12px 16px; }
   .topbar-save { display: none; }
 }
 @media (max-width: 560px) {
@@ -577,8 +577,8 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
   .hero-about { position: static; margin: 16px clamp(20px, 5vw, 48px) 16px; flex-wrap: wrap; column-gap: 12px; row-gap: 2px; }
   }
 @media (max-width: 600px) {
-  .hero-nav { padding: 12px 16px; }
-  .hero-logo .portrait { width: 28px; height: 28px; }
+  .hero-nav, .topbar-inner { padding: 12px 16px; }
+  .hero-logo .portrait, .topbar .portrait { width: 28px; height: 28px; }
   .hero-brand .wordmark { height: 16px; }
   .hero-title { font-size: 36px; }
   .hero-text { font-size: 15px; }
