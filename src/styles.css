@@ -949,3 +949,9 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 .build-box .cover-row { background: color-mix(in srgb, var(--ivory) 96%, var(--limestone)); border: 0; border-bottom: 2px solid color-mix(in srgb, var(--obsidian) 22%, var(--limestone)); border-radius: 8px 8px 0 0; }
 .build-box .cover-row.is-on { border-bottom-color: var(--gold); }
 .build-box .cover-row .cover-title { white-space: nowrap; }
+.ff-clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: color-mix(in srgb, var(--obsidian) 55%, var(--ivory)); cursor: pointer; transition: background-color .15s ease, color .15s ease; }
+.ff-clear:hover { background: color-mix(in srgb, var(--obsidian) 8%, transparent); color: var(--ink); }
+.ff-clear:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.build-box .ff:has(.ff-clear) .input { padding-right: 40px; }
+.trade-search:has(.ff-clear) .trade-ok { right: 42px; }
+.build-box .trade-search:has(.ff-clear) .input { padding-right: 68px; }

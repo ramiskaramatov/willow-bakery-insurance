@@ -44,9 +44,11 @@ type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
   width?: 'full' | 'md' | 'sm' | 'xs';
   /** The label sits inside the field and moves to the top left once you focus or type; hint and error go underneath. */
   float?: boolean;
+  /** With float: shows a × inside the filled field that empties it. */
+  onClear?: () => void;
 };
 
-export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field({ label, hint, error, note, prefix, width = 'full', id, className, float, ...rest }, ref) {
+export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field({ label, hint, error, note, prefix, width = 'full', id, className, float, onClear, ...rest }, ref) {
   const auto = useId();
   const fid = id ?? auto;
   const hintId = hint ? `${fid}-hint` : undefined;
@@ -66,6 +68,12 @@ export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field({ l
             {...rest}
           />
           <label htmlFor={fid} className="ff-label">{label}</label>
+          {onClear && rest.type !== 'date' && String(rest.value ?? '') !== '' && (
+            <button type="button" className="ff-clear"
+              onClick={e => { onClear(); (e.currentTarget.parentElement?.querySelector('input') as HTMLInputElement | null)?.focus(); }}>
+              <Icon.cross size={14} /><span className="sr-only">Clear {label.toLowerCase()}</span>
+            </button>
+          )}
         </div>
         {error
           ? <p id={errId} className="ff-msg is-error">{error}</p>

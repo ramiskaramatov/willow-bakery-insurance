@@ -195,3 +195,11 @@ test('Not now on the first question returns to the landing mosaic and keeps what
   await expect(page.getByRole('button', { name: 'Not now' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Back', exact: true })).toBeVisible();
 });
+
+test('the × in a filled field clears it', async ({ page }) => {
+  await openQuote(page);
+  await page.getByLabel('Business name').fill('Willow Bakery');
+  await page.getByRole('button', { name: 'Clear business name' }).click();
+  await expect(page.getByLabel('Business name')).toHaveValue('');
+  await expect(page.getByRole('button', { name: 'Clear business name' })).toHaveCount(0);
+});

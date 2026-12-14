@@ -154,8 +154,8 @@ export function Questions({ s }: { s: State }) {
                 <>
                   <TradeSearch value={a.trade} onChange={v => set('trade', v)} error={err('trade')} />
                   <div className="row">
-                    <Field float id="f-businessName" label="Business name" hint="As it appears on your sign" value={a.businessName} onChange={e => set('businessName', e.target.value)} error={err('businessName')} autoComplete="organization" />
-                    <Field float id="f-sells" label="What you sell" hint="Optional" placeholder="e.g. bread, cakes" value={a.sells} className="f-sells" onChange={e => set('sells', e.target.value)} autoComplete="off" />
+                    <Field float id="f-businessName" onClear={() => set('businessName', '')} label="Business name" hint="As it appears on your sign" value={a.businessName} onChange={e => set('businessName', e.target.value)} error={err('businessName')} autoComplete="organization" />
+                    <Field float id="f-sells" onClear={() => set('sells', '')} label="What you sell" hint="Optional" placeholder="e.g. bread, cakes" value={a.sells} className="f-sells" onChange={e => set('sells', e.target.value)} autoComplete="off" />
                   </div>
                 </>
               )}
@@ -164,10 +164,10 @@ export function Questions({ s }: { s: State }) {
                 <>
                   <SelectField id="f-premises" label="Where do you trade from?" value={a.premises} onChange={v => set('premises', v)} options={PREMISES} placeholder="Choose one" error={err('premises')} />
                   <Choices legend="Is your equipment kept there?" name="equipmentOnSite" value={a.equipmentOnSite} onChange={v => set('equipmentOnSite', v)} options={[{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No, somewhere else' }]} error={err('equipmentOnSite')} columns={2} />
-                  <Field float id="f-line1" label="Address line 1" hint="The address you want on your policy" value={a.line1} onChange={e => set('line1', e.target.value)} error={err('line1')} autoComplete="address-line1" />
+                  <Field float id="f-line1" onClear={() => set('line1', '')} label="Address line 1" hint="The address you want on your policy" value={a.line1} onChange={e => set('line1', e.target.value)} error={err('line1')} autoComplete="address-line1" />
                   <div className="row">
-                    <Field float id="f-town" label="Town or city" value={a.town} onChange={e => set('town', e.target.value)} error={err('town')} autoComplete="address-level2" />
-                    <Field float id="f-postcode" label="Postcode" value={a.postcode} onChange={e => set('postcode', e.target.value)} error={err('postcode')} autoComplete="postal-code" className="f-postcode" />
+                    <Field float id="f-town" onClear={() => set('town', '')} label="Town or city" value={a.town} onChange={e => set('town', e.target.value)} error={err('town')} autoComplete="address-level2" />
+                    <Field float id="f-postcode" onClear={() => set('postcode', '')} label="Postcode" value={a.postcode} onChange={e => set('postcode', e.target.value)} error={err('postcode')} autoComplete="postal-code" className="f-postcode" />
                   </div>
                 </>
               )}
@@ -175,11 +175,11 @@ export function Questions({ s }: { s: State }) {
               {step.id === 'team' && (
                 <>
                   <div className="row">
-                    <Field float id="f-employees" label="Employees" hint="Including you" inputMode="numeric" value={a.employees} onChange={e => set('employees', e.target.value)} error={err('employees')} />
+                    <Field float id="f-employees" onClear={() => set('employees', '')} label="Employees" hint="Including you" inputMode="numeric" value={a.employees} onChange={e => set('employees', e.target.value)} error={err('employees')} />
                   </div>
                   <div className="row">
-                    <Field float id="f-tradingSince" label="Year started" inputMode="numeric" value={a.tradingSince} onChange={e => set('tradingSince', e.target.value)} error={err('tradingSince')} placeholder="e.g. 2023" />
-                    <Field float id="f-turnover" label="Yearly turnover" prefix="£" inputMode="numeric" value={a.turnover} onChange={e => set('turnover', e.target.value)} error={err('turnover')} />
+                    <Field float id="f-tradingSince" onClear={() => set('tradingSince', '')} label="Year started" inputMode="numeric" value={a.tradingSince} onChange={e => set('tradingSince', e.target.value)} error={err('tradingSince')} placeholder="e.g. 2023" />
+                    <Field float id="f-turnover" onClear={() => set('turnover', '')} label="Yearly turnover" prefix="£" inputMode="numeric" value={a.turnover} onChange={e => set('turnover', e.target.value)} error={err('turnover')} />
                   </div>
                   <Choices legend="Any insurance claims in the last 5 years?" name="claims" value={a.claims} onChange={v => set('claims', v)} options={[{ value: 'none', label: 'No claims' }, { value: 'some', label: 'Yes, I’ve claimed' }]} error={err('claims')} columns={2} />
                 </>
@@ -189,8 +189,8 @@ export function Questions({ s }: { s: State }) {
 
               {step.id === 'about' && (
                 <>
-                  <Field float id="f-contactName" label="Your full name" value={a.contactName} onChange={e => set('contactName', e.target.value)} error={err('contactName')} autoComplete="name" />
-                  <Field float id="f-email" label="Email address" type="email" inputMode="email" value={a.email} onChange={e => set('email', e.target.value)} error={err('email')} autoComplete="email" spellCheck={false} />
+                  <Field float id="f-contactName" onClear={() => set('contactName', '')} label="Your full name" value={a.contactName} onChange={e => set('contactName', e.target.value)} error={err('contactName')} autoComplete="name" />
+                  <Field float id="f-email" onClear={() => set('email', '')} label="Email address" type="email" inputMode="email" value={a.email} onChange={e => set('email', e.target.value)} error={err('email')} autoComplete="email" spellCheck={false} />
                 </>
               )}
 
@@ -315,6 +315,12 @@ function TradeSearch({ value, onChange, error }: { value: string; onChange: (v: 
         />
         <label htmlFor="f-trade" className="ff-label">Your business activity</label>
         {value && <span className="trade-ok" aria-hidden="true"><Icon.check size={16} /></span>}
+        {text && (
+          <button type="button" className="ff-clear"
+            onClick={() => { setText(''); setOpen(false); setAll(false); if (value) onChange(''); input.current?.focus(); }}>
+            <Icon.cross size={14} /><span className="sr-only">Clear your business activity</span>
+          </button>
+        )}
         {showList && (
           <div className="trade-list" id={listId} role="listbox" aria-label="Business activities">
             {groups.map(g => (
@@ -417,8 +423,8 @@ function CoverStep({ a, set, errors }: { a: Answers; set: <K extends keyof Answe
         </div>
       </fieldset>
       <div className="row">
-        {a.coverEquip && <Field float id="f-equipmentAmount" label="Equipment value" prefix="£" inputMode="numeric" value={a.equipmentAmount} onChange={e => set('equipmentAmount', e.target.value)} error={errors.equipmentAmount} />}
-        <Field float id="f-startDate" label="Cover starts" type="date" min="2026-12-07" value={a.startDate} onChange={e => set('startDate', e.target.value)} error={errors.startDate} />
+        {a.coverEquip && <Field float id="f-equipmentAmount" onClear={() => set('equipmentAmount', '')} label="Equipment value" prefix="£" inputMode="numeric" value={a.equipmentAmount} onChange={e => set('equipmentAmount', e.target.value)} error={errors.equipmentAmount} />}
+        <Field float id="f-startDate" onClear={() => set('startDate', '')} label="Cover starts" type="date" min="2026-12-07" value={a.startDate} onChange={e => set('startDate', e.target.value)} error={errors.startDate} />
       </div>
       <p className="build-note">
         {a.startDate === '2026-12-07'
