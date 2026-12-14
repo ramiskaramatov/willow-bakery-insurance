@@ -1787,3 +1787,11 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
   .done-grid section:last-child .flow-terms > div { grid-template-columns: 96px minmax(0, 1fr) !important; }
   .done-grid dd { overflow-wrap: normal; word-break: normal; }
 }
+/* Short laptop screens (≤700px tall): the policy page fits without scrolling and clears the Demo pill. */
+@media (max-height: 700px) and (min-width: 961px) {
+  .flow-done .build-page { margin-top: 16px; }
+  .flow-done .build-head { margin-bottom: 16px; }
+  .done-grid .flow-terms > div { padding: 2px 0; }
+  .flow-done .page-foot { padding-top: 12px; }
+}
+@media (min-height: 821px) and (max-height: 900px) and (min-width: 961px) { .done-grid .flow-terms > div { padding: 5px 0; } }
