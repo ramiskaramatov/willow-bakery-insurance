@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { useStore, getSavedAt, type State } from '../domain/store';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { State } from '../domain/store';
 import { goHome, homeLocked } from '../domain/actions';
 import { premisesLabel, tradeLabel } from '../domain/steps';
 import { POLICY, longDate } from '../domain/fixtures';
@@ -8,6 +8,8 @@ import { PriceBlock } from './Slip';
 import { Icon } from './kit';
 
 const IMAGE = `${import.meta.env.BASE_URL}mosaic/soteria-mosaic.jpg`;
+/** The roundel in the photograph (x, y as fractions of the image), the same point the landing centres on. */
+const ROUNDEL = { ix: 0.478, iy: 0.4 };
 
 /**
  * The left half of the desk: the Soteria mosaic, the mark, and a short summary of the cover
@@ -18,6 +20,9 @@ export function DeskPanel({ s, onEdit }: { s: State; onEdit: () => void }) {
   const a = s.answers;
   const q = s.quote;
   const voided = useVoided(s);
+  const art = useRef<HTMLElement>(null);
+  const img = useRef<HTMLImageElement>(null);
+  useCentredRoundel(art, img);
 
   const title = s.policy ? 'Your policy' : q ? 'Your quote' : 'Your cover so far';
   const status = s.policy ? 'Active'
@@ -48,8 +53,8 @@ export function DeskPanel({ s, onEdit }: { s: State; onEdit: () => void }) {
     ];
 
   return (
-    <aside className="desk-art" aria-label="Your cover summary">
-      <img className="desk-art-img" src={IMAGE} alt="" decoding="async" />
+    <aside ref={art} className="desk-art" aria-label="Your cover summary">
+      <img ref={img} className="desk-art-img" src={IMAGE} alt="" decoding="async" />
       <div className="desk-art-top">
         <button type="button" className="topbar-home desk-home" onClick={goHome} aria-disabled={locked || undefined} aria-label={locked ? 'Soteria home (available when this finishes)' : 'Soteria home'} title={locked ? 'Available when this finishes' : undefined}>
           <Logo />
@@ -98,21 +103,34 @@ function useVoided(s: State) {
   return voided;
 }
 
-/** "Saved in this browser" shows for a moment after each save, then folds down to its check.
- *  The words stay in the DOM for screen readers, and come back on hover. */
+/** A quiet check that the answers are kept. The words show on hover and are always there for screen readers,
+ *  but no longer pop up on every step. */
 function SaveStatus() {
-  useStore(); // re-render on every save so a new savedAt is seen
-  const savedAt = getSavedAt();
-  const [hiddenFor, setHiddenFor] = useState(-1);
-  const shown = hiddenFor !== savedAt;
-  useEffect(() => {
-    const t = window.setTimeout(() => setHiddenFor(savedAt), 2500);
-    return () => window.clearTimeout(t);
-  }, [savedAt]);
   return (
-    <span className="topbar-save" data-shown={shown || undefined}>
+    <span className="topbar-save" title="Saved in this browser">
       <span className="topbar-save-text">Saved in this browser</span>
       <Icon.check size={18} />
     </span>
   );
+}
+
+/** Cover the panel with the photograph, scaled just enough that the roundel sits in its exact centre. */
+function useCentredRoundel(box: React.RefObject<HTMLElement | null>, image: React.RefObject<HTMLImageElement | null>) {
+  useLayoutEffect(() => {
+    const el = box.current, im = image.current;
+    if (!el || !im) return;
+    const place = () => {
+      const nw = im.naturalWidth, nh = im.naturalHeight, cw = el.clientWidth, ch = el.clientHeight;
+      if (!nw || !nh || !cw || !ch) return;
+      const { ix, iy } = ROUNDEL;
+      const w = Math.max(cw, ch * nw / nh, cw / (2 * ix), cw / (2 * (1 - ix)), (ch / (2 * iy)) * nw / nh, (ch / (2 * (1 - iy))) * nw / nh);
+      const h = w * nh / nw;
+      Object.assign(im.style, { width: `${w}px`, height: `${h}px`, left: `${cw / 2 - w * ix}px`, top: `${ch / 2 - h * iy}px` });
+    };
+    place();
+    im.addEventListener('load', place);
+    const ro = new ResizeObserver(place);
+    ro.observe(el);
+    return () => { im.removeEventListener('load', place); ro.disconnect(); };
+  }, [box, image]);
 }

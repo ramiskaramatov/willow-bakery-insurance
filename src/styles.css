@@ -626,7 +626,7 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 .desk { display: grid; grid-template-columns: minmax(360px, 42%) minmax(0, 1fr); min-height: 100dvh; align-items: start; }
 .desk-art { position: sticky; top: 0; height: 100dvh; overflow: hidden; isolation: isolate; background: var(--obsidian); color: var(--ivory);
   display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding: 22.5px clamp(24px, 3.4vw, 48px) clamp(24px, 3.4vw, 44px); }
-.desk-art-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 36%; z-index: -2; }
+.desk-art-img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; z-index: -2; } /* sized and placed by script so the roundel is centred */
 /* Shade only where the mark and the summary sit, so the mosaic stays bright in the middle. */
 .desk-art::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: linear-gradient(180deg, color-mix(in srgb, var(--obsidian) 68%, transparent) 0%, transparent 18%, transparent 50%, color-mix(in srgb, var(--obsidian) 72%, transparent) 100%); }
@@ -636,7 +636,7 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 .desk-art .portrait { width: 37px; height: 37px; }
 .desk-art .wordmark { height: 21.5px; }
 .desk-art :focus-visible { outline-color: var(--ivory); }
-.desk-card { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 14px; padding: 20px 22px 22px; border-radius: var(--r-lg);
+.desk-card { width: 100%; max-width: 420px; align-self: center; display: flex; flex-direction: column; gap: 14px; padding: 20px 22px 22px; border-radius: var(--r-lg);
   background: color-mix(in srgb, var(--obsidian) 84%, transparent); border: 1px solid color-mix(in srgb, var(--limestone) 20%, transparent);
   -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 .desk-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
@@ -713,7 +713,6 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 @media (max-width: 960px) {
   .desk { grid-template-columns: minmax(0, 1fr); }
   .desk-art { position: relative; height: 172px; padding: 14px 20px; justify-content: flex-start; }
-  .desk-art-img { object-position: 50% 30%; }
   .desk-art::after { background: linear-gradient(180deg, color-mix(in srgb, var(--obsidian) 60%, transparent) 0%, transparent 55%); }
   .desk-card, .desk-art .topbar-save { display: none; }
   .desk-main { min-height: 0; padding: 28px 20px 28px; }
