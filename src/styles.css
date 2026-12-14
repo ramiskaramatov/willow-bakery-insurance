@@ -1667,3 +1667,4 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
   .desk-main, .desk-content { padding-top: 0 !important; padding-bottom: 0 !important; }
   .flow .build-page { flex: none !important; }
 }
+.print-colophon .print-footnote { margin-top: 18px; font-size: 10px; color: var(--ink-3); }

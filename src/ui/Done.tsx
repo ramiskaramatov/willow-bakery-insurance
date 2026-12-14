@@ -40,7 +40,7 @@ export function Done({ s, onRestart }: { s: State; onRestart: () => void }) {
       <div className="print-head" aria-hidden="true"><Logo className="print-logo" /><span>Policy schedule · {p.reference}</span></div>
       <div className="print-only print-title">
         <h2>Policy schedule</h2>
-        <p>Business insurance for {s.answers.businessName}. Issued {longDate(POLICY.start)}. Demo document, not a real policy.</p>
+        <p>Business insurance for {s.answers.businessName}.* Issued {longDate(POLICY.start)}.</p>
       </div>
 
       <div className="ra-grid done-grid">
@@ -78,6 +78,7 @@ export function Done({ s, onRestart }: { s: State; onRestart: () => void }) {
       <div className="print-only print-colophon">
         <img src={inscription} width={1000} height={150} alt="ΣΩΤΗΡΙΑ, Soteria, in the original mosaic lettering" />
         <p>Soteria, Greek for safety, deliverance and preservation.</p>
+        <p className="print-footnote">* Demo document, not a real policy.</p>
       </div>
     </FlowPage>
   );
