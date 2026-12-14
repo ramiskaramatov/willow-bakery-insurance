@@ -70,8 +70,8 @@ h1:focus, h1:focus-visible { box-shadow: none; outline: none; }
 /* ---------- top bar ---------- */
 /* The bar is Obsidian so the lock-up wears the landing's exact colours: Ivory wordmark, Limestone motto. */
 .topbar { background: var(--obsidian); border-bottom: 1px solid color-mix(in srgb, var(--limestone) 18%, var(--obsidian)); position: sticky; top: 0; z-index: 20; }
-/* Same inset as the landing's .hero-nav, so the lock-up does not move between pages. */
-.topbar-inner { padding: 24px clamp(20px, 5vw, 72px); display: flex; align-items: center; gap: 14px; }
+/* Same side inset as the landing's .hero-nav, so the lock-up does not move sideways; the bar keeps its original 14px height padding. */
+.topbar-inner { padding: 14px clamp(20px, 5vw, 72px); display: flex; align-items: center; gap: 14px; }
 .logo { display: inline-flex; align-items: center; gap: 12px; color: var(--ink); }
 .portrait { display: block; flex: none; border-radius: 50%; object-fit: cover; }
 .wordmark { display: inline-flex; color: inherit; }
