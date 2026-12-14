@@ -153,7 +153,7 @@ export function Questions({ s }: { s: State }) {
 
               {step.id === 'details' && (
                 <>
-                  <Field line id="f-businessName" label="Business name" hint="As it appears on your sign or invoices" value={a.businessName} onChange={e => set('businessName', e.target.value)} error={err('businessName')} autoComplete="organization" />
+                  <Field line id="f-businessName" label="Legal business name" hint="What is the legal name of the business you want to insure?" value={a.businessName} onChange={e => set('businessName', e.target.value)} error={err('businessName')} autoComplete="organization" />
                   <Field line id="f-line1" label="Address line 1" hint="The address you want on your policy" value={a.line1} onChange={e => set('line1', e.target.value)} error={err('line1')} autoComplete="address-line1" />
                   <div className="row">
                     <Field line id="f-town" label="Town or city" value={a.town} onChange={e => set('town', e.target.value)} error={err('town')} autoComplete="address-level2" />
