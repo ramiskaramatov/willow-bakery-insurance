@@ -168,7 +168,7 @@ function SaveStatus() {
   return (
     <span className="topbar-save" data-shown={shown || undefined}>
       <span className="topbar-save-text">Saved in this browser</span>
-      <Icon.check size={14} />
+      <Icon.check size={18} />
     </span>
   );
 }
