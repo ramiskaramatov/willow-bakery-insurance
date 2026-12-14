@@ -527,13 +527,13 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 .hero-logo .logo-motto { color: var(--limestone); }
 
 /* The offer rests just above her open palm. */
-.hero-offer { position: absolute; left: clamp(20px, 5vw, 72px); bottom: calc(37% - 12px); width: min(560px, 40vw);
+.hero-offer { position: absolute; left: clamp(20px, 5vw, 72px); bottom: calc(37% - 36px); width: min(560px, 40vw);
   opacity: var(--offer); transform: translateY(calc((1 - var(--offer)) * 14px));
   text-shadow: 0 1px 18px color-mix(in srgb, var(--obsidian) 50%, transparent); }
 .hero-offer:focus-within { opacity: 1; }
 .hero-title { font-family: var(--serif); font-weight: 300; font-size: clamp(40px, 4.2vw, 62px); line-height: 1.08; letter-spacing: -.005em; color: var(--ivory); text-wrap: balance; }
 .hero-text { margin-top: 24px; max-width: 54ch; font-size: 16px; line-height: 1.7; color: color-mix(in srgb, var(--ivory) 88%, transparent); text-wrap: pretty; }
-.hero-time { margin-top: 32px; max-width: 54ch; font-size: 14px; line-height: 1.6; color: var(--limestone); }
+.hero-time { margin-top: 56px; max-width: 54ch; font-size: 14px; line-height: 1.6; color: var(--limestone); }
 
 /* Get a quote: light and editorial, a thin limestone outline that fills ivory on hover. */
 .hero-cta { margin-top: 40px; display: inline-flex; align-items: center; gap: 12px; padding: 10px 16px 10px 20px; border-radius: 5px;
