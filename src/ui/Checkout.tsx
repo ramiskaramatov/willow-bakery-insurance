@@ -87,7 +87,7 @@ export function Checkout({ s }: { s: State }) {
       h1Ref={h1}
       eyebrow={s.answers.businessName}
       title="Checkout"
-      sub={<>Pay your first {gbp(q.monthly)} today, then {gbp(q.monthly)} on the 7th of each month. {gbp(q.monthly * 12)} in total <span className="sub-small">(no hidden fees)</span></>}
+      sub={<>Pay your first {gbp(q.monthly)} today, then {gbp(q.monthly)} on the 7th of each month.<br />{gbp(q.monthly * 12)} in total <span className="sub-small">(no hidden fees)</span></>}
       className="flow-checkout"
       foot={<>
         <button type="button" className="link-btn foot-back" onClick={() => goView('accept')} disabled={busy}><Icon.chevronLeft /> Back to review</button>
