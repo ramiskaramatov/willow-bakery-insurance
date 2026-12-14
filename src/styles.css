@@ -500,6 +500,7 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
   .block h2 { font-size: 16px; }
   .terms > div { padding: 6px 0; }
   .terms dt, .terms dd { font-size: 14px; }
+  .print-head .logo-motto { color: var(--limestone); } /* the motto in the landing's Limestone */
   .print-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid var(--ink); font-size: 12px; color: var(--ink-2); }
   .done-badge { display: none; }
   .block { break-inside: avoid; }

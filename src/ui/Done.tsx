@@ -65,7 +65,7 @@ export function Done({ s, onRestart }: { s: State; onRestart: () => void }) {
 
         <div className="print-only print-colophon">
           <img src={inscription} width={1000} height={150} alt="ΣΩΤΗΡΙΑ, Soteria, in the original mosaic lettering" />
-          <p>Soteria, Greek for safety and preservation. Portrait and lettering from the Soteria mosaic, Daphne, late 4th to 5th century AD, Hatay Archaeology Museum. Photo by Dosseman, CC BY-SA 4.0, cropped and resized.</p>
+          <p>Soteria, Greek for safety and preservation.</p>
         </div>
 
         <div className="actions">
