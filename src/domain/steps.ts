@@ -84,6 +84,10 @@ export function validate(id: StepId, a: Answers): Errors {
   }
   if (id === 'details') {
     if (!a.businessName.trim()) e.businessName = 'Enter your business name.';
+    if (a.hasWebsite) {
+      if (!a.website.trim()) e.website = 'Enter your website address, or tick that you do not have one yet.';
+      else if (!/^(https?:\/\/)?[^\s.\/]+(\.[^\s.\/]+)+(\/\S*)?$/i.test(a.website.trim())) e.website = 'Enter a web address like willowbakery.co.uk.';
+    }
     if (!a.line1.trim()) e.line1 = 'Enter the first line of the address.';
     if (!a.town.trim()) e.town = 'Enter the town or city.';
     if (!a.postcode.trim()) e.postcode = 'Enter the postcode.';
@@ -136,6 +140,7 @@ export function slipSections(a: Answers): { title: string; lines: Line[] }[] {
     { title: 'Your business', lines: [
       { key: 'trade', label: 'Activity', value: a.trade ? `${a.trade === 'other' ? 'Other' : tradeLabel(a.trade)}${a.sells.trim() ? ` · ${a.sells.trim()}` : ''}` : null, step: 'business' },
       { key: 'businessName', label: 'Name', value: v(a.businessName), step: 'details' },
+      { key: 'website', label: 'Website', value: a.hasWebsite ? v(a.website) : a.businessName.trim() ? 'None yet' : null, step: 'details' },
       { key: 'premises', label: 'Premises', value: a.premises ? `${premisesLabel(a.premises)}${a.equipmentOnSite === 'yes' ? ', equipment on site' : a.equipmentOnSite === 'no' ? ', equipment elsewhere' : ''}` : null, step: 'more' },
       { key: 'line1', label: 'Address', value: a.line1.trim() ? [a.line1, a.town, a.postcode.toUpperCase()].filter(x => x.trim()).join(', ') : null, step: 'details' },
       { key: 'employees', label: 'Employees', value: v(a.employees), step: 'more' },

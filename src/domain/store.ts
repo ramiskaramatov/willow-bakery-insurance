@@ -6,6 +6,9 @@ export type Answers = {
   trade: string;
   sells: string;
   businessName: string;
+  /** False until they say they have a site: "My business does not have a website yet" is ticked by default. */
+  hasWebsite: boolean;
+  website: string;
   premises: string;
   equipmentOnSite: '' | 'yes' | 'no';
   line1: string;
@@ -53,7 +56,7 @@ export type State = {
 };
 
 export const emptyAnswers: Answers = {
-  trade: '', sells: '', businessName: '', premises: '', equipmentOnSite: '',
+  trade: '', sells: '', businessName: '', hasWebsite: false, website: '', premises: '', equipmentOnSite: '',
   line1: '', town: '', postcode: '', contactName: '', email: '',
   coverPL: false, coverEquip: false, equipmentAmount: '',
   tradingSince: '', turnover: '', employees: '', claims: '', startDate: '',
@@ -63,6 +66,8 @@ export const exampleAnswers: Answers = {
   trade: 'retail-bakery',
   sells: 'Bread, cakes and pastries',
   businessName: PREFILL.businessName,
+  hasWebsite: false,
+  website: '',
   premises: 'leased-shop',
   equipmentOnSite: 'yes',
   line1: PREFILL.address.line1,

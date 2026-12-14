@@ -77,7 +77,7 @@ export function Questions({ s }: { s: State }) {
   const fillExample = () => {
     const keys: Record<string, (keyof Answers)[]> = {
       business: ['trade', 'sells'],
-      details: ['businessName', 'line1', 'town', 'postcode', 'contactName', 'email'],
+      details: ['businessName', 'hasWebsite', 'website', 'line1', 'town', 'postcode', 'contactName', 'email'],
       cover: ['coverPL', 'coverEquip', 'equipmentAmount'],
       more: ['premises', 'equipmentOnSite', 'tradingSince', 'turnover', 'employees', 'claims', 'startDate'],
     };
@@ -154,6 +154,14 @@ export function Questions({ s }: { s: State }) {
               {step.id === 'details' && (
                 <>
                   <Field line id="f-businessName" label="Legal business name" hint="What is the legal name of the business you want to insure?" value={a.businessName} onChange={e => set('businessName', e.target.value)} error={err('businessName')} autoComplete="organization" />
+                  <div className="row site-field">
+                    <Field line id="f-website" label="Website URL" hint="Your business website, if you have one" type="url" inputMode="url" placeholder={a.hasWebsite ? 'For example: willowbakery.co.uk' : undefined} disabled={!a.hasWebsite} value={a.website} onChange={e => set('website', e.target.value)} error={err('website')} autoComplete="url" spellCheck={false} />
+                    <label className={`lf-check ${!a.hasWebsite ? 'is-on' : ''}`}>
+                      <input type="checkbox" checked={!a.hasWebsite} onChange={e => { const none = e.target.checked; set('hasWebsite', !none); if (none) { set('website', ''); setErrors(x => ({ ...x, website: undefined })); setBlurErrors(x => ({ ...x, website: undefined })); } }} />
+                      <span className="cover-check" aria-hidden="true"><Icon.check size={11} /></span>
+                      My business does not have a website yet
+                    </label>
+                  </div>
                   <Field line id="f-line1" label="Address line 1" hint="The address you want on your policy" value={a.line1} onChange={e => set('line1', e.target.value)} error={err('line1')} autoComplete="address-line1" />
                   <div className="row">
                     <Field line id="f-town" label="Town or city" value={a.town} onChange={e => set('town', e.target.value)} error={err('town')} autoComplete="address-level2" />

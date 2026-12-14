@@ -1342,3 +1342,19 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 }
 @media (prefers-reduced-motion: reduce) { .trade-more { animation: none; box-shadow: 0 0 10px 1px color-mix(in srgb, var(--gold) 35%, transparent); } }
 .trade-group { color: var(--gold-ink); }
+
+/* Round 14: website, with a "no website yet" tick (ticked by default) */
+.site-field { display: flex; flex-direction: column; gap: 10px; }
+.lf .input:disabled { background: transparent; cursor: not-allowed; }
+.site-field .lf:has(.input:disabled) .lf-box { border-bottom-style: dashed; opacity: .6; }
+.lf-check { position: relative; display: inline-flex; align-items: center; gap: 10px; align-self: flex-start; font-size: 13px; color: var(--ink-2); cursor: pointer; }
+.lf-check input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.lf-check .cover-check { width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid var(--line-3); margin: 0; background: transparent; color: transparent; }
+.lf-check.is-on .cover-check { background: var(--obsidian); border-color: var(--obsidian); color: var(--ivory); }
+.lf-check:hover { color: var(--ink); }
+.lf-check:has(input:focus-visible) .cover-check { outline: 2px solid var(--gold); outline-offset: 2px; }
+.site-field { display: grid; flex-direction: initial; align-items: end; }
+.site-field .lf-check { align-self: end; margin-bottom: 14px; }
+.build.is-check .check-item { padding-top: 8px; padding-bottom: 8px; }
+@media (max-height: 820px) and (min-width: 961px) { .build.is-check .check-item { padding-top: 5px; padding-bottom: 5px; } }
+@media (max-height: 760px) and (min-width: 961px) { .build.is-check .check-item { padding-top: 3px; padding-bottom: 3px; } }
