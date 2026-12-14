@@ -527,7 +527,7 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 .hero-logo .logo-motto { color: var(--limestone); }
 
 /* The offer rests just above her open palm. */
-.hero-offer { position: absolute; left: clamp(20px, 5vw, 72px); bottom: calc(37% - 72px); width: min(560px, 40vw);
+.hero-offer { position: absolute; left: clamp(20px, 5vw, 72px); bottom: calc(37% - 52px); width: min(560px, 40vw);
   opacity: var(--offer); transform: translateY(calc((1 - var(--offer)) * 14px));
   text-shadow: 0 1px 18px color-mix(in srgb, var(--obsidian) 50%, transparent); }
 .hero-offer:focus-within { opacity: 1; }
