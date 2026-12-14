@@ -1358,3 +1358,6 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 .build.is-check .check-item { padding-top: 8px; padding-bottom: 8px; }
 @media (max-height: 820px) and (min-width: 961px) { .build.is-check .check-item { padding-top: 5px; padding-bottom: 5px; } }
 @media (max-height: 760px) and (min-width: 961px) { .build.is-check .check-item { padding-top: 3px; padding-bottom: 3px; } }
+/* Saved-quote buttons: outlined at rest, gold only on hover */
+.home-cta:hover:not(:disabled) { --cta-fill: color-mix(in srgb, var(--gold) 60%, var(--limestone)); background: var(--cta-fill); border-color: var(--cta-fill); color: var(--obsidian); }
+.home-cta:hover:not(:disabled) svg { color: var(--obsidian); }

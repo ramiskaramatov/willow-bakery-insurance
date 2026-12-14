@@ -49,7 +49,7 @@ export function Home({ s, onRestart }: { s: State; onRestart: () => void }) {
         {!confirm ? (
           <div className="home-actions home-main-actions" style={{ maxWidth: rowWidth }}>
             <button type="button" className="link-btn home-new" onClick={() => setConfirm(true)}>Start a new quote</button>
-            <button className="btn btn-primary btn-next is-ready" onClick={continueQuote}>
+            <button className="btn btn-primary home-cta" onClick={continueQuote}>
               {s.policy ? 'View your policy' : 'Continue your quote'} <Icon.arrowRight />
             </button>
           </div>
@@ -59,7 +59,7 @@ export function Home({ s, onRestart }: { s: State; onRestart: () => void }) {
             <p className="home-confirm-note">This clears {s.policy ? 'the policy and answers' : 'your answers and quote'} saved in this browser.</p>
             <div className="home-actions home-main-actions">
               <button type="button" className="link-btn home-new" onClick={onRestart}>Yes, start again</button>
-              <button className="btn btn-primary btn-next is-ready" onClick={() => setConfirm(false)}>Keep my {s.policy ? 'policy' : 'quote'} <Icon.arrowRight /></button>
+              <button className="btn btn-primary home-cta" onClick={() => setConfirm(false)}>Keep my {s.policy ? 'policy' : 'quote'} <Icon.arrowRight /></button>
             </div>
           </div>
         )}
