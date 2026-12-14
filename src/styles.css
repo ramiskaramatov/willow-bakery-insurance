@@ -1717,3 +1717,25 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 /* Same look as a field error message: circled ! and terracotta text at regular weight. */
 .stale-flag { font-weight: 400; font-size: 13px; gap: 6px; color: var(--err); }
 .stale-flag svg { color: currentColor; }
+/* Mobile pass */
+@media (max-width: 960px) {
+  /* Demo pill sits in the header and scrolls away with it, instead of floating over the page. */
+  .demo { position: absolute; }
+  /* Back links never wrap beside the main button. */
+  .foot-back { white-space: nowrap; flex: none; }
+  /* The footer sits at the end of the page, so it never covers the last content (such as the accept box). */
+  .page-foot { position: static; }
+}
+@media (max-width: 960px) {
+  /* Pill at the mosaic header's bottom-right corner (header is 172px), clear of the logo at every width. */
+  .demo { top: 124px; right: 16px; }
+  .demo-panel { top: 44px; }
+}
+@media (max-width: 960px) {
+  /* Static footer lines up with the content edges. */
+  .page-foot, .step-actions { position: static; margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; }
+}
+@media (max-width: 960px) {
+  /* Bottom sheet: room under its buttons, above the phone's home bar. */
+  .sheet .sheet-actions { padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+}
