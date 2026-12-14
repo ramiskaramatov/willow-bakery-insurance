@@ -143,7 +143,7 @@ Soteria (Σωτηρία) is the Greek personification of safety, deliverance and
 - **Landing film.** A visit opens on a 10-second film of Soteria, and nothing from the quote renders until **Get a quote**. Scrolling plays the film: down brings her arm out until her palm is open, up takes it back (the file is encoded with a keyframe every quarter second so it scrubs smoothly). Once her hand is out, the offer appears just above it, set straight onto the film over a soft left falloff, with a light outlined **Get a quote** button. The lock-up carries the line *Protect. Preserve. Prosper.*, and one line says who Soteria was. Full image credits are in CREDITS.md. The film is framed so her hand is never cropped. The words and button are in the page from the start for keyboard and screen-reader users. Reduced motion shows the last frame as a still with the offer in place. Anyone with saved answers goes straight back to their quote. **Get a quote** opens the existing first question; no new route or flow.
 - **Scenes.** Only two: the landing film, and the baker resting in a peristyle courtyard on the confirmation. Both are generated illustrations, not historical records, and the phones are deliberate.
 
-Image credits and licences are in [CREDITS.md](CREDITS.md) and in the footer of the app.
+Image credits and licences are in [CREDITS.md](CREDITS.md).
 
 ## How I used AI
 
