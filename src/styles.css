@@ -71,7 +71,7 @@ h1:focus, h1:focus-visible { box-shadow: none; outline: none; }
 /* The bar is Obsidian so the lock-up wears the landing's exact colours: Ivory wordmark, Limestone motto. */
 .topbar { background: var(--obsidian); border-bottom: 1px solid color-mix(in srgb, var(--limestone) 18%, var(--obsidian)); position: sticky; top: 0; z-index: 20; }
 /* Same side inset as the landing's .hero-nav, so the lock-up does not move sideways; the bar keeps its original 14px height padding. */
-.topbar-inner { padding: 14px clamp(20px, 5vw, 72px); display: flex; align-items: center; gap: 14px; }
+.topbar-inner { padding: 11px clamp(20px, 5vw, 72px); display: flex; align-items: center; gap: 14px; }
 .logo { display: inline-flex; align-items: center; gap: 12px; color: var(--ink); }
 .portrait { display: block; flex: none; border-radius: 50%; object-fit: cover; }
 .wordmark { display: inline-flex; color: inherit; }
@@ -89,9 +89,13 @@ h1:focus, h1:focus-visible { box-shadow: none; outline: none; }
 .home-saved em { font-style: normal; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
 .topbar .logo { color: var(--ivory); }
 .topbar .logo-motto { color: var(--limestone); }
+/* The header and landing lock-up runs a size up from the rest (40px portrait, 23px wordmark); the bar trims its padding to keep its 63px height. */
+.topbar .portrait, .hero-logo .portrait { width: 40px; height: 40px; }
+.topbar .wordmark, .hero-logo .wordmark { height: 23px; }
+.topbar .logo-motto, .hero-logo .logo-motto { font-size: 11px; }
 .topbar :focus-visible { outline-color: var(--ivory); }
 .topbar-sep { width: 1px; height: 32px; background: color-mix(in srgb, var(--limestone) 45%, var(--obsidian)); }
-.topbar-title { margin-left: 8px; font-weight: 500; color: var(--ivory); }
+.topbar-title { margin-left: 8px; font-size: 18px; font-weight: 500; color: var(--ivory); }
 .topbar-save { margin-left: auto; font-size: 14px; color: var(--limestone); display: inline-flex; align-items: center; position: relative; }
 .topbar-save svg { color: var(--limestone); }
 /* The words sit to the left of the check and fold away into it; the check never moves. */
@@ -564,7 +568,7 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 .hero-frame:hover .hero-glow { opacity: 1; }
 .hero.is-leaving .hero-glow { opacity: 0; }
 
-.hero-nav { position: absolute; z-index: 2; top: 0; left: 0; right: 0; padding: 24px clamp(20px, 5vw, 72px); pointer-events: none; }
+.hero-nav { position: absolute; z-index: 2; top: 0; left: 0; right: 0; padding: 21px clamp(20px, 5vw, 72px); pointer-events: none; }
 .hero-nav > * { pointer-events: auto; }
 .hero-logo { color: var(--ivory); }
 .hero-logo .logo-motto { color: var(--limestone); }
