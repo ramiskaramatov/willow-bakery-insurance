@@ -45,10 +45,7 @@ export function Done({ s, onRestart }: { s: State; onRestart: () => void }) {
 
       <div className="ra-grid done-grid">
         <section aria-labelledby="pol-h">
-          <div className="flow-h2-row">
-            <h2 id="pol-h" className="flow-h2">Your policy</h2>
-            <span className="tag tag-ok"><Icon.check size={12} /> Active</span>
-          </div>
+          <h2 id="pol-h" className="flow-h2">Your policy</h2>
           <dl className="flow-terms">
             <div><dt>Policy reference</dt><dd className="strong">{p.reference}</dd></div>
             <div><dt>Policyholder</dt><dd>{s.answers.businessName}</dd></div>
