@@ -141,6 +141,9 @@ type Piece = {
   fly: { v: Vector3; axis: Vector3; spin: number; delay: number };
 };
 
+/** The colour of the pieces' sides: limestone, so the seams read as plaster around set tiles. Dark was '#29251F'. */
+const SEAM = '#BFAE8C';
+
 export function createGlassMosaic(host: HTMLElement, slabEl: HTMLElement, img: HTMLImageElement, focus: () => { ix: number; iy: number; x: number; y: number; faceIy: number; zoom: number }, reduce: boolean): GlassMosaic | null {
   let renderer: WebGLRenderer;
   try { renderer = new WebGLRenderer({ antialias: true, alpha: true }); } catch { return null; }
@@ -190,7 +193,7 @@ export function createGlassMosaic(host: HTMLElement, slabEl: HTMLElement, img: H
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nfloat gd = distance(vGlowWorld.xy, uGlowPos.xy) / uGlowR;\ntotalEmissiveRadiance += uGlowColor * 0.22 * uGlow * exp(-1.6 * gd * gd);');
     };
   };
-  const side = new MeshPhysicalMaterial({ color: '#29251F', roughness: 0.36, clearcoat: 0.7, clearcoatRoughness: 0.12, specularIntensity: 0.7, iridescence: 0.4, iridescenceIOR: 1.3, iridescenceThicknessRange: [250, 650] });
+  const side = new MeshPhysicalMaterial({ color: SEAM, roughness: 0.36, clearcoat: 0.7, clearcoatRoughness: 0.12, specularIntensity: 0.7, iridescence: 0.4, iridescenceIOR: 1.3, iridescenceThicknessRange: [250, 650] });
   injectGlow(side);
 
   let pieces: Piece[] = [];
