@@ -90,13 +90,16 @@ function cells(w: number, h: number, gap: number, face: P, faceR: number): P[][]
       broken.push([a[0], a[1]]);
       const k = a[2], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
       if (k < 0) {
-        // The mosaic's outer edge: no ruler line, but the chipped, uneven end of a real floor.
-        // Points along the edge sink inward by different depths, a few of them as deeper bites.
-        const n = Math.max(2, Math.round(len / (gap * 14)));
+        // The mosaic's outer edge: no ruler line, but the worn, uneven end of a real floor.
+        // The edge wanders inward along a slow, smooth wave (two soft swells of different lengths),
+        // easing back to the frame at each corner, so it reads as worn stone, not sharp teeth.
+        const n = Math.max(3, Math.round(len / (gap * 5)));
         const ix = -(b[1] - a[1]) / len, iy = (b[0] - a[0]) / len; // inward (cells wind anticlockwise)
+        const f1 = Math.max(0.5, len / (gap * 70)), f2 = f1 * 2.3, p1 = r(), p2 = r(), amp = 1.6 + r() * 1.6;
         for (let m = 1; m < n; m++) {
-          const t = (m + (r() - 0.5) * 0.7) / n;
-          const d = gap * (r() < 0.15 ? 3.5 + r() * 2.5 : 0.6 + r() * 2.2);
+          const t = m / n;
+          const wave = 1 + 0.55 * Math.sin(2 * Math.PI * (f1 * t + p1)) + 0.25 * Math.sin(2 * Math.PI * (f2 * t + p2));
+          const d = gap * amp * wave * Math.sin(Math.PI * t) ** 0.6;
           broken.push([a[0] + (b[0] - a[0]) * t + ix * d, a[1] + (b[1] - a[1]) * t + iy * d]);
         }
         return;
