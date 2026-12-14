@@ -1672,3 +1672,5 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 .logo-motto { font-size: 11.5px; letter-spacing: .03em; }
 .desk-art .logo-motto, .hero-logo .logo-motto, .topbar .logo-motto { font-size: 12px; }
 @media (max-width: 960px) { .hero-logo .logo-motto, .topbar .logo-motto { font-size: 10.5px; } }
+/* The mosaic a touch larger than the frame, so less dark edge shows around it. */
+@media (min-width: 961px) { .hero-slab { inset: -18px -28px; } }
