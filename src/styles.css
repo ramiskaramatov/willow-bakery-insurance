@@ -1634,3 +1634,10 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 .flow section > .flow-h2-row > .flow-h2 { line-height: 1; }
 .flow-h2-row .link-btn, .flow-h2-row .tag { padding-top: 0; padding-bottom: 0; line-height: 1; height: auto; margin-bottom: -1px; }
 @media (max-height: 820px) and (min-width: 961px) { .flow section > .flow-h2, .flow section > .flow-h2-row { height: 30px; padding-bottom: 6px; } }
+/* Picking a test card: the digits drop in one after another, like dominoes. */
+.lf.is-domino .lf-box { position: relative; }
+.lf.is-domino .input { color: transparent; caret-color: transparent; }
+.domino { position: absolute; left: 0; top: 0; bottom: 0; display: flex; align-items: center; pointer-events: none; font-size: 18px; font-weight: 500; line-height: 27px; color: var(--ink); white-space: pre; }
+.mono-input .domino { letter-spacing: .02em; }
+.domino > span { display: inline-block; opacity: 0; transform: translateY(-9px) rotateX(70deg); transform-origin: 50% 100%; animation: domino .34s cubic-bezier(.23, 1, .32, 1) forwards; }
+@keyframes domino { to { opacity: 1; transform: none; } }

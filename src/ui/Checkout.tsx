@@ -26,11 +26,25 @@ function check(c: State['card']) {
   return e;
 }
 
+/** Digits that fall into place one by one, like a row of dominoes. */
+const STEP = 32;
+const DOMINO_MS = 27 * STEP + 420;
+function Domino({ text, start = 0 }: { text: string; start?: number }) {
+  return (
+    <span className="domino" aria-hidden="true">
+      {[...text].map((ch, i) => <span key={i} style={{ animationDelay: `${start + i * STEP}ms` }}>{ch === ' ' ? '\u00a0' : ch}</span>)}
+    </span>
+  );
+}
+
 export function Checkout({ s }: { s: State }) {
   const q = s.quote!;
   const c = s.card;
   const busy = s.payment.status === 'processing';
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [reveal, setReveal] = useState(0);
+  const revealTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(revealTimer.current), []);
   const h1 = useRef<HTMLHeadingElement>(null);
   const alertRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -58,6 +72,12 @@ export function Checkout({ s }: { s: State }) {
   const applyTestCard = (num: string) => {
     setState(d => { d.card = { name: d.card.name || s.answers.contactName, number: num, expiry: TEST_CARD.expiry, cvc: TEST_CARD.cvc }; if (d.payment.status === 'failed') d.payment.status = 'idle'; });
     setErrors({});
+    // The picked card's digits drop in one after another.
+    if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setReveal(r => r + 1);
+      clearTimeout(revealTimer.current);
+      revealTimer.current = setTimeout(() => setReveal(0), DOMINO_MS);
+    }
   };
 
   return (
@@ -67,7 +87,7 @@ export function Checkout({ s }: { s: State }) {
       h1Ref={h1}
       eyebrow={s.answers.businessName}
       title="Checkout"
-      sub={<>Pay your first {gbp(q.monthly)} today, then {gbp(q.monthly)} on the 7th of each month. {gbp(q.monthly * 12)} in total. <span className="sub-small">No fees.</span></>}
+      sub={<>Pay your first {gbp(q.monthly)} today, then {gbp(q.monthly)} on the 7th of each month. {gbp(q.monthly * 12)} in total <span className="sub-small">(no hidden fees)</span></>}
       className="flow-checkout"
       foot={<>
         <button type="button" className="link-btn foot-back" onClick={() => goView('accept')} disabled={busy}><Icon.chevronLeft /> Back to review</button>
@@ -102,19 +122,26 @@ export function Checkout({ s }: { s: State }) {
         {s.payment.status === 'failed' && (
           <div className="pay-error" role="alert" tabIndex={-1} ref={alertRef}>
             <Icon.alert size={16} />
-            <p><strong>Payment didn’t go through.</strong> {s.payment.error} Your quote and card details are kept.</p>
+            {(() => {
+              // What happened on the first line; what to do next on the second.
+              const err = s.payment.error ?? '';
+              const at = err.indexOf('Try ');
+              const what = at > 0 ? err.slice(0, at).trim() : err;
+              const next = at > 0 ? err.slice(at) : '';
+              return <p><strong>Payment didn’t go through.</strong> {what}<br />{next ? `${next} ` : ''}Your quote and card details are kept.</p>;
+            })()}
           </div>
         )}
 
         <fieldset className="card-fields" disabled={busy}>
           <legend className="sr-only">Card details</legend>
           <div className="row">
-            <Field line id="card-number" label="Card number" hint="The 16 digits on the front" inputMode="numeric" value={c.number} onChange={e => set('number', fmtCard(e.target.value))} error={errors.number} autoComplete="cc-number" className="mono-input" />
-            <Field line id="card-expiry" label="Expiry" hint="MM/YY" inputMode="numeric" value={c.expiry} onChange={e => set('expiry', fmtExp(e.target.value))} error={errors.expiry} autoComplete="cc-exp" />
+            <Field line id="card-number" label="Card number" hint="The 16 digits on the front" inputMode="numeric" value={c.number} onChange={e => set('number', fmtCard(e.target.value))} error={errors.number} autoComplete="cc-number" className={`mono-input${reveal ? ' is-domino' : ''}`} suffix={reveal ? <Domino key={`n${reveal}`} text={c.number} /> : undefined} />
+            <Field line id="card-expiry" label="Expiry" hint="MM/YY" inputMode="numeric" value={c.expiry} onChange={e => set('expiry', fmtExp(e.target.value))} error={errors.expiry} autoComplete="cc-exp" className={reveal ? 'is-domino' : undefined} suffix={reveal ? <Domino key={`e${reveal}`} text={c.expiry} start={19 * STEP} /> : undefined} />
           </div>
           <div className="row">
             <Field line id="card-name" label="Name on card" hint="As it’s printed on the card" value={c.name} onChange={e => set('name', e.target.value)} error={errors.name} autoComplete="cc-name" />
-            <Field line id="card-cvc" label="CVC" hint="The 3 digits on the back" inputMode="numeric" value={c.cvc} onChange={e => set('cvc', e.target.value.replace(/\D/g, '').slice(0, 3))} error={errors.cvc} autoComplete="cc-csc" />
+            <Field line id="card-cvc" label="CVC" hint="The 3 digits on the back" inputMode="numeric" value={c.cvc} onChange={e => set('cvc', e.target.value.replace(/\D/g, '').slice(0, 3))} error={errors.cvc} autoComplete="cc-csc" className={reveal ? 'is-domino' : undefined} suffix={reveal ? <Domino key={`c${reveal}`} text={c.cvc} start={24 * STEP} /> : undefined} />
           </div>
         </fieldset>
 
