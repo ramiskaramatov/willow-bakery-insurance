@@ -1426,7 +1426,7 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 @media print { .resume-note { display: none !important; } }
 
 /* Round 17: Check your answers keeps every answer on one line; gold section titles */
-.build .check { grid-template-columns: auto auto; justify-content: space-between; column-gap: 24px; }
+@media (min-width: 961px) { .build .check { grid-template-columns: auto auto; justify-content: space-between; column-gap: 24px; } }
 .build .check-section .lf-label { color: var(--gold-ink); }
 .check-grid { display: grid; grid-template-columns: max-content minmax(0, 1fr) auto; }
 .check-item { grid-column: 1 / -1; grid-template-columns: subgrid; column-gap: 10px; }
