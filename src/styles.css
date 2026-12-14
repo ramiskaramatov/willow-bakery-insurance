@@ -1459,3 +1459,10 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 @media (max-height: 820px) and (min-width: 961px) { .build.is-check .check-item { padding-top: 9px; padding-bottom: 9px; } }
 @media (max-height: 760px) and (min-width: 961px) { .build.is-check .check-item { padding-top: 7px; padding-bottom: 7px; } }
 @media (max-width: 1320px) and (min-width: 961px) { .check-item dd:not(.check-edit) { font-size: 13px; } }
+
+/* Round 19: radio rows share the text fields' height, so every underline in a row sits on one line */
+@media (min-width: 961px) {
+  .lf .choice-grid, .lf .choice-grid.cols-2 { box-sizing: border-box; height: 40px; padding: 0; align-items: center; align-content: center; }
+  .build-main .row { column-gap: 48px; }
+}
+@media (max-height: 820px) and (min-width: 961px) { .lf .choice-grid, .lf .choice-grid.cols-2 { height: 34px; padding: 0; } }

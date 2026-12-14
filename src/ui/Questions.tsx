@@ -25,7 +25,7 @@ const PAGES: Record<StepId, { title: string; sub: string; aside?: { h: string; p
   },
   more: {
     title: 'A few more details',
-    sub: 'These answers help us understand your business and set your price. If anything changes later, you can amend your policy.',
+    sub: 'These answers help us understand your business and set your price. If\u00a0anything changes later, you can amend your policy.',
   },
   check: {
     title: 'Check your answers',
