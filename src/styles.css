@@ -1770,3 +1770,20 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 .step-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--limestone) 45%, transparent); color: var(--obsidian); }
 .step-btn:active:not(:disabled) { transform: scale(.92); }
 .step-btn:disabled { opacity: .3; }
+/* Printed policy: text a little larger, still one A4 page. */
+@media print {
+  .done-grid .flow-terms > div { padding: 6px 0 !important; font-size: 13px; }
+  .done-grid .flow-terms dt, .done-grid .flow-terms dd { font-size: 13px; }
+  .done-grid section:first-child .flow-terms > div { grid-template-columns: 112px minmax(0, 1fr) !important; }
+  .done-grid section:last-child .flow-terms > div { grid-template-columns: 84px minmax(0, 1fr) !important; }
+  .flow .build-sub { font-size: 14.5px; }
+  .flow .print-title h2 { font-size: 28px; }
+  .print-colophon .print-footnote { font-size: 11px; }
+}
+@media print {
+  /* The @page margin is enough: use the full printable width so the larger text doesn't wrap. */
+  body { padding: 0 2mm !important; }
+  .flow.flow-done .ra-grid.done-grid { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) !important; gap: 28px !important; }
+  .done-grid section:last-child .flow-terms > div { grid-template-columns: 96px minmax(0, 1fr) !important; }
+  .done-grid dd { overflow-wrap: normal; word-break: normal; }
+}
