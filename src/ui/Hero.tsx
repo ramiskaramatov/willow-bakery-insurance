@@ -113,12 +113,6 @@ export function Hero({ onStart }: { onStart: () => void }) {
 
         <div className="hero-about">
           <p>Soteria was the ancient Greek spirit of safety, deliverance and preservation.</p>
-          <details className="hero-credits">
-            <summary>Image credits</summary>
-            <p>Portrait: the Soteria mosaic, Hatay Archaeology Museum, from a photo by{' '}
-              <a href="https://commons.wikimedia.org/wiki/File:Antakya_Archaeology_Museum_Soteria_mosaic_in_2019_04.jpg">Dosseman</a>,{' '}
-              <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, cropped and resized. The film is a generated illustration.</p>
-          </details>
         </div>
       </div>
     </section>
