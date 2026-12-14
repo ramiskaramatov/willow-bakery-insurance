@@ -1163,3 +1163,40 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 .demo-quick:hover, .demo-group .demo-btn:hover { background: var(--wash); }
 .demo-quick:focus-visible, .demo-group .demo-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
 .demo-panel .demo-fill-btn { height: 40px; padding: 0 16px; }
+
+/* Round 4: answers stand out, more air, Continue lights up when the page is done */
+.lf .input, .lf .select { font-size: 17px; font-weight: 500; color: var(--obsidian); }
+.lf .input::placeholder { font-weight: 400; }
+.lf .select:has(option[value=""]:checked) { font-weight: 400; }
+.lf .choice.is-on .choice-label { font-weight: 500; color: var(--obsidian); }
+.lf-msg { font-size: 12px; gap: 6px; }
+.lf-msg svg { width: 13px; height: 13px; margin-top: 1px; }
+.build .build-head { margin-bottom: 48px; }
+.page-foot { margin-top: 56px; padding-top: 24px; }
+
+/* Progress: count and bar anchored to the content's right edge */
+.pn { align-items: flex-end; }
+
+/* The ways back read as buttons when you point at them or tab to them */
+.foot-back { height: 42px; padding: 0 14px 0 10px; margin-left: -10px; border-radius: 5px; text-decoration: none; transition: background-color .2s var(--ease), color .2s var(--ease); }
+.foot-back:hover:not(:disabled) { background: color-mix(in srgb, var(--limestone) 45%, transparent); color: var(--obsidian); }
+.foot-back:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; background: color-mix(in srgb, var(--limestone) 45%, transparent); color: var(--obsidian); }
+
+/* Continue fills once every answer on the page is right */
+.btn-next.is-ready { background: var(--obsidian); border-color: var(--obsidian); color: var(--ivory); }
+.btn-next.is-ready svg { color: var(--gold); }
+.btn-next.is-ready:hover:not(:disabled) { background: color-mix(in srgb, var(--gold) 60%, var(--limestone)); border-color: transparent; color: var(--obsidian); }
+.btn:active:not(:disabled) { transform: scale(0.97); }
+
+/* The activity list fades at the bottom while there's more to scroll */
+.trade-list::after { content: ''; position: sticky; bottom: -6px; display: block; height: 104px; margin-top: -104px; pointer-events: none; background: linear-gradient(to bottom, color-mix(in srgb, var(--field) 0%, transparent), var(--field) 92%); transition: opacity .2s var(--ease); }
+.trade-list.at-end::after { opacity: 0; }
+
+@media (max-height: 820px) and (min-width: 961px) {
+  .build .build-head { margin-bottom: 28px; }
+  .page-foot { margin-top: 32px; padding-top: 18px; }
+  .lf .input, .lf .select { font-size: 16px; }
+}
+@media (max-height: 760px) and (min-width: 961px) {
+  .build.is-check .page-foot { margin-top: 20px; }
+}

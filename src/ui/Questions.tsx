@@ -9,7 +9,7 @@ import { Field, Choices, Icon } from './kit';
 const PAGES: Record<StepId, { title: string; sub: string; aside?: { h: string; p: string } }> = {
   business: {
     title: 'What does your business do?',
-    sub: 'Start with the activity that best describes your work. It describes what you do, not your business name.',
+    sub: 'Start with the activity that best describes your work.',
     aside: { h: 'Can’t find your trade?', p: 'Pick the closest match, then describe what you sell in your own words. We’ll check it fits before you pay anything.' },
   },
   details: {
@@ -83,6 +83,7 @@ export function Questions({ s }: { s: State }) {
     };
     setState(d => { for (const k of keys[step.id] ?? []) (d.answers as Record<string, unknown>)[k] = exampleAnswers[k]; });
     setErrors({});
+    setBlurErrors({});
   };
 
   // The Demo panel's Fill button fills the page you're on.
@@ -104,6 +105,8 @@ export function Questions({ s }: { s: State }) {
   };
   const page = PAGES[step.id];
   const isCheck = step.id === 'check';
+  // Once every answer on the page is right, Continue fills in to draw the eye.
+  const ready = isCheck || Object.keys(validate(step.id, a)).length === 0;
 
   const cta = isCheck
     ? (s.generation.status === 'failed' ? 'Try again' : 'Get my quote')
@@ -216,7 +219,7 @@ export function Questions({ s }: { s: State }) {
           // On the first page: back to the mosaic landing page. Anything typed stays saved.
           <button type="button" className="link-btn foot-back" onClick={() => window.dispatchEvent(new Event('soteria:landing'))}><Icon.chevronLeft /> Not now</button>
         )}
-        <button type="submit" className="btn btn-primary">
+        <button type="submit" className={`btn btn-primary btn-next ${ready ? 'is-ready' : ''}`}>
           {cta}
           <Icon.arrowRight />
         </button>
@@ -232,6 +235,7 @@ function TradeSearch({ value, onChange, error }: { value: string; onChange: (v: 
   const [all, setAll] = useState(false);
   const [active, setActive] = useState(0);
   const [info, setInfo] = useState(false);
+  const [listEnd, setListEnd] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const listId = useId();
   const infoId = useId();
@@ -306,7 +310,9 @@ function TradeSearch({ value, onChange, error }: { value: string; onChange: (v: 
           onKeyDown={onKey}
         />
         {showList && (
-          <div className="trade-list" id={listId} role="listbox" aria-label="Business activities">
+          <div className={`trade-list ${listEnd ? 'at-end' : ''}`} id={listId} role="listbox" aria-label="Business activities"
+            ref={el => { if (el) { const end = el.scrollHeight - el.clientHeight - el.scrollTop < 8; if (end !== listEnd) setListEnd(end); } }}
+            onScroll={e => { const el = e.currentTarget; setListEnd(el.scrollHeight - el.clientHeight - el.scrollTop < 8); }}>
             {groups.map(g => (
               <div key={g.title} role="group" aria-label={g.title}>
                 <p className="trade-group" aria-hidden="true">{g.title}</p>
