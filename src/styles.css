@@ -1629,3 +1629,8 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 }
 @media (max-height: 820px) and (min-width: 961px) { .done-grid .flow-terms > div { padding: 5px 0; } }
 @media (min-height: 821px) and (min-width: 961px) { .done-grid .flow-terms > div { padding: 7px 0; } }
+/* Section headings with and without a link beside them: identical boxes, so their rules line up. */
+.flow section > .flow-h2, .flow section > .flow-h2-row { box-sizing: border-box; height: 34px; min-height: 0; padding: 0 0 8px; margin: 0 0 2px; display: flex; align-items: flex-end; line-height: 1; }
+.flow section > .flow-h2-row > .flow-h2 { line-height: 1; }
+.flow-h2-row .link-btn, .flow-h2-row .tag { padding-top: 0; padding-bottom: 0; line-height: 1; height: auto; margin-bottom: -1px; }
+@media (max-height: 820px) and (min-width: 961px) { .flow section > .flow-h2, .flow section > .flow-h2-row { height: 30px; padding-bottom: 6px; } }
