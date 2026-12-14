@@ -32,7 +32,7 @@ export async function changeEmployees(page: Page, value: string) {
   await page.getByRole('button', { name: 'Change answers' }).click();
   const sheet = page.getByRole('dialog');
   await sheet.getByLabel('Employees').fill(value);
-  await sheet.getByRole('button', { name: 'Update my quote' }).click();
+  await sheet.getByRole('button', { name: 'Update', exact: true }).click();
 }
 
 export async function armFailure(page: Page, label: string) {

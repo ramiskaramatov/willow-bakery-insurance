@@ -48,7 +48,7 @@ export function EditSheet({ s, open, onClose }: { s: State; open: boolean; onClo
           </div>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="Close without changing anything"><Icon.cross /></button>
         </div>
-        <p className="sheet-lede">Change what’s wrong and we’ll reprice. Everything else stays as you entered it.</p>
+        <p className="sheet-lede">Change what’s wrong and we’ll reprice.<br />Everything else stays as you entered it.</p>
 
         <dl className="sheet-list">
           <div><dt>Business</dt><dd>{a.businessName}</dd></div>
@@ -86,8 +86,7 @@ export function EditSheet({ s, open, onClose }: { s: State; open: boolean; onClo
         )}
 
         <div className="sheet-actions">
-          <button type="submit" className="btn btn-primary" disabled={!dirty && !error}>Update my quote</button>
-          <button type="button" className="btn btn-ghost" onClick={onClose}>Cancel</button>
+          <button type="submit" className="btn btn-primary" disabled={!dirty && !error}>Update</button>
         </div>
       </form>
     </dialog>
