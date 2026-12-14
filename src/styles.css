@@ -643,12 +643,12 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
   background: color-mix(in srgb, var(--obsidian) 58%, transparent); border: 1px solid color-mix(in srgb, var(--ivory) 18%, transparent);
   -webkit-backdrop-filter: blur(14px) saturate(.9); backdrop-filter: blur(14px) saturate(.9); color: var(--ivory); }
 .desk-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.desk-card-head h2 { font-size: 14px; font-weight: 500; color: var(--ivory); }
+.desk-card-head h2 { font-size: 14px; font-weight: 500; color: var(--limestone); }
 .desk-status { font-size: 13px; color: var(--ivory); }
 .desk-status.is-warn { color: color-mix(in srgb, var(--gold) 55%, var(--ivory)); }
 .desk-rows { margin: 0; display: grid; gap: 7px; }
 .desk-group { display: grid; gap: 8px; padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--ivory) 16%, transparent); }
-.desk-group h3 { font-size: 12px; font-weight: 500; letter-spacing: .02em; color: var(--ivory); }
+.desk-group h3, .desk-price .price-label { font-size: 12px; font-weight: 500; letter-spacing: .02em; color: color-mix(in srgb, var(--gold) 70%, var(--limestone)); }
 .desk-row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; font-size: 15px; }
 .desk-row dt { color: color-mix(in srgb, var(--ivory) 78%, transparent); flex: none; }
 .desk-row dd { margin: 0; text-align: right; color: var(--ivory); min-width: 0; overflow-wrap: anywhere; font-feature-settings: 'tnum'; }
@@ -665,11 +665,11 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
   .desk-price { padding-top: 10px; }
   .desk-price .price-amount, .desk-price .price-placeholder { font-size: 28px; }
 }
-.desk-price .price-label { color: color-mix(in srgb, var(--ivory) 78%, transparent); font-weight: 400; font-size: 14px; }
 .desk-price .mono { font-family: var(--sans); font-feature-settings: 'tnum'; }
 .desk-price .price-amount { color: var(--ivory); font-size: 34px; }
 .desk-price .price-placeholder { color: color-mix(in srgb, var(--ivory) 55%, transparent); font-size: 34px; }
 .desk-price .price-per, .desk-price .price-note { color: color-mix(in srgb, var(--ivory) 80%, transparent); }
+.desk-price .price-note { font-size: 10.5px; }
 .desk-price .price-prev, .desk-price .price-amount.is-dim, .desk-price .price-calc { color: color-mix(in srgb, var(--ivory) 60%, transparent); }
 .desk-price .price-delta { background: color-mix(in srgb, var(--gold) 26%, var(--obsidian)); color: var(--ivory); margin-top: 6px; }
 .desk-price .tag-warn { background: transparent; color: color-mix(in srgb, var(--gold) 55%, var(--ivory)); border-color: color-mix(in srgb, var(--gold) 50%, transparent); margin: 4px 0; }
