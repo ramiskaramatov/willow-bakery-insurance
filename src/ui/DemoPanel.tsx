@@ -44,6 +44,7 @@ export function DemoPanel({ s, onReset }: { s: State; onReset: () => void }) {
         </button>
       )}
       </div>
+      {open && <div className="demo-scrim" aria-hidden="true" />}
       {open && (
         <div ref={panel} id="demo-panel" className="demo-panel" role="region" aria-label="Demo controls">
           <p className="demo-title">Demo controls</p>
