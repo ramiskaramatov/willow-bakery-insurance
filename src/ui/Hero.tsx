@@ -102,7 +102,7 @@ export function Hero({ onStart }: { onStart: () => void }) {
         </div>
 
         {!still && (
-          <div className="hero-cue" aria-hidden="true"><span>Scroll</span><span className="hero-cue-line" /></div>
+          <div className="hero-cue" aria-hidden="true"><span className="hero-cue-mouse"><span className="hero-cue-dot" /></span><span>Scroll to begin</span></div>
         )}
 
         <div className="hero-about">
