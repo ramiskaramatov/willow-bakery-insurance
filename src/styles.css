@@ -573,12 +573,12 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 .hero-logo { color: var(--ivory); }
 .hero-logo .logo-motto { color: var(--limestone); }
 
-.hero-offer { text-shadow: 0 1px 14px color-mix(in srgb, var(--obsidian) 70%, transparent), 0 1px 2px color-mix(in srgb, var(--obsidian) 55%, transparent); cursor: default; position: absolute; z-index: 2; left: clamp(20px, 5vw, 72px); top: 50%; transform: translateY(-46%); width: min(520px, 36vw); transition: opacity .4s ease; }
+.hero-offer { text-shadow: 0 1px 14px color-mix(in srgb, var(--obsidian) 70%, transparent), 0 1px 2px color-mix(in srgb, var(--obsidian) 55%, transparent); cursor: default; position: absolute; z-index: 2; left: clamp(20px, 5vw, 72px); top: 50%; transform: translateY(-46%); width: min(600px, 42vw); transition: opacity .4s ease; }
 .hero.is-leaving .hero-offer, .hero.is-leaving .hero-about { opacity: 0; }
 .hero-title { font-family: var(--serif); font-weight: 300; font-size: clamp(40px, 4.2vw, 62px); line-height: 1.08; letter-spacing: -.005em; color: var(--ivory); text-wrap: balance; }
 /* The gold rule from the form's 'Why we’re asking' card, as the landing's accent. */
 .hero-title::after { content: ''; display: block; width: 44px; height: 2px; margin-top: 22px; background: var(--gold); border-radius: 1px; }
-.hero-text { margin-top: 24px; max-width: 54ch; font-size: 17.5px; line-height: 1.7; color: color-mix(in srgb, var(--ivory) 88%, transparent); text-wrap: pretty; }
+.hero-text { margin-top: 24px; max-width: 62ch; font-size: 17.5px; line-height: 1.7; color: color-mix(in srgb, var(--ivory) 88%, transparent); text-wrap: pretty; }
 .hero-time { margin-top: 40px; max-width: 54ch; font-size: 14px; line-height: 1.6; color: color-mix(in srgb, var(--limestone) 65%, var(--ivory)); }
 
 /* Get a quote: light and editorial, a thin limestone outline that fills ivory on hover. */
