@@ -26,55 +26,82 @@ function rng(seed: number) {
 }
 
 type P = [number, number];
+/** A vertex plus the id of the edge that starts at it: the neighbouring seed, or -1 for the block's border. */
+type V = [number, number, number];
 
-/** Clip a convex polygon by the half-plane n·p <= c. */
-function clip(poly: P[], nx: number, ny: number, c: number): P[] {
-  const out: P[] = [];
+/** Clip a convex polygon by the half-plane n·p <= c; the new edge along the line takes the id `id`. */
+function clip(poly: V[], nx: number, ny: number, c: number, id: number): V[] {
+  const out: V[] = [];
   for (let i = 0; i < poly.length; i++) {
     const a = poly[i], b = poly[(i + 1) % poly.length];
     const da = nx * a[0] + ny * a[1] - c, db = nx * b[0] + ny * b[1] - c;
     if (da <= 0) out.push(a);
-    if ((da < 0) !== (db < 0)) { const t = da / (da - db); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); }
+    if ((da < 0) !== (db < 0)) {
+      const t = da / (da - db);
+      // Leaving the half-plane starts the cut edge; entering it continues the old edge.
+      out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, da <= 0 ? id : a[2]]);
+    }
   }
   return out;
 }
 
+/** The same value for both cells that share an edge, so a break bends the same way on both sides. */
+const pairHash = (i: number, k: number) => { const a = Math.min(i, k), b = Math.max(i, k); const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
+
 /**
- * 30 Voronoi cells over the block (w × h, centred on 0), each inset by half the gap.
- * Seeds are a jittered grid, so pieces are uneven but none is tiny.
+ * 30 Voronoi cells over the block (w × h, centred on 0), each inset by half the gap, and every
+ * shared edge broken once at an uneven point, so no two pieces are alike.
+ * `face` (block coordinates) is kept inside one piece: no break crosses it.
  */
-function cells(w: number, h: number, gap: number): P[][] {
+function cells(w: number, h: number, gap: number, face: P, faceR: number): P[][] {
   const r = rng(977);
   const cols = w >= h ? 6 : 5, rows = Math.ceil(PIECES / cols);
   const seeds: P[] = [];
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
     if (seeds.length >= PIECES) break;
-    seeds.push([((i + 0.5 + (r() - 0.5) * 0.75) / cols - 0.5) * w, ((j + 0.5 + (r() - 0.5) * 0.75) / rows - 0.5) * h]);
+    seeds.push([((i + 0.5 + (r() - 0.5) * 0.95) / cols - 0.5) * w, ((j + 0.5 + (r() - 0.5) * 0.95) / rows - 0.5) * h]);
   }
-  // Keep her face whole: one seed on the roundel (the block's centre), the nearest others pushed back.
+  // One seed on her face; every other seed at least 2.6 face-radii away, so the face cell is wide enough.
   let ci = 0;
-  seeds.forEach((p, k) => { if (Math.hypot(p[0], p[1]) < Math.hypot(seeds[ci][0], seeds[ci][1])) ci = k; });
-  seeds[ci] = [0, 0];
-  const R = 0.26 * Math.min(w, h);
+  seeds.forEach((p, k) => { if (Math.hypot(p[0] - face[0], p[1] - face[1]) < Math.hypot(seeds[ci][0] - face[0], seeds[ci][1] - face[1])) ci = k; });
+  seeds[ci] = [face[0], face[1]];
+  const R = faceR * 2.6;
   seeds.forEach((p, k) => {
-    const d = Math.hypot(p[0], p[1]);
-    if (k !== ci && d < R) { const f = R / Math.max(d, 1); p[0] *= f; p[1] *= f; }
+    const dx = p[0] - face[0], dy = p[1] - face[1], d = Math.hypot(dx, dy);
+    if (k !== ci && d < R) { const f = R / Math.max(d, 1); p[0] = face[0] + dx * f; p[1] = face[1] + dy * f; }
   });
-  const box: P[] = [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]];
-  return seeds.map((s, i) => {
+  const box: V[] = [[-w / 2, -h / 2, -1], [w / 2, -h / 2, -1], [w / 2, h / 2, -1], [-w / 2, h / 2, -1]];
+  const out: P[][] = [];
+  seeds.forEach((s, i) => {
     let poly = box;
     seeds.forEach((o, k) => {
       if (k === i) return;
       const nx = o[0] - s[0], ny = o[1] - s[1], len = Math.hypot(nx, ny);
-      // Bisector moved towards this seed by half the gap.
       const mx = (s[0] + o[0]) / 2, my = (s[1] + o[1]) / 2;
-      poly = clip(poly, nx / len, ny / len, (nx * mx + ny * my) / len - gap / 2);
+      poly = clip(poly, nx / len, ny / len, (nx * mx + ny * my) / len - gap / 2, k);
     });
-    // The outer edge of the block is inset by half the gap too.
-    poly = clip(poly, 1, 0, w / 2 - gap / 2); poly = clip(poly, -1, 0, w / 2 - gap / 2);
-    poly = clip(poly, 0, 1, h / 2 - gap / 2); poly = clip(poly, 0, -1, h / 2 - gap / 2);
-    return poly;
-  }).filter(p => p.length >= 3);
+    poly = clip(poly, 1, 0, w / 2 - gap / 2, -1); poly = clip(poly, -1, 0, w / 2 - gap / 2, -1);
+    poly = clip(poly, 0, 1, h / 2 - gap / 2, -1); poly = clip(poly, 0, -1, h / 2 - gap / 2, -1);
+    if (poly.length < 3) return;
+    // Break each shared edge once: a point along it, pushed sideways the same way for both cells.
+    const broken: P[] = [];
+    poly.forEach((a, n) => {
+      const b = poly[(n + 1) % poly.length];
+      broken.push([a[0], a[1]]);
+      const k = a[2], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (k < 0 || len < gap * 6 || i === ci || k === ci) return;
+      const h1 = pairHash(i, k), h2 = pairHash(k + 101, i + 101);
+      const lo = Math.min(i, k), hi = Math.max(i, k);
+      const ax = seeds[hi][0] - seeds[lo][0], ay = seeds[hi][1] - seeds[lo][1], al = Math.hypot(ax, ay);
+      const t = 0.3 + h1 * 0.4, push = (h2 - 0.5) * 0.3 * len;
+      // Along the edge, measured from the end nearer the lower seed's left, so both sides agree.
+      const tx = -ay / al, ty = ax / al;
+      const along = (b[0] - a[0]) * tx + (b[1] - a[1]) * ty >= 0 ? t : 1 - t;
+      broken.push([a[0] + (b[0] - a[0]) * along + ax / al * push, a[1] + (b[1] - a[1]) * along + ay / al * push]);
+    });
+    out.push(broken);
+  });
+  return out;
 }
 
 function roundedShape(poly: P[], cx: number, cy: number, radius: number) {
@@ -99,7 +126,7 @@ type Piece = {
   fly: { v: Vector3; axis: Vector3; spin: number; delay: number };
 };
 
-export function createGlassMosaic(host: HTMLElement, slabEl: HTMLElement, img: HTMLImageElement, focus: { ix: number; iy: number }, reduce: boolean): GlassMosaic | null {
+export function createGlassMosaic(host: HTMLElement, slabEl: HTMLElement, img: HTMLImageElement, focus: () => { ix: number; iy: number; x: number; y: number; faceIy: number; zoom: number }, reduce: boolean): GlassMosaic | null {
   let renderer: WebGLRenderer;
   try { renderer = new WebGLRenderer({ antialias: true, alpha: true }); } catch { return null; }
   if (!renderer.getContext()) return null;
@@ -155,16 +182,21 @@ export function createGlassMosaic(host: HTMLElement, slabEl: HTMLElement, img: H
     for (const p of pieces) { p.mesh.geometry.dispose(); p.cap.dispose(); slab.remove(p.mesh); }
     const S = block.w / 1100;
     glow.S = S;
-    const gap = Math.max(4, 12 * S), depth = 14 * S;
+    const gap = Math.max(3, 4.2 * S), depth = 14 * S;
     // Cover the block with the photograph, the roundel at its centre.
     const ia = img.naturalWidth / img.naturalHeight, ba = block.w / block.h;
     let sx = 1, sy = 1;
     if (ba > ia) sy = ba / ia; else sx = ia / ba;
-    const ox = Math.min(0, Math.max(1 - sx, 0.5 - focus.ix * sx)), oy = Math.min(0, Math.max(1 - sy, 0.5 - focus.iy * sy));
+    const f = focus();
+    sx *= f.zoom; sy *= f.zoom;
+    const ox = Math.min(0, Math.max(1 - sx, f.x - f.ix * sx)), oy = Math.min(0, Math.max(1 - sy, f.y - f.iy * sy));
+    // Her face in block coordinates (y up), and its radius from the photograph's scale.
+    const face: P = [((ox + f.ix * sx) - 0.5) * block.w, (0.5 - (oy + f.faceIy * sy)) * block.h];
+    const faceR = 0.075 * sy * block.h;
     const r = rng(31);
-    pieces = cells(block.w, block.h, gap).map((poly, i) => {
+    pieces = cells(block.w, block.h, gap, face, faceR).map((poly, i) => {
       const cx = poly.reduce((s, p) => s + p[0], 0) / poly.length, cy = poly.reduce((s, p) => s + p[1], 0) / poly.length;
-      const geo = new ExtrudeGeometry(roundedShape(poly, cx, cy, 18 * S), { depth, bevelEnabled: true, bevelThickness: 2.6 * S, bevelSize: 2.6 * S, bevelSegments: 3, curveSegments: 4 });
+      const geo = new ExtrudeGeometry(roundedShape(poly, cx, cy, 12 * S), { depth, bevelEnabled: true, bevelThickness: 2.2 * S, bevelSize: 1.6 * S, bevelSegments: 3, curveSegments: 4 });
       geo.translate(0, 0, -depth);
       // Print the photograph by position: u, v from where the vertex sits in the block.
       const pos = geo.attributes.position, uv = geo.attributes.uv;

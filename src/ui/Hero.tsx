@@ -12,8 +12,10 @@ import { createGlassMosaic, type GlassMosaic } from './glassMosaic';
  */
 
 const IMAGE = `${import.meta.env.BASE_URL}mosaic/soteria-mosaic.jpg`;
-/** The roundel in the photograph (x, y as fractions of the image), kept at the centre of the glass. */
-const ROUNDEL = { ix: 0.478, iy: 0.4 };
+/** The roundel and her face in the photograph (fractions of the image). */
+const ROUNDEL = { ix: 0.478, iy: 0.4, faceIy: 0.35 };
+/** Where the roundel sits on the page: right of the words on a wide screen, centred on a narrow one. */
+const focus = () => window.innerWidth > 900 ? { ...ROUNDEL, x: 0.66, y: 0.5, zoom: 1.4 } : { ...ROUNDEL, x: 0.5, y: 0.5, zoom: 1.15 };
 
 const prefersStill = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -34,7 +36,7 @@ export function Hero({ onStart }: { onStart: () => void }) {
     img.src = IMAGE;
     img.decode().then(() => {
       if (gone) return;
-      glass.current = createGlassMosaic(h, sl, img, ROUNDEL, false);
+      glass.current = createGlassMosaic(h, sl, img, focus, false);
       if (!glass.current) setStill(true);
     }, () => { if (!gone) setStill(true); });
     return () => { gone = true; glass.current?.dispose(); glass.current = null; };
@@ -65,6 +67,7 @@ export function Hero({ onStart }: { onStart: () => void }) {
     <section className={`hero${still ? ' is-still' : ''}${leaving ? ' is-leaving' : ''}`} aria-labelledby="hero-title">
       <div ref={frameEl} className="hero-frame">
         <div ref={host} className="hero-media" />
+        <div className="hero-falloff" aria-hidden="true" />
         {!still && <div className="hero-glow" aria-hidden="true" />}
 
         <header className="hero-nav">
