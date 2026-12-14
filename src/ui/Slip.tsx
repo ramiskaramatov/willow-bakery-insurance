@@ -36,6 +36,7 @@ export function Slip({ s, onLine, id }: { s: State; onLine?: (l: Line) => void; 
   const currentStep = s.view === 'questions' ? STEPS[s.step].id : null;
   const isPolicy = !!s.policy;
   const q = s.quote;
+  const live = !q && !isPolicy;
 
   // Show a VOID stamp briefly when an acceptance is cleared by an edit.
   const [voided, setVoided] = useState(false);
@@ -63,10 +64,17 @@ export function Slip({ s, onLine, id }: { s: State; onLine?: (l: Line) => void; 
   return (
     <article className={`slip ${isPolicy ? 'is-policy' : ''}`} aria-labelledby={`${id ?? 'slip'}-title`}>
       <div className={`slip-paper ${isPolicy || (s.accepted && s.quoteStatus === 'current') || voided ? 'has-stamp' : ''}`}>
+        {live ? (
+          // While answers are still coming in, the slip is just the mark and the lines: no reference, status or dates yet.
+          <header className="slip-head is-live">
+            <Logo className="slip-logo" motto={false} />
+            <h2 id={`${id ?? 'slip'}-title`} className="sr-only">Your quote slip</h2>
+          </header>
+        ) : <>
         <header className="slip-head">
           <Logo className="slip-logo" />
           <div className="slip-kind">
-            <h2 id={`${id ?? 'slip'}-title`}>{isPolicy ? 'Policy schedule' : q ? 'Quote' : 'Your quote slip'}</h2>
+            <h2 id={`${id ?? 'slip'}-title`}>{isPolicy ? 'Policy schedule' : 'Quote'}</h2>
             <p className="mono">{longDate('2026-12-07')}</p>
           </div>
         </header>
@@ -76,6 +84,7 @@ export function Slip({ s, onLine, id }: { s: State; onLine?: (l: Line) => void; 
           <div className="slip-dates"><dt>Start</dt><dd>{s.answers.startDate ? longDate(s.answers.startDate) : 'Not chosen yet'}</dd></div>
           <div className="slip-dates"><dt>Expiry</dt><dd>{s.answers.startDate ? longDate(policyEnd(s.answers.startDate)) : '12 months after start'}</dd></div>
         </dl>
+        </>}
 
         {sections.map(sec => (
           <section key={sec.title} className="slip-section" aria-label={sec.title}>

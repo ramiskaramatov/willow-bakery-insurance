@@ -21,6 +21,16 @@ const TITLES: Record<string, { h: string; lede: string }> = {
   check: { h: 'Check your answers', lede: 'Change anything that’s wrong before we price your cover.' },
 };
 
+/** One or two plain sentences beside each question: why we need it, never what to answer. */
+const WHY: Record<string, string> = {
+  activity: 'A bakery, a café and a deli each face different everyday risks, from hot ovens to allergens. Knowing which is closest lets us suggest cover that fits.',
+  business: 'Where you trade, and where your equipment lives, change what could go wrong and what we would need to repair or replace.',
+  contact: 'Your quote and policy documents are sent here. We only use these details for your cover.',
+  cover: 'Public liability protects you if a customer is hurt or made ill. Equipment cover repairs or replaces the things you work with. Choose one or both.',
+  details: 'How long you’ve traded, your turnover, your team and any past claims are what we use to set a fair price.',
+  check: 'We price your cover from exactly these answers, so a quick check now saves changes later.',
+};
+
 export function Questions({ s }: { s: State }) {
   const step = STEPS[s.step];
   const [errors, setErrors] = useState<Errors>({});
@@ -81,9 +91,7 @@ export function Questions({ s }: { s: State }) {
   return (
     <form className="stage" onSubmit={onContinue} noValidate>
       <div className="stage-top">
-        {s.step > 0 ? (
-          <button type="button" className="link-btn back" onClick={back}><Icon.arrowLeft /> Back</button>
-        ) : <span />}
+        <p className="eyebrow">{step.id === 'check' ? 'Review' : `Question ${s.step + 1} of ${total}`}</p>
         <Progress step={s.step} total={total} answers={a} />
       </div>
 
@@ -95,10 +103,10 @@ export function Questions({ s }: { s: State }) {
           animate={{ opacity: 1, x: 0 }}
           exit={reduce ? { opacity: 0 } : { opacity: 0, x: -24 * dir.current }}
           transition={{ duration: 0.22, ease: [0.2, 0.7, 0.2, 1] }}
-          className="question"
+          className="panel"
           onAnimationStart={() => h1.current?.focus({ preventScroll: true })}
         >
-          <p className="eyebrow">{step.id === 'check' ? 'Review' : `Question ${s.step + 1} of ${total}`}</p>
+          <div className="question">
           <h1 ref={h1} tabIndex={-1}>{t.h}</h1>
           <p className="lede">{t.lede}</p>
 
@@ -160,19 +168,29 @@ export function Questions({ s }: { s: State }) {
             </div>
           )}
 
-          <div className="actions">
-            <button type="submit" className="btn btn-primary">
-              {step.id === 'check' ? (s.generation.status === 'failed' ? 'Try again' : 'Get my quote') : s.returnToCheck ? 'Save and go back to check' : 'Continue'}
-              <Icon.arrowRight />
+          {step.id !== 'check' && (
+            <button type="button" className="link-btn demo-fill" onClick={fillExample}>
+              <span className="demo-chip">Demo</span> Fill with Willow Bakery’s answers
             </button>
-            {step.id !== 'check' && (
-              <button type="button" className="link-btn demo-fill" onClick={fillExample}>
-                <span className="demo-chip">Demo</span> Fill with Willow Bakery’s answers
-              </button>
-            )}
+          )}
           </div>
+
+          <aside className="why" aria-labelledby="why-title">
+            <h2 id="why-title" className="why-title">Why we’re asking</h2>
+            <p>{WHY[step.id]}</p>
+          </aside>
         </motion.div>
       </AnimatePresence>
+
+      <div className="actions">
+        {s.step > 0 ? (
+          <button type="button" className="link-btn back" onClick={back}><Icon.arrowLeft /> Back</button>
+        ) : <span />}
+        <button type="submit" className="btn btn-primary">
+          {step.id === 'check' ? (s.generation.status === 'failed' ? 'Try again' : 'Get my quote') : s.returnToCheck ? 'Save and go back to check' : 'Continue'}
+          <Icon.arrowRight />
+        </button>
+      </div>
     </form>
   );
 }

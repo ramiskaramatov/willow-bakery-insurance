@@ -16,13 +16,13 @@ export function Wordmark({ caps = false, className = '' }: { caps?: boolean; cla
 }
 
 /** The lock-up: portrait, wordmark and motto, one size everywhere. */
-export function Logo({ className = '' }: { className?: string }) {
+export function Logo({ className = '', motto = true }: { className?: string; motto?: boolean }) {
   return (
-    <span className={`logo ${className}`} role="img" aria-label="Soteria. Protect. Preserve. Prosper.">
+    <span className={`logo ${className}`} role="img" aria-label={motto ? 'Soteria. Protect. Preserve. Prosper.' : 'Soteria'}>
       <Portrait size={34} />
       <span className="logo-words">
         <Wordmark />
-        <span className="logo-motto">Protect. Preserve. Prosper.</span>
+        {motto && <span className="logo-motto">Protect. Preserve. Prosper.</span>}
       </span>
     </span>
   );
