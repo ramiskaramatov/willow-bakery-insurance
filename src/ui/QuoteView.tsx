@@ -16,7 +16,7 @@ export function QuoteView({ s, onEdit }: { s: State; onEdit: () => void }) {
     <div className="stage">
       <div className="question">
         <p className="eyebrow">{s.answers.businessName}</p>
-        <h1 ref={h1} tabIndex={-1}>{prev && status === 'current' ? 'Your quote is updated' : 'Here’s your quote'}</h1>
+        <h1 ref={h1} tabIndex={-1}>{prev && status === 'current' ? 'Your quote is updated' : 'Your quote is ready'}</h1>
 
         <div className={`quote-hero ${status !== 'current' ? 'is-muted' : ''}`} aria-live="polite">
           {status === 'current' && (

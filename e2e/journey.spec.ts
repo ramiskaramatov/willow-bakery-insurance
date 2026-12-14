@@ -72,7 +72,7 @@ test('quote failure: answers are kept and retry creates one quote', async ({ pag
   await page.getByRole('button', { name: /Get my quote/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'We couldn’t finish your quote' })).toBeVisible({ timeout: 15_000 });
   await page.getByRole('button', { name: /Try again/ }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Here’s your quote' })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('heading', { level: 1, name: 'Your quote is ready' })).toBeVisible({ timeout: 15_000 });
   expect((await ledger(page)).quotes).toHaveLength(1);
 });
 

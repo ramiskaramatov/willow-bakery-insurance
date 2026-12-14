@@ -40,7 +40,7 @@ export function Generating({ s }: { s: State }) {
   return (
     <div className="stage">
       <div className="question">
-        <h1 ref={h1} tabIndex={-1}>Pricing cover for {s.answers.businessName || 'your business'}</h1>
+        <h1 ref={h1} tabIndex={-1}>Preparing your quote</h1>
         <p className="quote-busy" aria-live="polite"><Spinner /> <span>{STAGES[Math.min(stage, STAGES.length - 1)]}…</span></p>
         <p className="muted small">This takes a few seconds. Please keep this page open.</p>
       </div>

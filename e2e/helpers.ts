@@ -18,7 +18,7 @@ export async function getFirstQuote(page: Page) {
     await page.getByRole('button', { name: /^Continue/ }).click();
   }
   await page.getByRole('button', { name: /Get my quote/ }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Here’s your quote' })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('heading', { level: 1, name: 'Your quote is ready' })).toBeVisible({ timeout: 15_000 });
   await expect(page.locator('.price-hero, main').first()).toContainText('£65');
 }
 
