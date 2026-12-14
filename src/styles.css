@@ -1288,3 +1288,22 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 }
 @media (min-width: 961px) { .demo { bottom: 6px; } }
 .foot-back:hover:not(:disabled), .foot-back:hover:not(:disabled) svg { color: var(--gold-ink, #7E5A2F); }
+
+/* Round 10: hints live behind a small ⓘ beside the label; errors carry a warning mark */
+.lf-head { display: flex; align-items: center; gap: 6px; }
+.lf legend.lf-label { display: inline-flex; align-items: center; gap: 6px; }
+.tip { position: relative; display: inline-flex; letter-spacing: 0; text-transform: none; }
+.tip-btn { display: inline-grid; place-items: center; width: 22px; height: 22px; margin: -4px 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink-3); cursor: help; transition: color .15s var(--ease); }
+.tip-btn:hover, .tip.is-open .tip-btn { color: var(--gold-ink); }
+.tip-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; color: var(--gold-ink); }
+.tip-pop { position: absolute; left: 50%; bottom: calc(100% + 8px); z-index: 30; width: max-content; max-width: 260px; padding: 8px 12px; border-radius: 6px; background: var(--obsidian); color: var(--ivory); font-family: var(--sans); font-size: 12.5px; font-weight: 400; line-height: 1.4; letter-spacing: 0; text-transform: none; white-space: normal;
+  box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--obsidian) 50%, transparent); pointer-events: none;
+  opacity: 0; visibility: hidden; transform: translate(-50%, 4px); transform-origin: 50% 100%; transition: opacity .15s var(--ease), transform .15s var(--ease), visibility 0s linear .15s; }
+.tip-pop::after { content: ''; position: absolute; left: 50%; top: 100%; margin-left: -5px; border: 5px solid transparent; border-top-color: var(--obsidian); }
+.tip:hover .tip-pop, .tip-btn:focus-visible + .tip-pop, .tip.is-open .tip-pop { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
+.lf-msg.is-error { align-items: center; }
+.lf-msg.is-error svg { width: 13px; height: 13px; margin-top: 0; flex: none; }
+.lf .input::placeholder { font-size: 12px; }
+.lf .select:has(option[value=""]:checked) { font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { .tip-pop { transition: opacity .15s linear, visibility 0s linear .15s; transform: translate(-50%, 0); } }
+.lf .input[type="date"][data-empty] { font-size: 12px; font-weight: 400; color: var(--ink-3); }

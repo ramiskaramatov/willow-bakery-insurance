@@ -1,4 +1,4 @@
-import { useId, type ReactNode, type InputHTMLAttributes, forwardRef } from 'react';
+import { useId, useState, type ReactNode, type InputHTMLAttributes, forwardRef } from 'react';
 
 export const Icon = {
   alert: (p: { size?: number }) => (
@@ -49,6 +49,25 @@ type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
   line?: boolean;
 };
 
+/** A small ⓘ beside a label: its hint shows on hover, keyboard focus or a tap, and screen readers hear it with the field. */
+export function InfoTip({ id, children }: { id: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <span className={`tip ${open ? 'is-open' : ''}`} onMouseLeave={() => setOpen(false)}>
+      <button type="button" className="tip-btn" aria-label="More information" aria-describedby={id} aria-expanded={open}
+        onClick={() => setOpen(o => !o)} onBlur={() => setOpen(false)} onKeyDown={e => { if (e.key === 'Escape') setOpen(false); }}>
+        <Icon.info size={13} />
+      </button>
+      <span id={id} role="tooltip" className="tip-pop">{children}</span>
+    </span>
+  );
+}
+
+/** The error under a field: a warning mark, then the message. */
+export function ErrorMsg({ id, children }: { id?: string; children: ReactNode }) {
+  return <p id={id} className="lf-msg is-error"><Icon.alertCircle size={13} /> <span>{children}</span></p>;
+}
+
 export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field({ label, hint, error, note, prefix, width = 'full', id, className, line, ...rest }, ref) {
   const auto = useId();
   const fid = id ?? auto;
@@ -58,7 +77,7 @@ export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field({ l
     // A label above, one line underneath, and one message below: a hint, or the error in its place.
     return (
       <div className={`field lf ${error ? 'has-error' : ''} ${className ?? ''}`}>
-        <label htmlFor={fid} className="lf-label">{label}</label>
+        <div className="lf-head"><label htmlFor={fid} className="lf-label">{label}</label>{hint && <InfoTip id={hintId!}>{hint}</InfoTip>}</div>
         <div className={`input-wrap lf-box w-${width}`}>
           {prefix && <span className="input-prefix" aria-hidden="true">{prefix}</span>}
           <input
@@ -66,13 +85,11 @@ export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field({ l
             id={fid}
             className={`input ${prefix ? 'with-prefix' : ''}`}
             aria-invalid={error ? true : undefined}
-            aria-describedby={(error ? errId : hintId) || undefined}
+            aria-describedby={[hintId, errId].filter(Boolean).join(' ') || undefined}
             {...rest}
           />
         </div>
-        {error
-          ? <p id={errId} className="lf-msg is-error">{error}</p>
-          : hint ? <p id={hintId} className="lf-msg"><Icon.info size={15} /> {hint}</p> : null}
+        {error && <ErrorMsg id={errId}>{error}</ErrorMsg>}
       </div>
     );
   }
@@ -104,7 +121,7 @@ export function Choices<T extends string>({ legend, hint, name, value, onChange,
   const id = useId();
   return (
     <fieldset className={`field choices ${line ? 'lf' : ''} ${error ? 'has-error' : ''}`} aria-describedby={[hint && `${id}-h`, error && `${id}-e`].filter(Boolean).join(' ') || undefined} id={`fs-${name}`}>
-      <legend className={line ? 'lf-label' : 'field-label'}>{legend}</legend>
+      <legend className={line ? 'lf-label' : 'field-label'}>{legend}{line && hint && <InfoTip id={`${id}-h`}>{hint}</InfoTip>}</legend>
       {!line && hint && <p id={`${id}-h`} className="field-hint">{hint}</p>}
       {!line && error && <p id={`${id}-e`} className="field-error"><Icon.alert size={16} /> {error}</p>}
       <div className={`choice-grid cols-${columns}`}>
@@ -119,9 +136,7 @@ export function Choices<T extends string>({ legend, hint, name, value, onChange,
           </label>
         ))}
       </div>
-      {line && (error
-        ? <p id={`${id}-e`} className="lf-msg is-error">{error}</p>
-        : hint ? <p id={`${id}-h`} className="lf-msg"><Icon.info size={15} /> {hint}</p> : null)}
+      {line && error && <ErrorMsg id={`${id}-e`}>{error}</ErrorMsg>}
     </fieldset>
   );
 }

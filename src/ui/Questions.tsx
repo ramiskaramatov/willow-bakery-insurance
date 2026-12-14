@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { setState, exampleAnswers, type Answers, type State } from '../domain/store';
 import { STEPS, TRADES, PREMISES, tradeLabel, validate, slipSections, type Errors, type StepId } from '../domain/steps';
 import { next, back, goStep, generateQuote } from '../domain/actions';
-import { Field, Choices, Icon } from './kit';
+import { Field, Choices, Icon, InfoTip, ErrorMsg } from './kit';
 
 /** Each page: its name (the page title), a line on what it asks and why, and a note beside the fields. */
 const PAGES: Record<StepId, { title: string; sub: string; aside?: { h: string; p: string } }> = {
@@ -183,7 +183,7 @@ export function Questions({ s }: { s: State }) {
                     <Choices line legend="Previous insurance claims" hint="In the last 5 years" name="claims" value={a.claims} onChange={v => set('claims', v)} options={[{ value: 'none', label: 'None' }, { value: 'some', label: 'Yes' }]} error={err('claims')} columns={2} />
                   </div>
                   <div className="row">
-                    <Field line id="f-startDate" label="Cover start date" hint={a.startDate === '2026-12-07' ? 'Your policy runs until 6 December 2027' : 'Today is 7 December 2026'} type="date" min="2026-12-07" value={a.startDate} onChange={e => set('startDate', e.target.value)} error={err('startDate')} />
+                    <Field line id="f-startDate" label="Cover start date" hint={a.startDate === '2026-12-07' ? 'Your policy runs until 6 December 2027' : 'Today is 7 December 2026'} type="date" min="2026-12-07" data-empty={a.startDate === '' || undefined} value={a.startDate} onChange={e => set('startDate', e.target.value)} error={err('startDate')} />
                     {a.startDate !== '2026-12-07' && <div className="start-today"><button type="button" className="link-btn build-today" onClick={() => set('startDate', '2026-12-07')}>Start today</button></div>}
                   </div>
                 </>
@@ -288,7 +288,7 @@ function TradeSearch({ value, onChange, error }: { value: string; onChange: (v: 
 
   return (
     <div className={`field lf trade-search ${error ? 'has-error' : ''}`}>
-      <label htmlFor="f-trade" className="lf-label">Business activity</label>
+      <div className="lf-head"><label htmlFor="f-trade" className="lf-label">Business activity</label><InfoTip id="f-trade-hint">Choose the activity that covers most of your work</InfoTip></div>
       <div className="trade-combo input-wrap lf-box">
         <input
           ref={input}
@@ -300,7 +300,7 @@ function TradeSearch({ value, onChange, error }: { value: string; onChange: (v: 
           aria-autocomplete="list"
           aria-activedescendant={showList ? `${listId}-${flat[active]?.value}` : undefined}
           aria-invalid={error ? true : undefined}
-          aria-describedby={error ? 'f-trade-err' : 'f-trade-hint'}
+          aria-describedby={error ? 'f-trade-hint f-trade-err' : 'f-trade-hint'}
           placeholder="Start typing, for example “bakery”"
           autoComplete="off"
           value={text}
@@ -331,12 +331,10 @@ function TradeSearch({ value, onChange, error }: { value: string; onChange: (v: 
           </div>
         )}
       </div>
-      {error
-        ? <p id="f-trade-err" className="lf-msg is-error">{error}</p>
-        : <p id="f-trade-hint" className="lf-msg"><Icon.info size={15} /> Choose the activity that covers most of your work</p>}
+      {error && <ErrorMsg id="f-trade-err">{error}</ErrorMsg>}
       <div className="trade-links">
         <button type="button" className="link-btn trade-all" onClick={() => { setAll(true); setOpen(true); setActive(0); input.current?.focus(); }}>
-          See the full list of activities
+          Or choose from our full list of activities
         </button>
         <span className="trade-help">
           <button type="button" className="link-btn trade-how" aria-expanded={info} aria-controls={infoId} onClick={() => setInfo(o => !o)}>How to choose</button>
@@ -364,16 +362,14 @@ function SelectField({ id, label, hint, value, onChange, options, error }: {
 }) {
   return (
     <div className={`field lf ${error ? 'has-error' : ''}`} id={`fs-${id.replace(/^f-/, '')}`}>
-      <label htmlFor={id} className="lf-label">{label}</label>
+      <div className="lf-head"><label htmlFor={id} className="lf-label">{label}</label>{hint && <InfoTip id={`${id}-hint`}>{hint}</InfoTip>}</div>
       <div className="input-wrap lf-box">
-        <select id={id} className="input select" value={value} onChange={e => onChange(e.target.value)} aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-err` : hint ? `${id}-hint` : undefined}>
+        <select id={id} className="input select" value={value} onChange={e => onChange(e.target.value)} aria-invalid={error ? true : undefined} aria-describedby={[hint && `${id}-hint`, error && `${id}-err`].filter(Boolean).join(' ') || undefined}>
           <option value="" disabled>Choose one</option>
           {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
       </div>
-      {error
-        ? <p id={`${id}-err`} className="lf-msg is-error">{error}</p>
-        : hint ? <p id={`${id}-hint`} className="lf-msg"><Icon.info size={15} /> {hint}</p> : null}
+      {error && <ErrorMsg id={`${id}-err`}>{error}</ErrorMsg>}
     </div>
   );
 }
@@ -394,7 +390,7 @@ function CoverStep({ a, set, err }: { a: Answers; set: <K extends keyof Answers>
   return (
     <>
       <fieldset className={`field lf ${err('cover') ? 'has-error' : ''}`} id="fs-cover">
-        <legend className="lf-label">Your cover</legend>
+        <legend className="lf-label">Your cover<InfoTip id="f-cover-hint">Stock spoilage is not covered</InfoTip></legend>
         <div className="cover-rows">
           <label className={`cover-row ${a.coverPL ? 'is-on' : ''}`}>
             <input type="checkbox" checked={a.coverPL} onChange={e => set('coverPL', e.target.checked)} />
@@ -409,9 +405,7 @@ function CoverStep({ a, set, err }: { a: Answers; set: <K extends keyof Answers>
             <span className="cover-limit">£15,000</span>
           </label>
         </div>
-        {err('cover')
-          ? <p className="lf-msg is-error">{err('cover')}</p>
-          : <p className="lf-msg"><Icon.info size={15} /> Stock spoilage is not covered</p>}
+        {err('cover') && <ErrorMsg>{err('cover')}</ErrorMsg>}
       </fieldset>
       {a.coverEquip && (
         <div className="row">
