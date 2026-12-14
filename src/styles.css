@@ -1200,3 +1200,15 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 @media (max-height: 760px) and (min-width: 961px) {
   .build.is-check .page-foot { margin-top: 20px; }
 }
+
+/* Saved-quote start screen: a status line, then two buttons of one size */
+.home-status { display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--ink-2); margin-top: 8px; }
+.home-status em { font-style: normal; color: var(--ink); }
+.home-status .home-saved-icon { width: 20px; height: 20px; margin: 0; }
+.home-actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 16px; padding-top: 28px; border-top: 1px solid var(--line-2); }
+.home-actions .btn { min-width: 220px; justify-content: center; }
+.home-confirm { margin-top: 16px; padding-top: 28px; border-top: 1px solid var(--line-2); }
+.home-confirm .home-actions { margin-top: 20px; padding-top: 0; border-top: 0; }
+.home-confirm-q { font-size: 17px; font-weight: 500; color: var(--obsidian); }
+.home-confirm-note { margin-top: 6px; font-size: 14px; color: var(--ink-2); }
+@media (max-width: 600px) { .home-actions .btn { flex: 1 1 100%; } }

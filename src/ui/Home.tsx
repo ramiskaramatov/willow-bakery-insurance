@@ -22,32 +22,25 @@ export function Home({ s, onRestart }: { s: State; onRestart: () => void }) {
   return (
     <div className="stage">
       <div className="question">
-        <h1 ref={h1} tabIndex={-1}>{name ? `Cover for ${name}` : 'Insurance for your food business'}</h1>
-        <p className="lede">Public liability and business equipment cover for bakeries, cafés and food shops, priced in a few minutes.</p>
+        <h1 ref={h1} tabIndex={-1}>{name ? `Insurance cover for ${name}` : 'Insurance cover for your business'}</h1>
+        <p className="lede">Business insurance for small businesses, priced in a few minutes.</p>
 
-        <div className="home-saved" role="status">
-          <span className="home-saved-icon" aria-hidden="true"><Icon.check size={14} /></span>
-          <div>
-            <p>{status}</p>
+        <p className="home-status" role="status"><span className="home-saved-icon" aria-hidden="true"><Icon.check size={12} /></span><span>{status}</span></p>
+
+        {!confirm ? (
+          <div className="home-actions">
+            <button className="btn btn-primary" onClick={continueQuote}>
+              {s.policy ? 'View your policy' : 'Continue your quote'} <Icon.arrowRight />
+            </button>
+            <button className="btn btn-ghost" onClick={() => setConfirm(true)}>Start a new quote</button>
           </div>
-        </div>
-
-        <div className="actions">
-          <button className="btn btn-primary" onClick={continueQuote}>
-            {s.policy ? 'View your policy' : 'Continue your quote'} <Icon.arrowRight />
-          </button>
-          {!confirm && <button className="btn btn-ghost" onClick={() => setConfirm(true)}>Start a new quote</button>}
-        </div>
-
-        {confirm && (
-          <div className="callout callout-warn" role="alert">
-            <Icon.alert />
-            <div>
-              <p><strong>Start again from scratch?</strong> This clears {s.policy ? 'the policy and answers' : 'your answers and quote'} saved in this browser.</p>
-              <div className="callout-actions">
-                <button className="btn btn-sm btn-danger" onClick={onRestart}>Yes, start a new quote</button>
-                <button className="btn btn-sm btn-ghost" onClick={() => setConfirm(false)}>Keep my {s.policy ? 'policy' : 'quote'}</button>
-              </div>
+        ) : (
+          <div className="home-confirm" role="alert">
+            <p className="home-confirm-q">Start again?</p>
+            <p className="home-confirm-note">This clears {s.policy ? 'the policy and answers' : 'your answers and quote'} saved in this browser.</p>
+            <div className="home-actions">
+              <button className="btn btn-danger" onClick={onRestart}>Yes, start again</button>
+              <button className="btn btn-ghost" onClick={() => setConfirm(false)}>Keep my {s.policy ? 'policy' : 'quote'}</button>
             </div>
           </div>
         )}
