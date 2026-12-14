@@ -199,7 +199,7 @@ export function Questions({ s }: { s: State }) {
                     <Choices line legend="Previous insurance claims" hint="In the last 5 years" name="claims" value={a.claims} onChange={v => set('claims', v)} options={[{ value: 'none', label: 'None' }, { value: 'some', label: 'Yes' }]} error={err('claims')} columns={2} />
                   </div>
                   <div className="row">
-                    <DateField id="f-startDate" label="Cover start date" hint={a.startDate ? `Your policy runs until ${longDate(policyEnd(a.startDate))}` : 'Today is 7 December 2026'} min="2026-12-07" today="2026-12-07" value={a.startDate} onChange={v => set('startDate', v)} error={err('startDate')} />
+                    <DateField id="f-startDate" label="Cover start date" hint={a.startDate ? `Your policy runs from ${longDate(a.startDate)} until ${longDate(policyEnd(a.startDate))}. Cover lasts 12 months and ends the day before the anniversary.` : 'Today is 7 December 2026. Cover lasts 12 months from the day you choose.'} min="2026-12-07" today="2026-12-07" value={a.startDate} onChange={v => set('startDate', v)} error={err('startDate')} />
                     {a.startDate !== '2026-12-07' && <div className="start-today"><button type="button" className="link-btn build-today" onClick={() => set('startDate', '2026-12-07')}>Start today</button></div>}
                   </div>
                 </>
