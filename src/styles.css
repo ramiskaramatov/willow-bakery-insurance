@@ -1267,3 +1267,4 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
   .build .build-page { margin-top: 36px; }
   .view-home .question { padding-top: 60px; }
 }
+.demo-group .demo-quick { border-right: 0; border-left: 1px solid var(--line-2); }

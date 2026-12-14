@@ -35,14 +35,14 @@ export function DemoPanel({ s, onReset }: { s: State; onReset: () => void }) {
   return (
     <div className="demo" style={left != null ? { left, right: 'auto' } : undefined}>
       <div className="demo-group">
+      <button ref={btn} className="demo-btn" aria-expanded={open} aria-controls="demo-panel" onClick={() => { setOpen(o => !o); setConfirm(false); }}>
+        Demo{armed > 0 && <span className="demo-armed">{armed} armed</span>}
+      </button>
       {canFill && (
         <button type="button" className="demo-quick" onClick={() => window.dispatchEvent(new Event('soteria:demo-fill'))}>
           Fill with answers
         </button>
       )}
-      <button ref={btn} className="demo-btn" aria-expanded={open} aria-controls="demo-panel" onClick={() => { setOpen(o => !o); setConfirm(false); }}>
-        Demo{armed > 0 && <span className="demo-armed">{armed} armed</span>}
-      </button>
       </div>
       {open && (
         <div ref={panel} id="demo-panel" className="demo-panel" role="region" aria-label="Demo controls">
