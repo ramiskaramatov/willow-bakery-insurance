@@ -71,7 +71,7 @@ h1:focus, h1:focus-visible { box-shadow: none; outline: none; }
 .topbar { background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
 .topbar-inner { max-width: 1180px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; gap: 14px; }
 .logo { display: inline-flex; align-items: center; gap: 12px; color: var(--ink); }
-.portrait { display: block; flex: none; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px color-mix(in srgb, var(--obsidian) 25%, transparent); background: var(--limestone); }
+.portrait { display: block; flex: none; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px color-mix(in srgb, var(--limestone) 70%, transparent), 0 0 0 2.5px var(--obsidian); background: var(--obsidian); }
 .wordmark { display: inline-flex; color: inherit; }
 .wordmark svg { height: 100%; width: auto; display: block; }
 /* One lock-up everywhere: 34px portrait, 20px wordmark, the motto beneath. */
@@ -85,8 +85,8 @@ h1:focus, h1:focus-visible { box-shadow: none; outline: none; }
 .home-saved { display: flex; gap: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--r); background: var(--wash-2); }
 .home-saved-icon { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--ok-bg); color: var(--ok); margin-top: 1px; }
 .home-saved em { font-style: normal; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
-.topbar-sep { width: 1px; height: 20px; background: var(--line-2); }
-.topbar-title { font-weight: 500; color: var(--ink-2); }
+.topbar-sep { width: 1px; height: 32px; background: var(--line-2); }
+.topbar-title { margin-left: 8px; font-weight: 500; color: var(--ink-2); }
 .topbar-save { margin-left: auto; font-size: 14px; color: var(--ink-3); display: inline-flex; align-items: center; gap: 6px; }
 .topbar-save svg { color: var(--ok); }
 
@@ -523,7 +523,6 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 
 .hero-nav { position: absolute; top: 0; left: 0; right: 0; padding: 24px clamp(20px, 5vw, 72px); }
 .hero-logo { color: var(--ivory); }
-.hero-logo .portrait { box-shadow: 0 0 0 1px color-mix(in srgb, var(--limestone) 70%, transparent); }
 .hero-logo .logo-motto { color: var(--limestone); }
 
 /* The offer rests just above her open palm. */
