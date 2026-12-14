@@ -64,7 +64,7 @@ export function Slip({ s, onLine, id }: { s: State; onLine?: (l: Line) => void; 
     <article className={`slip ${isPolicy ? 'is-policy' : ''}`} aria-labelledby={`${id ?? 'slip'}-title`}>
       <div className={`slip-paper ${isPolicy || (s.accepted && s.quoteStatus === 'current') || voided ? 'has-stamp' : ''}`}>
         <header className="slip-head">
-          <Logo className="slip-logo" size={28} />
+          <Logo className="slip-logo" />
           <div className="slip-kind">
             <h2 id={`${id ?? 'slip'}-title`}>{isPolicy ? 'Policy schedule' : q ? 'Quote' : 'Your quote slip'}</h2>
             <p className="mono">{longDate('2026-12-07')}</p>

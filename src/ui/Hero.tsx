@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Portrait, Wordmark } from './Logo';
+import { Logo } from './Logo';
 
 /**
  * The landing film. Scrolling plays it: down brings Soteria's arm out until her palm is open,
@@ -88,13 +88,7 @@ export function Hero({ onStart }: { onStart: () => void }) {
         </div>
 
         <header className="hero-nav">
-          <span className="hero-brand" role="img" aria-label="Soteria. Protect. Preserve. Prosper.">
-            <Portrait size={34} />
-            <span className="hero-brand-words">
-              <Wordmark />
-              <span className="hero-motto">Protect. Preserve. Prosper.</span>
-            </span>
-          </span>
+          <Logo className="hero-logo" />
         </header>
 
         <div className="hero-offer">

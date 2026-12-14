@@ -74,7 +74,10 @@ h1:focus, h1:focus-visible { box-shadow: none; outline: none; }
 .portrait { display: block; flex: none; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px color-mix(in srgb, var(--obsidian) 25%, transparent); background: var(--limestone); }
 .wordmark { display: inline-flex; color: inherit; }
 .wordmark svg { height: 100%; width: auto; display: block; }
-.topbar-logo .wordmark { height: 22px; margin-top: 2px; }
+/* One lock-up everywhere: 34px portrait, 20px wordmark, the motto beneath. */
+.logo .wordmark { height: 20px; }
+.logo-words { display: grid; gap: 4px; }
+.logo-motto { font-size: 10px; line-height: 1; letter-spacing: .04em; color: var(--ink-3); white-space: nowrap; }
 .topbar-home { display: inline-flex; align-items: center; background: none; border: 0; padding: 6px; margin: -6px; border-radius: 8px; cursor: pointer; transition: opacity .15s, transform .12s var(--ease); }
 .topbar-home:hover { opacity: .8; }
 .topbar-home:active:not([aria-disabled]) { transform: scale(.96); }
@@ -301,7 +304,6 @@ h1, h2, .sheet-head h2 { text-wrap: balance; }
 .slip-tear { height: 14px; background: linear-gradient(-45deg, transparent 7px, var(--paper) 0) 0 0 / 14px 14px repeat-x, linear-gradient(45deg, transparent 7px, var(--paper) 0) 0 0 / 14px 14px repeat-x; }
 .slip-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-bottom: 14px; border-bottom: 1px dashed var(--line-2); }
 .slip-logo { gap: 8px; }
-.slip-logo .wordmark { height: 15px; }
 .slip-kind { text-align: right; }
 .slip-kind h2 { font-size: 14px; font-weight: 600; }
 .slip-kind p { font-size: 12px; color: var(--ink-3); }
@@ -465,7 +467,6 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
   .terms > div { padding: 6px 0; }
   .terms dt, .terms dd { font-size: 14px; }
   .print-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid var(--ink); font-size: 12px; color: var(--ink-2); }
-  .print-logo .wordmark { height: 18px; }
   .done-badge { display: none; }
   .block { break-inside: avoid; }
   .topbar, .resume, .demo, .slip-bar, .toasts, .actions, .layout-slip, .skip { display: none !important; }
@@ -525,23 +526,21 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
     linear-gradient(180deg, color-mix(in srgb, var(--obsidian) 42%, transparent) 0%, transparent 16%); }
 
 .hero-nav { position: absolute; top: 0; left: 0; right: 0; padding: 24px clamp(20px, 5vw, 72px); }
-.hero-brand { display: inline-flex; align-items: center; gap: 12px; color: var(--ivory); }
-.hero-brand .portrait { box-shadow: 0 0 0 1px color-mix(in srgb, var(--limestone) 70%, transparent); }
-.hero-brand-words { display: grid; gap: 4px; }
-.hero-brand .wordmark { height: 20px; }
-.hero-motto { font-size: 10px; line-height: 1; letter-spacing: .04em; color: color-mix(in srgb, var(--limestone) 88%, transparent); white-space: nowrap; }
+.hero-logo { color: var(--ivory); }
+.hero-logo .portrait { box-shadow: 0 0 0 1px color-mix(in srgb, var(--limestone) 70%, transparent); }
+.hero-logo .logo-motto { color: var(--limestone); }
 
 /* The offer rests just above her open palm. */
-.hero-offer { position: absolute; left: clamp(20px, 5vw, 72px); bottom: 31%; width: min(560px, 40vw);
+.hero-offer { position: absolute; left: clamp(20px, 5vw, 72px); bottom: 37%; width: min(560px, 40vw);
   opacity: var(--offer); transform: translateY(calc((1 - var(--offer)) * 14px));
   text-shadow: 0 1px 18px color-mix(in srgb, var(--obsidian) 50%, transparent); }
 .hero-offer:focus-within { opacity: 1; }
 .hero-title { font-family: var(--serif); font-weight: 300; font-size: clamp(40px, 4.2vw, 62px); line-height: 1.08; letter-spacing: -.005em; color: var(--ivory); text-wrap: balance; }
-.hero-text { margin-top: 16px; max-width: 54ch; font-size: 15.5px; line-height: 1.6; color: color-mix(in srgb, var(--ivory) 88%, transparent); text-wrap: pretty; }
-.hero-time { margin-top: 12px; max-width: 54ch; font-size: 14px; line-height: 1.5; color: var(--limestone); }
+.hero-text { margin-top: 24px; max-width: 54ch; font-size: 16px; line-height: 1.7; color: color-mix(in srgb, var(--ivory) 88%, transparent); text-wrap: pretty; }
+.hero-time { margin-top: 20px; max-width: 54ch; font-size: 14px; line-height: 1.6; color: var(--limestone); }
 
 /* Get a quote: light and editorial, a thin limestone outline that fills ivory on hover. */
-.hero-cta { margin-top: 28px; display: inline-flex; align-items: center; gap: 12px; padding: 10px 16px 10px 20px; border-radius: 5px;
+.hero-cta { margin-top: 40px; display: inline-flex; align-items: center; gap: 12px; padding: 10px 16px 10px 20px; border-radius: 5px;
   background: transparent; color: var(--ivory); border: 1px solid color-mix(in srgb, var(--limestone) 80%, transparent);
   font: inherit; font-size: 15px; font-weight: 400; letter-spacing: .01em; cursor: pointer; text-shadow: none;
   transition: background-color .25s var(--ease), color .25s var(--ease), border-color .25s var(--ease); }
@@ -573,10 +572,10 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
   }
 @media (max-width: 600px) {
   .hero-nav { padding: 12px 16px; }
-  .hero-brand .portrait { width: 28px; height: 28px; }
+  .hero-logo .portrait { width: 28px; height: 28px; }
   .hero-brand .wordmark { height: 16px; }
   .hero-title { font-size: 36px; }
   .hero-text { font-size: 15px; }
-  .hero-cta { margin-top: 24px; }
+  .hero-cta { margin-top: 32px; }
 }
 @media print { .hero { display: none !important; } }

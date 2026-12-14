@@ -15,11 +15,15 @@ export function Wordmark({ caps = false, className = '' }: { caps?: boolean; cla
   return <span className={`wordmark ${className}`} aria-hidden="true" dangerouslySetInnerHTML={{ __html: caps ? wordmarkCaps : wordmark }} />;
 }
 
-export function Logo({ className = '', caps = false, size = 40 }: { className?: string; caps?: boolean; size?: number }) {
+/** The lock-up: portrait, wordmark and motto, one size everywhere. */
+export function Logo({ className = '' }: { className?: string }) {
   return (
-    <span className={`logo ${className}`} role="img" aria-label="Soteria">
-      <Portrait size={size} />
-      <Wordmark caps={caps} />
+    <span className={`logo ${className}`} role="img" aria-label="Soteria. Protect. Preserve. Prosper.">
+      <Portrait size={34} />
+      <span className="logo-words">
+        <Wordmark />
+        <span className="logo-motto">Protect. Preserve. Prosper.</span>
+      </span>
     </span>
   );
 }

@@ -28,7 +28,7 @@ export function Done({ s, onRestart }: { s: State; onRestart: () => void }) {
   return (
     <div className="stage">
       <div className="question">
-        <div className="print-head" aria-hidden="true"><Logo className="print-logo" caps size={36} /><span>Policy schedule · {p.reference}</span></div>
+        <div className="print-head" aria-hidden="true"><Logo className="print-logo" /><span>Policy schedule · {p.reference}</span></div>
         <div className="scene scene-done" aria-hidden="true">
           <img src={closingScene} width={1376} height={625} alt="" decoding="async" />
         </div>
