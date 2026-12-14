@@ -248,7 +248,7 @@ export async function pay() {
       d.demo.failPayment = false;
       d.payment = { status: 'failed', attempts: d.payment.attempts, error: declined
         ? 'Your bank declined this card. No money was taken. Try a different card, or use the test card that succeeds.'
-        : 'We couldn’t reach the payment provider. No money was taken. Your details are kept, so you can try again.' };
+        : 'We couldn’t reach the payment provider. No money was taken. Try again in a moment.' };
     });
     return;
   }

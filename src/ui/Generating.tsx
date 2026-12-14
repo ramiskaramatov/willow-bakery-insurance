@@ -33,7 +33,7 @@ export function Generating({ s }: { s: State }) {
           <button type="button" className="link-btn foot-back" onClick={cancelGeneration}><Icon.chevronLeft /> Back to my answers</button>
           <button className="btn btn-primary" onClick={() => void generateQuote()}>Try again <Icon.arrowRight /></button>
         </>}>
-        <p className="note-line" role="alert"><Icon.alert size={16} /> <span>Your quote wasn’t created. Nothing was charged.</span></p>
+        <p className="note-line is-warn" role="alert"><Icon.alert size={16} /> <span><strong>Your quote wasn’t created.</strong> Nothing was charged.</span></p>
       </FlowPage>
     );
   }
