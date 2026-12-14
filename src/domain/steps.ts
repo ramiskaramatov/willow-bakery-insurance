@@ -1,5 +1,5 @@
 import type { Answers } from './store';
-import { RATES, TODAY, gbp, longDate } from './fixtures';
+import { RATES, TODAY, gbp, longDate, policyEnd } from './fixtures';
 
 export type Errors = Partial<Record<keyof Answers | 'cover', string>>;
 
@@ -153,7 +153,7 @@ export function slipSections(a: Answers): { title: string; lines: Line[] }[] {
       { key: 'cover-eq', label: 'Equipment', value: a.coverEquip ? `${money(a.equipmentAmount) || '£15,000'} of cover` : null, step: 'cover' },
       { key: 'excess', label: 'Excess', value: a.coverEquip ? '£250 per equipment claim' : null, step: 'cover' },
       { key: 'exclusion', label: 'Not covered', value: a.coverEquip ? 'Stock spoilage' : null, step: 'cover' },
-      { key: 'startDate', label: 'Cover starts', value: a.startDate ? longDate(a.startDate) : null, step: 'more' },
+      { key: 'startDate', label: 'Cover dates', value: a.startDate ? `${longDate(a.startDate)} to ${longDate(policyEnd(a.startDate))}` : null, step: 'more' },
     ] },
     { title: 'About you', lines: [
       { key: 'contactName', label: 'Your name', value: v(a.contactName), step: 'details' },

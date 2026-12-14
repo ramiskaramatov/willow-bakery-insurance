@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { setState, exampleAnswers, type Answers, type State } from '../domain/store';
 import { STEPS, TRADES, PREMISES, tradeLabel, validate, slipSections, type Errors, type StepId } from '../domain/steps';
 import { next, back, goStep, generateQuote } from '../domain/actions';
+import { longDate, policyEnd } from '../domain/fixtures';
 import { Field, Choices, Icon, InfoTip, ErrorMsg, Stepper, DateField, groupDigits, onGroupedChange } from './kit';
 
 /** Each page: its name (the page title), a line on what it asks and why, and a note beside the fields. */
@@ -198,7 +199,7 @@ export function Questions({ s }: { s: State }) {
                     <Choices line legend="Previous insurance claims" hint="In the last 5 years" name="claims" value={a.claims} onChange={v => set('claims', v)} options={[{ value: 'none', label: 'None' }, { value: 'some', label: 'Yes' }]} error={err('claims')} columns={2} />
                   </div>
                   <div className="row">
-                    <DateField id="f-startDate" label="Cover start date" hint={a.startDate === '2026-12-07' ? 'Your policy runs until 6 December 2027' : 'Today is 7 December 2026'} min="2026-12-07" today="2026-12-07" value={a.startDate} onChange={v => set('startDate', v)} error={err('startDate')} />
+                    <DateField id="f-startDate" label="Cover start date" hint={a.startDate ? `Your policy runs until ${longDate(policyEnd(a.startDate))}` : 'Today is 7 December 2026'} min="2026-12-07" today="2026-12-07" value={a.startDate} onChange={v => set('startDate', v)} error={err('startDate')} />
                     {a.startDate !== '2026-12-07' && <div className="start-today"><button type="button" className="link-btn build-today" onClick={() => set('startDate', '2026-12-07')}>Start today</button></div>}
                   </div>
                 </>
