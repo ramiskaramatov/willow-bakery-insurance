@@ -429,7 +429,7 @@ function CheckAnswers({ s }: { s: State }) {
                 <div key={l.key} className="check-item">
                   <dt>{l.label}</dt>
                   <dd>{l.key === 'email' && l.value.includes('@') ? <>{l.value.split('@')[0]}@<wbr />{l.value.split('@').slice(1).join('@')}</> : l.value}</dd>
-                  <dd className="check-edit"><button type="button" className="link-btn" onClick={() => goStep(si, { fromCheck: true })}>Change<span className="sr-only"> {l.label.toLowerCase()}</span></button></dd>
+                  <dd className="check-edit"><button type="button" className="link-btn" onClick={() => goStep(si, { fromCheck: true })}><span className="ce-text">Change</span><span className="ce-icon" aria-hidden="true"><Icon.pencil /></span><span className="sr-only"> {l.label.toLowerCase()}</span></button></dd>
                 </div>
               );
             })}

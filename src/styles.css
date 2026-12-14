@@ -1424,3 +1424,21 @@ dialog::backdrop { background: color-mix(in srgb, var(--obsidian) 35%, transpare
 .resume-x:hover { background: color-mix(in srgb, var(--limestone) 40%, transparent); color: var(--ink); }
 @media (max-width: 960px) { .resume-note { left: 16px; right: 16px !important; bottom: 64px; white-space: normal; height: auto; padding: 8px 6px 8px 14px; } }
 @media print { .resume-note { display: none !important; } }
+
+/* Round 17: Check your answers keeps every answer on one line; gold section titles */
+.build .check { grid-template-columns: auto auto; justify-content: space-between; column-gap: 24px; }
+.build .check-section .lf-label { color: var(--gold-ink); }
+.check-grid { display: grid; grid-template-columns: max-content minmax(0, 1fr) auto; }
+.check-item { grid-column: 1 / -1; grid-template-columns: subgrid; column-gap: 10px; }
+.check-item dt { font-size: 12.5px; }
+.check-item dd:not(.check-edit) { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.check-item .check-edit .link-btn { font-size: 12px; }
+.check-item dd:not(.check-edit) { padding-right: 2px; }
+@media (max-width: 960px) { .check-item dd:not(.check-edit) { white-space: normal; } }
+.ce-icon { display: none; }
+@media (max-width: 1400px) and (min-width: 961px) {
+  .check-item .ce-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .check-item .ce-icon { display: inline-grid; place-items: center; width: 20px; height: 20px; color: var(--ink-3); transition: color .15s ease; }
+  .check-item .check-edit .link-btn { text-decoration: none; padding: 0; }
+  .check-item .check-edit .link-btn:hover .ce-icon { color: var(--gold-ink); }
+}

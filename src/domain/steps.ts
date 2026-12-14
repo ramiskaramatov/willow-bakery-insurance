@@ -130,6 +130,9 @@ export function firstIncomplete(a: Answers): number {
   return STEPS.length - 1;
 }
 
+/** 7 Dec 2026: short enough to keep a date range on one line. */
+const shortDate = (iso: string) => longDate(iso).replace(/^(\d+ \w{3})\w*/, '$1');
+
 export const money = (raw: string) => (raw && /^\d+$/.test(raw.replace(/[,£\s]/g, '')) ? gbp(Number(raw.replace(/[,£\s]/g, ''))) : raw);
 
 // Slip lines: the single source of truth for how answers are shown everywhere.
@@ -141,7 +144,7 @@ export function slipSections(a: Answers): { title: string; lines: Line[] }[] {
       { key: 'trade', label: 'Activity', value: a.trade ? `${a.trade === 'other' ? 'Other' : tradeLabel(a.trade)}${a.sells.trim() ? ` · ${a.sells.trim()}` : ''}` : null, step: 'business' },
       { key: 'businessName', label: 'Name', value: v(a.businessName), step: 'details' },
       { key: 'website', label: 'Website', value: a.hasWebsite ? v(a.website) : a.businessName.trim() ? 'None yet' : null, step: 'details' },
-      { key: 'premises', label: 'Premises', value: a.premises ? `${premisesLabel(a.premises)}${a.equipmentOnSite === 'yes' ? ', equipment on site' : a.equipmentOnSite === 'no' ? ', equipment elsewhere' : ''}` : null, step: 'more' },
+      { key: 'premises', label: 'Premises', value: a.premises ? premisesLabel(a.premises) : null, step: 'more' },
       { key: 'line1', label: 'Address', value: a.line1.trim() ? [a.line1, a.town, a.postcode.toUpperCase()].filter(x => x.trim()).join(', ') : null, step: 'details' },
       { key: 'employees', label: 'Employees', value: v(a.employees), step: 'more' },
       { key: 'tradingSince', label: 'Trading since', value: v(a.tradingSince), step: 'more' },
@@ -151,9 +154,10 @@ export function slipSections(a: Answers): { title: string; lines: Line[] }[] {
     { title: 'Your cover', lines: [
       { key: 'cover-pl', label: 'Public liability', value: a.coverPL ? 'Up to £1,000,000' : null, step: 'cover' },
       { key: 'cover-eq', label: 'Equipment', value: a.coverEquip ? `${money(a.equipmentAmount) || '£15,000'} of cover` : null, step: 'cover' },
-      { key: 'excess', label: 'Excess', value: a.coverEquip ? '£250 per equipment claim' : null, step: 'cover' },
+      { key: 'excess', label: 'Excess', value: a.coverEquip ? '£250 per claim' : null, step: 'cover' },
       { key: 'exclusion', label: 'Not covered', value: a.coverEquip ? 'Stock spoilage' : null, step: 'cover' },
-      { key: 'startDate', label: 'Cover dates', value: a.startDate ? `${longDate(a.startDate)} to ${longDate(policyEnd(a.startDate))}` : null, step: 'more' },
+      { key: 'equipmentOnSite', label: 'Equipment kept', value: a.equipmentOnSite === 'yes' ? 'On site' : a.equipmentOnSite === 'no' ? 'Elsewhere' : null, step: 'more' },
+      { key: 'startDate', label: 'Cover dates', value: a.startDate ? `${shortDate(a.startDate)} – ${shortDate(policyEnd(a.startDate))}` : null, step: 'more' },
     ] },
     { title: 'About you', lines: [
       { key: 'contactName', label: 'Your name', value: v(a.contactName), step: 'details' },
